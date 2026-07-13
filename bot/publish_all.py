@@ -71,7 +71,7 @@ async def main():
             f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
         )
 
-        image_url = l.get("image_url")
+        image_url = l["image_url"]
         success = False
         
         try:
