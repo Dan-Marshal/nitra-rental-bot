@@ -176,7 +176,14 @@ async def get_user_filters(db_path: str, user_id: int) -> dict:
     try:
         row = await conn.fetchrow("SELECT * FROM user_filters WHERE user_id = $1", user_id)
         if row:
-            return to_dict(row)
+            res = to_dict(row)
+            # Deserialize comma-separated string from DB into Python list
+            mw = res.get("minus_words")
+            if mw:
+                res["minus_words"] = [w.strip() for w in mw.split(",") if w.strip()]
+            else:
+                res["minus_words"] = []
+            return res
     finally:
         await conn.close()
         
@@ -185,7 +192,7 @@ async def get_user_filters(db_path: str, user_id: int) -> dict:
         "price_min": None,
         "price_max": None,
         "housing_type": None,
-        "minus_words": None,
+        "minus_words": [],
         "gender_filter": None,
     }
 
@@ -201,6 +208,10 @@ async def update_user_filter(
     """Upsert a single filter field for the user."""
     if field not in _ALLOWED_FILTER_FIELDS:
         raise ValueError(f"Nepovolené pole filtra: {field}")
+
+    # Serialize list to comma-separated string for DB text storage
+    if field == "minus_words" and isinstance(value, list):
+        value = ",".join(w.strip() for w in value if w.strip())
 
     conn = await asyncpg.connect(db_path)
     try:

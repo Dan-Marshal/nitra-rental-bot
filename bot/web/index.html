@@ -16,8 +16,8 @@
     <div class="app-container">
         <!-- Header -->
         <header class="app-header">
-            <h1 id="txt-title">Настройка фильтров</h1>
-            <p id="txt-subtitle">Настройте параметры поиска, чтобы получать мгновенные пуши</p>
+            <h1 id="txt-title">Настройка поиска</h1>
+            <p id="txt-subtitle">Персонализируйте выдачу мгновенных уведомлений</p>
         </header>
 
         <!-- Main Form -->
@@ -27,20 +27,26 @@
             <div class="section-card">
                 <h2 id="txt-section-price">💸 Бюджет (€ / месяц)</h2>
                 
-                <div class="price-inputs-row">
-                    <div class="price-input-box">
-                        <label for="price-min" id="txt-label-min">От</label>
-                        <input type="number" id="price-min-num" min="0" max="2000" value="0">
+                <!-- Min Price Control -->
+                <div class="price-slider-block">
+                    <div class="price-header-row">
+                        <span id="txt-label-min">Минимальная цена</span>
+                        <span class="price-value-display"><span id="val-min">0</span> €</span>
                     </div>
-                    <div class="price-input-box">
-                        <label for="price-max" id="txt-label-max">До</label>
-                        <input type="number" id="price-max-num" min="0" max="2000" value="600">
+                    <div class="slider-row">
+                        <input type="range" id="price-min-slider" min="0" max="1500" step="25" value="0" class="single-slider">
                     </div>
                 </div>
 
-                <div class="slider-container">
-                    <input type="range" id="price-min-slider" min="0" max="1500" step="25" value="0" class="range-slider">
-                    <input type="range" id="price-max-slider" min="0" max="1500" step="25" value="600" class="range-slider">
+                <!-- Max Price Control -->
+                <div class="price-slider-block">
+                    <div class="price-header-row">
+                        <span id="txt-label-max">Максимальная цена</span>
+                        <span class="price-value-display"><span id="val-max">600</span> €</span>
+                    </div>
+                    <div class="slider-row">
+                        <input type="range" id="price-max-slider" min="0" max="1500" step="25" value="600" class="single-slider">
+                    </div>
                 </div>
             </div>
 
@@ -70,43 +76,34 @@
             <!-- Neighborhoods Section -->
             <div class="section-card">
                 <h2 id="txt-section-regions">📍 Районы Нитры</h2>
-                <div class="checkbox-list">
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Staré Mesto" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Staré Mesto (Центр)</span>
-                    </label>
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Chrenová" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Chrenová</span>
-                    </label>
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Zobor" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Zobor</span>
-                    </label>
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Klokočina" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Klokočina</span>
-                    </label>
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Čermáň" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Čermáň</span>
-                    </label>
-                    <label class="checkbox-container">
-                        <input type="checkbox" name="regions" value="Dražovce" checked>
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">Dražovce</span>
-                    </label>
+                <div class="pills-grid" id="regions-grid">
+                    <div class="pill-button active" data-value="Staré Mesto">Staré Mesto</div>
+                    <div class="pill-button active" data-value="Chrenová">Chrenová</div>
+                    <div class="pill-button active" data-value="Zobor">Zobor</div>
+                    <div class="pill-button active" data-value="Klokočina">Klokočina</div>
+                    <div class="pill-button active" data-value="Čermáň">Čermáň</div>
+                    <div class="pill-button active" data-value="Dražovce">Dražovce</div>
+                </div>
+            </div>
+
+            <!-- Pets Section -->
+            <div class="section-card">
+                <h2 id="txt-section-pets">🐾 Домашние животные</h2>
+                <div class="toggle-card" id="btn-toggle-pets">
+                    <div class="toggle-icon">🐶🐱</div>
+                    <div class="toggle-text-block">
+                        <div class="toggle-title" id="txt-pets-title">Искать только Pet-friendly</div>
+                        <div class="toggle-desc" id="txt-pets-desc">Скрывать объявления, где строго запрещены кошки/собаки</div>
+                    </div>
+                    <div class="toggle-switch">
+                        <div class="switch-handle"></div>
+                    </div>
                 </div>
             </div>
 
             <!-- Gender Section -->
             <div class="section-card">
-                <h2 id="txt-section-gender">👤 Пол (фильтр объявлений)</h2>
+                <h2 id="txt-section-gender">👤 Требования к полу</h2>
                 <div class="gender-radio-group">
                     <label class="gender-radio-card">
                         <input type="radio" name="gender" value="any" checked>
@@ -134,8 +131,17 @@
 
             <!-- Minus Words Section -->
             <div class="section-card">
-                <h2 id="txt-section-minus">🚫 Исключить слова (черный список)</h2>
-                <p class="section-hint" id="txt-minus-hint">Объявления с этими словами не будут приходить (например: pes, macka, student)</p>
+                <h2 id="txt-section-minus">🚫 Черный список слов</h2>
+                <p class="section-hint" id="txt-minus-hint">Скрывать объявления, содержащие эти слова:</p>
+                
+                <!-- Quick recommendations tags -->
+                <div class="quick-tags-box">
+                    <span class="quick-tag-btn" data-word="pes,psa,pes vadi">🐶 Животные</span>
+                    <span class="quick-tag-btn" data-word="student,studentov,študent">🎓 Студенты</span>
+                    <span class="quick-tag-btn" data-word="fajciar,fajčiar">🚭 Курение</span>
+                    <span class="quick-tag-btn" data-word="deti,detmi,deti vitane">👶 Дети</span>
+                </div>
+
                 <div class="tags-input-container">
                     <div class="tags-list" id="minus-tags"></div>
                     <input type="text" id="minus-input" placeholder="Добавить слово...">
@@ -144,7 +150,7 @@
 
             <!-- Save Action -->
             <div class="action-container">
-                <button type="button" class="btn-save" id="btn-save">Сохранить фильтры</button>
+                <button type="button" class="btn-save" id="btn-save">Сохранить настройки</button>
             </div>
         </form>
     </div>

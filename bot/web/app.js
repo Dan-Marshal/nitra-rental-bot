@@ -4,76 +4,89 @@ tg.ready();
 tg.expand();
 
 // DOM Elements
-const priceMinNum = document.getElementById("price-min-num");
-const priceMaxNum = document.getElementById("price-max-num");
 const priceMinSlider = document.getElementById("price-min-slider");
 const priceMaxSlider = document.getElementById("price-max-slider");
+const valMinDisplay = document.getElementById("val-min");
+const valMaxDisplay = document.getElementById("val-max");
+
 const housingCards = document.querySelectorAll(".housing-card");
+const pillButtons = document.querySelectorAll(".pill-button");
+const btnTogglePets = document.getElementById("btn-toggle-pets");
+const quickTagBtns = document.querySelectorAll(".quick-tag-btn");
+
 const minusTagsContainer = document.getElementById("minus-tags");
 const minusInput = document.getElementById("minus-input");
 const btnSave = document.getElementById("btn-save");
 
 // State
 let selectedHousing = new Set();
+let selectedRegions = new Set(["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"]);
+let petsOnly = false;
 let minusWords = [];
 let userLanguage = "ru";
 
 // Localized strings
 const LOCALES = {
     ru: {
-        title: "Настройка фильтров",
-        subtitle: "Настройте параметры поиска, чтобы получать мгновенные пуши",
+        title: "Настройка поиска",
+        subtitle: "Персонализируйте выдачу мгновенных уведомлений",
         price: "💸 Бюджет (€ / месяц)",
-        min: "От",
-        max: "До",
+        min: "Минимальная цена",
+        max: "Максимальная цена",
         housing: "🏢 Тип жилья",
         regions: "📍 Районы Нитры",
-        gender: "👤 Пол (фильтр объявлений)",
+        gender: "👤 Требования к полу",
         gender_any: "Любой",
         gender_female: "Женский",
         gender_male: "Мужской",
-        minus: "🚫 Исключить слова (черный список)",
-        minus_hint: "Объявления с этими словами не будут приходить (например: pes, macka, student)",
+        minus: "🚫 Черный список слов",
+        minus_hint: "Скрывать объявления, содержащие эти слова:",
         minus_placeholder: "Добавить слово...",
-        save: "Сохранить фильтры",
+        pets_title: "Искать только Pet-friendly",
+        pets_desc: "Скрывать объявления, где строго запрещены кошки/собаки",
+        save: "Сохранить настройки",
         saving: "Сохранение...",
         saved: "Сохранено!"
     },
     sk: {
         title: "Nastavenie filtrov",
-        subtitle: "Nastavte parametre vyhľadávania pre okamžité upozornenia",
+        subtitle: "Prispôsobte si okamžité upozornenia na bývanie",
         price: "💸 Rozpočet (€ / mesiac)",
-        min: "Od",
-        max: "Do",
+        min: "Minimálna cena",
+        max: "Maximálna cena",
         housing: "🏢 Typ bývania",
         regions: "📍 Oblasti Nitry",
-        gender: "👤 Pohlavie (filter inzerátov)",
+        gender: "👤 Požiadavka na pohlavie",
         gender_any: "Akékoľvek",
         gender_female: "Ženy",
         gender_male: "Muži",
-        minus: "🚫 Vylúčiť slová (čierna listina)",
-        minus_hint: "Inzeráty s týmito slovami nebudú odoslané (napr. pes, macka, student)",
+        minus: "🚫 Vylúčené slová",
+        minus_hint: "Skryť inzeráty obsahujúce tieto slová:",
         minus_placeholder: "Pridať slovo...",
-        save: "Uložiť filtre",
+        pets_title: "Iba Pet-friendly",
+        pets_desc: "Skryť inzeráty, kde sú domáce zvieratá zakázané",
+        save: "Uložiť nastavenia",
         saving: "Ukladanie...",
         saved: "Uložené!"
     },
     uk: {
-        title: "Налаштування фільтрів",
-        subtitle: "Налаштуйте параметри пошуку, щоб отримувати миттєві пуші",
+        title: "Налаштування пошуку",
+        subtitle: "Персоналізуйте видачу миттєвих сповіщень",
         price: "💸 Бюджет (€ / місяць)",
-        min: "Від",
-        max: "До",
+        min: "Мінімальна ціна",
+        max: "Максимальна ціна",
         housing: "🏢 Тип житла",
         regions: "📍 Райони Нітри",
-        gender: "👤 Стать (фільтр оголошень)",
+        gender: "👤 Вимоги до статі",
         gender_any: "Будь-яка",
         gender_female: "Жіноча",
         gender_male: "Чоловіча",
-        minus: "🚫 Виключити слова (чорний список)",
-        minus_hint: "Оголошення з цими словами не будуть приходити (наприклад: pes, macka, student)",
+        minus: "🚫 Чорний список слів",
+        minus_hint: "Приховувати оголошення з цими словами:",
         minus_placeholder: "Додати слово...",
-        save: "Зберегти фільтри",
+        pets_title: "Шукати тільки Pet-friendly",
+        pets_desc: "Приховувати оголошення, де строго заборонені коти/собаки",
+        save: "Зберегти налаштування",
         saving: "Збереження...",
         saved: "Збережено!"
     }
@@ -99,6 +112,11 @@ function applyTranslations(lang) {
     document.getElementById("txt-section-minus").innerText = loc.minus;
     document.getElementById("txt-minus-hint").innerText = loc.minus_hint;
     document.getElementById("minus-input").placeholder = loc.minus_placeholder;
+    
+    document.getElementById("txt-section-pets").innerText = "🐾 " + (userLanguage === "sk" ? "Domáce zvieratá" : userLanguage === "uk" ? "Домашні тварини" : "Домашние животные");
+    document.getElementById("txt-pets-title").innerText = loc.pets_title;
+    document.getElementById("txt-pets-desc").innerText = loc.pets_desc;
+    
     document.getElementById("btn-save").innerText = loc.save;
 
     // Translate housing cards
@@ -116,25 +134,12 @@ function applyTranslations(lang) {
 
 // ── Range Sliders logic ──────────────────────────────────────────────
 
-function syncSlidersFromInputs() {
-    let minVal = parseInt(priceMinNum.value) || 0;
-    let maxVal = parseInt(priceMaxNum.value) || 0;
-
-    if (minVal > maxVal) {
-        minVal = maxVal;
-        priceMinNum.value = minVal;
-    }
-
-    priceMinSlider.value = minVal;
-    priceMaxSlider.value = maxVal;
-}
-
-function syncInputsFromSliders() {
+function updateSliders() {
     let minVal = parseInt(priceMinSlider.value);
     let maxVal = parseInt(priceMaxSlider.value);
 
-    // Prevent sliders from crossing
     if (minVal > maxVal) {
+        // Prevent sliders from crossing
         if (this === priceMinSlider) {
             priceMinSlider.value = maxVal;
             minVal = maxVal;
@@ -144,14 +149,12 @@ function syncInputsFromSliders() {
         }
     }
 
-    priceMinNum.value = minVal;
-    priceMaxNum.value = maxVal;
+    valMinDisplay.innerText = minVal;
+    valMaxDisplay.innerText = maxVal;
 }
 
-priceMinNum.addEventListener("change", syncSlidersFromInputs);
-priceMaxNum.addEventListener("change", syncSlidersFromInputs);
-priceMinSlider.addEventListener("input", syncInputsFromSliders);
-priceMaxSlider.addEventListener("input", syncInputsFromSliders);
+priceMinSlider.addEventListener("input", updateSliders);
+priceMaxSlider.addEventListener("input", updateSliders);
 
 // ── Housing Cards Multi-select ────────────────────────────────────────
 
@@ -168,6 +171,32 @@ housingCards.forEach(card => {
     });
 });
 
+// ── Regions Pills Grid ────────────────────────────────────────────────
+
+pillButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        const region = btn.getAttribute("data-value");
+        if (selectedRegions.has(region)) {
+            selectedRegions.delete(region);
+            btn.classList.remove("active");
+        } else {
+            selectedRegions.add(region);
+            btn.classList.add("active");
+        }
+    });
+});
+
+// ── Pets Toggle Card ──────────────────────────────────────────────────
+
+btnTogglePets.addEventListener("click", () => {
+    petsOnly = !petsOnly;
+    if (petsOnly) {
+        btnTogglePets.classList.add("active");
+    } else {
+        btnTogglePets.classList.remove("active");
+    }
+});
+
 // ── Tags logic (Minus words) ─────────────────────────────────────────
 
 function renderTags() {
@@ -180,6 +209,17 @@ function renderTags() {
             <span class="tag-remove" onclick="removeTag(${index})">✕</span>
         `;
         minusTagsContainer.appendChild(tag);
+    });
+
+    // Highlight active state of quick recommendation buttons
+    quickTagBtns.forEach(btn => {
+        const keywords = btn.getAttribute("data-word").split(",");
+        const hasAll = keywords.every(kw => minusWords.includes(kw));
+        if (hasAll) {
+            btn.classList.add("active");
+        } else {
+            btn.classList.remove("active");
+        }
     });
 }
 
@@ -209,13 +249,33 @@ minusInput.addEventListener("blur", () => {
     minusInput.value = "";
 });
 
+// Quick Tags Recommendation Buttons Click
+quickTagBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        const keywords = btn.getAttribute("data-word").split(",");
+        const hasAll = keywords.every(kw => minusWords.includes(kw));
+
+        if (hasAll) {
+            // Remove all keywords
+            minusWords = minusWords.filter(w => !keywords.includes(w));
+        } else {
+            // Add missing keywords
+            keywords.forEach(kw => {
+                if (!minusWords.includes(kw)) {
+                    minusWords.push(kw);
+                }
+            });
+        }
+        renderTags();
+    });
+});
+
 // ── API Integration ──────────────────────────────────────────────────
 
 const API_BASE = window.location.origin;
 
 async function loadData() {
     const initData = tg.initData || "";
-    // If not in telegram, use mock data or empty query
     const url = `${API_BASE}/api/filters?init_data=${encodeURIComponent(initData)}`;
     
     try {
@@ -227,14 +287,14 @@ async function loadData() {
         // 1. Apply Language
         applyTranslations(data.language);
         
-        // 2. Set Price Values
-        priceMinNum.value = data.price_min || 0;
-        priceMaxNum.value = data.price_max || 600;
-        syncSlidersFromInputs();
+        // 2. Set Price Sliders
+        priceMinSlider.value = data.price_min || 0;
+        priceMaxSlider.value = data.price_max || 600;
+        valMinDisplay.innerText = priceMinSlider.value;
+        valMaxDisplay.innerText = priceMaxSlider.value;
         
         // 3. Set Housing Types
         if (data.housing_type) {
-            // Check if string is comma-separated or single value
             const types = data.housing_type.split(",");
             types.forEach(t => {
                 const cleanT = t.trim();
@@ -246,24 +306,48 @@ async function loadData() {
             });
         }
         
-        // 4. Set Region Checkboxes
-        // Note: For now, regions are not in DB user_filters directly (stored in minus_words/title parse)
-        // We can pre-check all of them or load them if we extend the DB schema.
-        
-        // 5. Set Gender Filter
+        // 4. Set Gender Filter
         const genderVal = data.gender_filter || "any";
         const radio = document.querySelector(`input[name="gender"][value="${genderVal}"]`);
         if (radio) radio.checked = true;
         
-        // 6. Set Minus Words
+        // 5. Parse Minus Words and extract Pets & Regions settings
+        let rawMinusWords = [];
         if (data.minus_words) {
-            minusWords = Array.isArray(data.minus_words) ? data.minus_words : data.minus_words.split(",").map(w => w.trim()).filter(Boolean);
-            renderTags();
+            rawMinusWords = Array.isArray(data.minus_words) ? data.minus_words : data.minus_words.split(",").map(w => w.trim()).filter(Boolean);
         }
+
+        // Check if pet-friendly filter is enabled (i.e. "bez zvierat" or "bez psa" are in minus words)
+        const petBlockers = ["bez zvierat", "bez psa", "bez macky"];
+        if (petBlockers.every(kw => rawMinusWords.includes(kw))) {
+            petsOnly = true;
+            btnTogglePets.classList.add("active");
+            // Remove from visible minus tags list to keep UI clean
+            rawMinusWords = rawMinusWords.filter(w => !petBlockers.includes(w));
+        }
+
+        // Check excluded regions in minus words
+        const allRegions = ["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"];
+        selectedRegions = new Set(allRegions);
+
+        allRegions.forEach(region => {
+            const regLower = region.toLowerCase();
+            if (rawMinusWords.includes(regLower)) {
+                // If region name is in minus words, it means it is EXCLUDED (not selected)
+                selectedRegions.delete(region);
+                const btn = document.querySelector(`.pill-button[data-value="${region}"]`);
+                if (btn) btn.classList.remove("active");
+                // Remove from visible minus tags list
+                rawMinusWords = rawMinusWords.filter(w => w !== regLower);
+            }
+        });
+
+        // Set remaining words as minus tags
+        minusWords = rawMinusWords;
+        renderTags();
         
     } catch (err) {
         console.error("Error loading data from API:", err);
-        // Fallback to default user language
         applyTranslations(tg.initDataUnsafe?.user?.language_code);
     }
 }
@@ -273,14 +357,29 @@ async function saveData() {
     btnSave.disabled = true;
     btnSave.innerText = loc.saving;
 
+    // Combine minusWords with hidden pet-friendly filters and excluded regions
+    let finalMinusWords = [...minusWords];
+
+    if (petsOnly) {
+        // Exclude properties that explicitly forbid pets
+        finalMinusWords.push("bez zvierat", "bez psa", "bez macky");
+    }
+
+    // Exclude regions that are unchecked (i.e., not in selectedRegions)
+    const allRegions = ["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"];
+    allRegions.forEach(region => {
+        if (!selectedRegions.has(region)) {
+            finalMinusWords.push(region.toLowerCase());
+        }
+    });
+
     const payload = {
         init_data: tg.initData || "",
-        price_min: parseInt(priceMinNum.value) || 0,
-        price_max: parseInt(priceMaxNum.value) || 600,
-        // Join active housing types as a comma-separated string (e.g. "room,studio") or null if all selected/none
+        price_min: parseInt(priceMinSlider.value) || 0,
+        price_max: parseInt(priceMaxSlider.value) || 600,
         housing_type: selectedHousing.size === 0 ? null : Array.from(selectedHousing).join(","),
         gender_filter: document.querySelector('input[name="gender"]:checked').value,
-        minus_words: minusWords // Array of tags
+        minus_words: finalMinusWords
     };
 
     try {
@@ -295,10 +394,9 @@ async function saveData() {
         btnSave.innerText = loc.saved;
         btnSave.style.backgroundColor = "var(--accent-green)";
         
-        // Let Telegram know we are done and close after a short delay
         setTimeout(() => {
             tg.close();
-        }, 800);
+        }, 600);
         
     } catch (err) {
         console.error("Save error:", err);

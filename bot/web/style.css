@@ -3,16 +3,15 @@
     --bg-color: var(--tg-theme-bg-color, #17212b);
     --text-color: var(--tg-theme-text-color, #f5f5f5);
     --hint-color: var(--tg-theme-hint-color, #708499);
-    --link-color: var(--tg-theme-link-color, #5288c1);
+    --link-color: var(--tg-theme-link-color, #248bf2);
     --button-bg: var(--tg-theme-button-color, #2f689e);
     --button-text: var(--tg-theme-button-text-color, #ffffff);
     --sec-bg: var(--tg-theme-secondary-bg-color, #0e1621);
     
-    /* Custom accents and specs */
+    /* Premium accents */
     --accent-blue: #248bf2;
     --accent-green: #31b545;
     --accent-red: #e53935;
-    --card-bg: rgba(255, 255, 255, 0.03);
     --border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -29,7 +28,7 @@ body {
     background-color: var(--bg-color);
     color: var(--text-color);
     font-size: 15px;
-    line-height: 1.5;
+    line-height: 1.4;
     padding: 16px;
     min-height: 100vh;
     display: flex;
@@ -43,28 +42,26 @@ body {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-bottom: 80px; /* Safe space for floating save button */
+    padding-bottom: 90px; /* Safe space for save button */
 }
 
 /* Header */
 .app-header {
     text-align: center;
-    padding: 8px 0 16px 0;
+    padding: 4px 0 10px 0;
 }
 
 .app-header h1 {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 600;
-    margin-bottom: 6px;
-    background: linear-gradient(135deg, var(--text-color) 0%, var(--link-color) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+    color: var(--text-color);
 }
 
 .app-header p {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--hint-color);
-    font-weight: 300;
+    font-weight: 400;
 }
 
 /* Section Cards */
@@ -76,92 +73,78 @@ body {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 .section-card h2 {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-color);
     display: flex;
     align-items: center;
     gap: 6px;
+    opacity: 0.9;
 }
 
 .section-hint {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--hint-color);
     line-height: 1.3;
 }
 
-/* Price Row inputs */
-.price-inputs-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.price-input-box {
+/* Price Slider Blocks (Separate sliders) */
+.price-slider-block {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+    margin-bottom: 6px;
 }
 
-.price-input-box label {
-    font-size: 11px;
-    color: var(--hint-color);
-    text-transform: uppercase;
-    font-weight: 500;
-    letter-spacing: 0.5px;
+.price-slider-block:last-child {
+    margin-bottom: 0;
 }
 
-.price-input-box input[type="number"] {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    color: var(--text-color);
-    padding: 10px 12px;
-    font-size: 15px;
-    font-weight: 500;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-.price-input-box input[type="number"]:focus {
-    border-color: var(--link-color);
-}
-
-/* Dual Range Sliders */
-.slider-container {
-    position: relative;
-    height: 36px;
-    margin-top: 8px;
+.price-header-row {
     display: flex;
+    justify-content: space-between;
     align-items: center;
 }
 
-.range-slider {
-    position: absolute;
+.price-header-row span:first-child {
+    font-size: 13px;
+    color: var(--hint-color);
+    font-weight: 500;
+}
+
+.price-value-display {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--link-color);
+    background-color: rgba(36, 139, 242, 0.08);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px dashed rgba(36, 139, 242, 0.25);
+}
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    height: 24px;
+}
+
+/* Standard HTML Range Sliders */
+.single-slider {
     width: 100%;
-    pointer-events: none;
     -webkit-appearance: none;
     appearance: none;
     height: 6px;
     border-radius: 3px;
-    background: transparent;
+    background: var(--bg-color);
     outline: none;
 }
 
-/* Base track styling (needs careful browser-specific overrides) */
-.range-slider::-webkit-slider-runnable-track {
-    height: 6px;
-    background: var(--bg-color);
-    border-radius: 3px;
-}
-
-/* Range thumbs style */
-.range-slider::-webkit-slider-thumb {
+/* Chrome/Safari Range thumb overrides */
+.single-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 22px;
@@ -169,14 +152,28 @@ body {
     border-radius: 50%;
     background: var(--link-color);
     cursor: pointer;
-    pointer-events: auto;
-    margin-top: -8px;
-    border: 2px solid var(--sec-bg);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    border: 2.5px solid var(--sec-bg);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
     transition: transform 0.1s ease;
 }
 
-.range-slider::-webkit-slider-thumb:active {
+.single-slider::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+}
+
+/* Firefox Range thumb overrides */
+.single-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--link-color);
+    cursor: pointer;
+    border: 2.5px solid var(--sec-bg);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    transition: transform 0.1s ease;
+}
+
+.single-slider::-moz-range-thumb:active {
     transform: scale(1.15);
 }
 
@@ -191,19 +188,19 @@ body {
     background-color: var(--bg-color);
     border: 1.5px solid var(--border-color);
     border-radius: 12px;
-    padding: 14px 10px;
+    padding: 12px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
 }
 
 .housing-card .card-icon {
-    font-size: 24px;
-    transition: transform 0.2s ease;
+    font-size: 22px;
+    transition: transform 0.15s ease;
 }
 
 .housing-card .card-title {
@@ -216,88 +213,130 @@ body {
     transform: scale(0.96);
 }
 
-/* Active housing card state */
 .housing-card.active {
     border-color: var(--link-color);
     background-color: rgba(36, 139, 242, 0.08);
-    box-shadow: 0 0 10px rgba(36, 139, 242, 0.15);
 }
 
 .housing-card.active .card-icon {
-    transform: scale(1.15);
+    transform: scale(1.12);
 }
 
-/* Checkbox lists */
-.checkbox-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+/* Neighborhoods Pills Grid */
+.pills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    position: relative;
-    padding-left: 32px;
-    cursor: pointer;
-    font-size: 14px;
-    user-select: none;
-    min-height: 20px;
-}
-
-.checkbox-container input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-}
-
-/* Checkmark custom box */
-.checkmark {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 20px;
-    width: 20px;
+.pill-button {
     background-color: var(--bg-color);
     border: 1.5px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 20px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
     transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
 }
 
-.checkbox-container:hover input ~ .checkmark {
-    border-color: var(--hint-color);
+.pill-button:active {
+    transform: scale(0.96);
 }
 
-.checkbox-container input:checked ~ .checkmark {
+.pill-button.active {
     background-color: var(--link-color);
     border-color: var(--link-color);
+    color: var(--button-text);
+    box-shadow: 0 2px 6px rgba(36, 139, 242, 0.2);
 }
 
-/* Checkmark tick icon */
-.checkmark:after {
-    content: "";
+.pill-button.active::before {
+    content: "✓";
+    font-weight: 700;
+}
+
+/* Pets Toggle Card (Switch design) */
+.toggle-card {
+    background-color: var(--bg-color);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    user-select: none;
+}
+
+.toggle-card:active {
+    filter: brightness(1.05);
+}
+
+.toggle-icon {
+    font-size: 24px;
+}
+
+.toggle-text-block {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    margin: 0 14px;
+    gap: 2px;
+}
+
+.toggle-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.toggle-desc {
+    font-size: 11px;
+    color: var(--hint-color);
+    line-height: 1.2;
+}
+
+/* Switch UI */
+.toggle-switch {
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.1);
+    position: relative;
+    transition: background-color 0.2s ease;
+}
+
+.switch-handle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #ffffff;
     position: absolute;
-    display: none;
-}
-
-.checkbox-container input:checked ~ .checkmark:after {
-    display: block;
-}
-
-.checkbox-container .checkmark:after {
-    left: 6px;
     top: 2px;
-    width: 5px;
-    height: 10px;
-    border: solid white;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
+    left: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.checkbox-label {
-    font-weight: 400;
+/* Active switch state */
+.toggle-card.active {
+    border-color: rgba(36, 139, 242, 0.25);
+}
+
+.toggle-card.active .toggle-switch {
+    background-color: var(--accent-green);
+}
+
+.toggle-card.active .switch-handle {
+    transform: translateX(20px);
 }
 
 /* Gender Radio Cards */
@@ -319,13 +358,13 @@ body {
     background-color: var(--bg-color);
     border: 1.5px solid var(--border-color);
     border-radius: 10px;
-    padding: 12px 6px;
+    padding: 12px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: all 0.2s ease;
+    gap: 4px;
+    transition: all 0.15s ease;
 }
 
 .gender-radio-card .radio-icon {
@@ -343,17 +382,53 @@ body {
     background-color: rgba(36, 139, 242, 0.08);
 }
 
-/* Tags / Minus words input */
+/* Quick recommendations tags */
+.quick-tags-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.quick-tag-btn {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    color: var(--text-color);
+}
+
+.quick-tag-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--hint-color);
+}
+
+.quick-tag-btn:active {
+    transform: scale(0.96);
+}
+
+/* Added active state indicator for quick tags */
+.quick-tag-btn.active {
+    border-color: var(--accent-green);
+    background-color: rgba(49, 181, 69, 0.08);
+}
+
+/* Tags Input Container */
 .tags-input-container {
     background-color: var(--bg-color);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 10px;
+    padding: 8px 10px;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
-    min-height: 48px;
+    min-height: 44px;
 }
 
 .tags-list {
@@ -365,31 +440,24 @@ body {
 .tag-item {
     background-color: rgba(255, 255, 255, 0.08);
     border-radius: 6px;
-    padding: 4px 8px;
+    padding: 3px 8px;
     font-size: 13px;
     font-weight: 500;
     display: flex;
     align-items: center;
     gap: 4px;
-    animation: tagAppear 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid var(--border-color);
 }
 
 .tag-item .tag-remove {
     cursor: pointer;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--hint-color);
-    font-weight: bold;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    transition: all 0.15s;
+    font-weight: 600;
+    margin-left: 2px;
 }
 
 .tag-item .tag-remove:hover {
-    background-color: rgba(255, 255, 255, 0.15);
     color: var(--text-color);
 }
 
@@ -400,19 +468,8 @@ body {
     color: var(--text-color);
     font-size: 14px;
     flex-grow: 1;
-    min-width: 100px;
-    padding: 4px 0;
-}
-
-@keyframes tagAppear {
-    from {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+    min-width: 80px;
+    padding: 2px 0;
 }
 
 /* Floating Save Button container */
@@ -439,8 +496,8 @@ body {
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    transition: transform 0.15s ease, background-color 0.15s;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transition: all 0.15s ease;
 }
 
 .btn-save:active {
@@ -448,5 +505,5 @@ body {
 }
 
 .btn-save:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
 }
