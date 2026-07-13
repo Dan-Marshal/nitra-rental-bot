@@ -4,7 +4,7 @@ import sys
 import html
 import os
 from aiogram import Bot
-import aiosqlite
+import asyncpg
 from bot import config
 from bot.db.models import init_db
 from bot.scheduler import jobs
@@ -27,9 +27,8 @@ async def main():
     db_path = config.DB_PATH
     channel_id = config.CHANNEL_ID
     
-    # 1. Ensure directory exists and initialize database schema
+    # 1. Initialize database schema
     logger.info("Initializing database...")
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
     await init_db(db_path)
     
     # 2. Run the scrapers to populate the fresh database
@@ -37,89 +36,87 @@ async def main():
     await jobs.fetch_all_sources(db_path, bot)
     
     logger.info("Connecting to database to retrieve parsed listings...")
-    async with aiosqlite.connect(db_path) as db:
-        db.row_factory = aiosqlite.Row
-        async with db.execute("SELECT * FROM listings WHERE published_channel = 0") as cursor:
-            listings = await cursor.fetchall()
+    conn = await asyncpg.connect(db_path)
+    try:
+        listings = await conn.fetch("SELECT * FROM listings WHERE published_channel = 0")
+        logger.info(f"Found {len(listings)} unpublished listings to post immediately.")
+        
+        for idx, l in enumerate(listings):
+            title = html.escape(l["title"])
+            price = l["price"]
+            location = html.escape(l["location"])
+            source = html.escape(l["source"].capitalize())
+            url = l["url"]
             
-    logger.info(f"Found {len(listings)} unpublished listings to post immediately.")
-    
-    for idx, l in enumerate(listings):
-        title = html.escape(l["title"])
-        price = l["price"]
-        location = html.escape(l["location"])
-        source = html.escape(l["source"].capitalize())
-        url = l["url"]
-        
-        desc = l["description"] or ""
-        desc_clean = html.escape(" ".join(desc.split()))
-        if len(desc_clean) > 250:
-            desc_clean = desc_clean[:250] + "..."
+            desc = l["description"] or ""
+            desc_clean = html.escape(" ".join(desc.split()))
+            if len(desc_clean) > 250:
+                desc_clean = desc_clean[:250] + "..."
 
-        ht_ru = housing_type_to_ru(l["housing_type"])
-        price_str = f"{price} € / мес." if price > 0 else "Договорная"
+            ht_ru = housing_type_to_ru(l["housing_type"])
+            price_str = f"{price} € / мес." if price > 0 else "Договорная"
 
-        msg_text = (
-            f"🏠 <b>{title}</b>\n\n"
-            f"💰 <b>Цена:</b> {price_str}\n"
-            f"📍 <b>Локация:</b> {location}\n"
-            f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
-            f"🌐 <b>Источник:</b> {source}\n\n"
-            f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
-            f"🔗 <a href='{url}'>Открыть объявление</a>\n"
-            f"━━━━━━━━━━━━━━━\n"
-            f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
-        )
+            msg_text = (
+                f"🏠 <b>{title}</b>\n\n"
+                f"💰 <b>Цена:</b> {price_str}\n"
+                f"📍 <b>Локация:</b> {location}\n"
+                f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
+                f"🌐 <b>Источник:</b> {source}\n\n"
+                f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
+                f"🔗 <a href='{url}'>Открыть объявление</a>\n"
+                f"━━━━━━━━━━━━━━━\n"
+                f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
+            )
 
-        image_url = l["image_url"]
-        success = False
-        
-        try:
-            logger.info(f"[{idx+1}/{len(listings)}] Publishing listing ID {l['id']} - {title}...")
-            if image_url:
-                try:
-                    await bot.send_photo(
+            image_url = l["image_url"]
+            success = False
+            
+            try:
+                logger.info(f"[{idx+1}/{len(listings)}] Publishing listing ID {l['id']} - {title}...")
+                if image_url:
+                    try:
+                        await bot.send_photo(
+                            chat_id=channel_id,
+                            photo=image_url,
+                            caption=msg_text,
+                            parse_mode="HTML"
+                        )
+                        success = True
+                    except Exception as img_err:
+                        logger.warning(f"Failed to send photo, sending text instead: {img_err}")
+                
+                if not success:
+                    await bot.send_message(
                         chat_id=channel_id,
-                        photo=image_url,
-                        caption=msg_text,
-                        parse_mode="HTML"
+                        text=msg_text,
+                        parse_mode="HTML",
+                        disable_web_page_preview=False
                     )
                     success = True
-                except Exception as img_err:
-                    logger.warning(f"Failed to send photo, sending text instead: {img_err}")
-            
-            if not success:
-                await bot.send_message(
-                    chat_id=channel_id,
-                    text=msg_text,
-                    parse_mode="HTML",
-                    disable_web_page_preview=False
-                )
-                success = True
+                    
+                if success:
+                    await conn.execute("UPDATE listings SET published_channel = 1 WHERE id = $1", l["id"])
+                    logger.info(f"Listing ID {l['id']} marked as published.")
+                    
+                    # Send promo every 5 posts
+                    if (idx + 1) % 5 == 0:
+                        logger.info("Sending selling promo post to channel...")
+                        promo_text = (
+                            "⏱️ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
+                            "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты до 300€ успевают забрать.\n\n"
+                            "Хотите получать уведомление о жилье через 10 секунд после публикации и с фильтром по бюджету?\n\n"
+                            "👉 Подключить @NitraRentalBot (всего 100 ⭐️)"
+                        )
+                        await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
+                        await asyncio.sleep(3.0)
+                    
+            except Exception as e:
+                logger.error(f"Error publishing listing ID {l['id']}: {e}")
                 
-            if success:
-                async with aiosqlite.connect(db_path) as db:
-                    await db.execute("UPDATE listings SET published_channel = 1 WHERE id = ?", (l["id"],))
-                    await db.commit()
-                logger.info(f"Listing ID {l['id']} marked as published.")
-                
-                # Send promo every 5 posts
-                if (idx + 1) % 5 == 0:
-                    logger.info("Sending selling promo post to channel...")
-                    promo_text = (
-                        "⏱️ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
-                        "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты до 300€ успевают забрать.\n\n"
-                        "Хотите получать уведомление о жилье через 10 секунд после публикации и с фильтром по бюджету?\n\n"
-                        "👉 Подключить @NitraRentalBot (всего 100 ⭐️)"
-                    )
-                    await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
-                    await asyncio.sleep(3.0)
-                
-        except Exception as e:
-            logger.error(f"Error publishing listing ID {l['id']}: {e}")
-            
-        # 3 seconds delay to avoid Telegram flood limits
-        await asyncio.sleep(3.0)
+            # 3 seconds delay to avoid Telegram flood limits
+            await asyncio.sleep(3.0)
+    finally:
+        await conn.close()
         
     await bot.session.close()
     logger.info("Successfully finished publishing all historical listings!")

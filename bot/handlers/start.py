@@ -4,7 +4,7 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKe
 from bot.config import DB_PATH
 from bot.db import queries
 from bot.locales import LOCALES
-import aiosqlite
+import asyncpg
 from datetime import datetime
 
 router = Router()
@@ -61,14 +61,16 @@ async def show_status(message: Message, user_id: int, lang: str):
     is_active = await queries.has_active_subscription(DB_PATH, user_id)
     
     if is_active:
-        async with aiosqlite.connect(DB_PATH) as db:
-            async with db.execute("""
+        conn = await asyncpg.connect(DB_PATH)
+        try:
+            row = await conn.fetchrow("""
                 SELECT expires_at FROM subscriptions 
-                WHERE user_id = ? AND expires_at > ? AND is_active = 1
+                WHERE user_id = $1 AND expires_at > $2 AND is_active = 1
                 ORDER BY expires_at DESC LIMIT 1
-            """, (user_id, datetime.utcnow().isoformat())) as cursor:
-                row = await cursor.fetchone()
-                expires_at_str = row[0] if row else "unknown"
+            """, user_id, datetime.utcnow().isoformat())
+            expires_at_str = row["expires_at"] if row else "unknown"
+        finally:
+            await conn.close()
                 
         try:
             dt = datetime.fromisoformat(expires_at_str)
@@ -151,29 +153,27 @@ async def cmd_admin(message: Message):
     if user_id != 484622947:
         return
         
-    async with aiosqlite.connect(DB_PATH) as db:
+    conn = await asyncpg.connect(DB_PATH)
+    try:
         # 1. Total users
-        async with db.execute("SELECT COUNT(*) FROM users") as c:
-            total_users = (await c.fetchone())[0]
+        total_users = await conn.fetchval("SELECT COUNT(*) FROM users")
             
         # 2. Active premium subscriptions
         now_str = datetime.utcnow().isoformat()
-        async with db.execute("SELECT COUNT(*) FROM subscriptions WHERE is_active = 1 AND expires_at > ?", (now_str,)) as c:
-            active_subs = (await c.fetchone())[0]
+        active_subs = await conn.fetchval("SELECT COUNT(*) FROM subscriptions WHERE is_active = 1 AND expires_at > $1", now_str)
             
         # 3. Total listings
-        async with db.execute("SELECT COUNT(*) FROM listings") as c:
-            total_listings = (await c.fetchone())[0]
+        total_listings = await conn.fetchval("SELECT COUNT(*) FROM listings")
             
         # 4. Listings in last 24h
         from datetime import timedelta
         day_ago = (datetime.utcnow() - timedelta(days=1)).isoformat()
-        async with db.execute("SELECT COUNT(*) FROM listings WHERE first_seen > ?", (day_ago,)) as c:
-            listings_24h = (await c.fetchone())[0]
+        listings_24h = await conn.fetchval("SELECT COUNT(*) FROM listings WHERE first_seen > $1", day_ago)
             
         # 5. Language breakdown
-        async with db.execute("SELECT language, COUNT(*) FROM users GROUP BY language") as c:
-            lang_rows = await c.fetchall()
+        lang_rows = await conn.fetch("SELECT language, COUNT(*) FROM users GROUP BY language")
+    finally:
+        await conn.close()
             
     lang_stats = []
     for row in lang_rows:
