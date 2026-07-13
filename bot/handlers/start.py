@@ -191,3 +191,32 @@ async def cmd_admin(message: Message):
     )
     
     await message.answer(stats_text, parse_mode="HTML")
+
+@router.message(Command("grant"))
+async def cmd_grant(message: Message):
+    user_id = message.from_user.id
+    # Only Danylo has access
+    if user_id != 484622947:
+        return
+        
+    args = message.text.split()
+    if len(args) < 3:
+        await message.answer("❌ Формат: <code>/grant &lt;user_id&gt; &lt;days&gt;</code>", parse_mode="HTML")
+        return
+        
+    try:
+        target_user_id = int(args[1])
+        days = int(args[2])
+    except ValueError:
+        await message.answer("❌ ID пользователя и количество дней должны быть числами.", parse_mode="HTML")
+        return
+        
+    await queries.add_subscription(
+        db_path=DB_PATH,
+        user_id=target_user_id,
+        stars_paid=0,
+        payload=f"granted_by_admin_{days}_days",
+        duration_days=days
+    )
+    
+    await message.answer(f"✅ Пользователю <code>{target_user_id}</code> успешно выдана подписка на <b>{days}</b> дней!", parse_mode="HTML")
