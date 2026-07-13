@@ -1,0 +1,321 @@
+import html
+import logging
+import asyncio
+from datetime import datetime
+from aiogram import Bot
+from bot.config import CHANNEL_ID, PUBLISH_DELAY
+from bot.db import queries
+from bot.parsers.bazos import fetch_bazos
+from bot.parsers.spolubyvanie import fetch_spolubyvanie
+from bot.parsers.nehnutelnosti import fetch_nehnutelnosti
+from bot.locales import LOCALES
+
+logger = logging.getLogger(__name__)
+
+def housing_type_to_sk(ht: str) -> str:
+    """Translates housing type key to human-readable Slovak."""
+    mapping = {
+        "room": "Izba",
+        "studio": "Garsónka",
+        "apartment": "Byt",
+        "shared": "Spolubývanie"
+    }
+    return mapping.get(ht, "Neznámy")
+
+def housing_type_to_ru(ht: str) -> str:
+    """Translates housing type key to human-readable Russian."""
+    mapping = {
+        "room": "Комната",
+        "studio": "Гарсонка (студия)",
+        "apartment": "Квартира",
+        "shared": "Совместная аренда"
+    }
+    return mapping.get(ht, "Неизвестно")
+
+def housing_type_to_lang(ht: str, lang: str) -> str:
+    """Translates housing type to selected user language."""
+    mapping = {
+        "room": LOCALES[lang]["housing_room"],
+        "studio": LOCALES[lang]["housing_studio"],
+        "apartment": LOCALES[lang]["housing_apartment"],
+        "shared": LOCALES[lang]["housing_shared"]
+    }
+    return mapping.get(ht, LOCALES[lang]["housing_all"])
+
+def passes_filters(l: dict, f: dict) -> bool:
+    """Checks if a listing matches a user's active filters."""
+    price = l.get("price", 0)
+    
+    # 1. Price check
+    if price < f.get("price_min", 0):
+        return False
+    if price > f.get("price_max", 600):
+        return False
+        
+    # 2. Housing type check
+    # If filter is set (not None/all), must match exactly
+    if f.get("housing_type") and l.get("housing_type") != f.get("housing_type"):
+        return False
+        
+    # 3. Gender check
+    # If user wants 'male' (for guys), hide 'girls_only' listings
+    if f.get("gender_filter") == "male" and l.get("girls_only", 0) == 1:
+        return False
+    # If listing is NOT for girls, but user wants 'female' only, it's fine (we don't filter out unless explicit)
+    
+    # 4. Minus-words check
+    minus_words = f.get("minus_words", [])
+    if minus_words:
+        # Match using lowercase combined text
+        title = l.get("title", "").lower()
+        desc = l.get("description", "").lower()
+        combined = f"{title} {desc}"
+        
+        # Simple accent removal for comparison
+        from bot.parsers.base import strip_accents
+        combined_norm = strip_accents(combined)
+        
+        for word in minus_words:
+            word_norm = strip_accents(word.lower())
+            if word_norm in combined_norm:
+                return False
+                
+    return True
+
+async def fetch_all_sources(db_path: str, bot: Bot = None):
+    """Orchestrator job: fetches all listings, inserts new ones, then forwards to users."""
+    logger.info("Starting scraper job for all sources...")
+    
+    # Fetch from all parsers in parallel
+    try:
+        results = await asyncio.gather(
+            fetch_bazos(),
+            fetch_spolubyvanie(),
+            fetch_nehnutelnosti(),
+            return_exceptions=True
+        )
+    except Exception as e:
+        logger.error(f"Critical error gathering parser runs: {e}")
+        return
+
+    all_listings = []
+    for idx, res in enumerate(results):
+        source_name = ["Bazos", "Spolubyvanie", "Nehnutelnosti"][idx]
+        if isinstance(res, Exception):
+            logger.error(f"Parser {source_name} failed with exception: {res}")
+        elif isinstance(res, list):
+            logger.info(f"Parser {source_name} returned {len(res)} listings.")
+            all_listings.extend(res)
+
+    new_count = 0
+    for l in all_listings:
+        # returns True if inserted, False if duplicate
+        inserted = await queries.add_listing(db_path, l)
+        if inserted:
+            new_count += 1
+            
+    logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
+    
+    # If bot instance is provided, immediately trigger push notifications for paid users
+    if bot and new_count > 0:
+        await forward_to_subscribers(bot, db_path)
+
+async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minutes: int = 45):
+    """Finds listings older than delay_minutes and publishes them to the free channel."""
+    logger.info("Starting publisher job for channel...")
+    unpublished = await queries.get_unpublished_listings(db_path, delay_minutes)
+    
+    if not unpublished:
+        logger.info("No unpublished listings found matching delay criteria.")
+        return
+        
+    logger.info(f"Found {len(unpublished)} listings to publish to channel.")
+    
+    for l in unpublished:
+        title = html.escape(l["title"])
+        price = l["price"]
+        location = html.escape(l["location"])
+        source = html.escape(l["source"].capitalize())
+        url = l["url"]
+        
+        desc = l["description"] or ""
+        desc_clean = html.escape(" ".join(desc.split()))
+        if len(desc_clean) > 250:
+            desc_clean = desc_clean[:250] + "..."
+
+        ht_ru = housing_type_to_ru(l["housing_type"])
+        price_str = f"{price} € / мес." if price > 0 else "Договорная"
+
+        msg_text = (
+            f"🏠 <b>{title}</b>\n\n"
+            f"💰 <b>Цена:</b> {price_str}\n"
+            f"📍 <b>Локация:</b> {location}\n"
+            f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
+            f"🌐 <b>Источник:</b> {source}\n\n"
+            f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
+            f"🔗 <a href='{url}'>Открыть объявление</a>\n"
+            f"━━━━━━━━━━━━━━━\n"
+            f"⏱ <i>Это объявление появилось на сайте 60 минут назад. Тот, у кого подключен бот, увидел его мгновенно и уже звонит хозяину.</i>\n"
+            f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
+        )
+
+        image_url = l.get("image_url")
+        success = False
+        
+        try:
+            if image_url:
+                try:
+                    await bot.send_photo(
+                        chat_id=channel_id,
+                        photo=image_url,
+                        caption=msg_text,
+                        parse_mode="HTML"
+                    )
+                    success = True
+                except Exception as img_err:
+                    logger.warning(f"Failed to send image {image_url} to channel, sending text instead: {img_err}")
+            
+            if not success:
+                await bot.send_message(
+                    chat_id=channel_id,
+                    text=msg_text,
+                    parse_mode="HTML",
+                    disable_web_page_preview=False
+                )
+                success = True
+                
+            if success:
+                await queries.mark_published(db_path, l["id"])
+                logger.info(f"Listing ID {l['id']} successfully published to channel.")
+                
+                # Check total published count to insert promo posts
+                import aiosqlite
+                try:
+                    async with aiosqlite.connect(db_path) as db:
+                        async with db.execute("SELECT COUNT(*) FROM listings WHERE published_channel = 1") as cursor:
+                            row = await cursor.fetchone()
+                            published_count = row[0] if row else 0
+                    
+                    if published_count > 0 and published_count % 5 == 0:
+                        logger.info("Published count is a multiple of 5. Sending selling promo post to channel...")
+                        promo_text = (
+                            "⏱ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
+                            "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты за 200€ успевают забрать.\n\n"
+                            "Хотите получать уведомление о жилье через 10 секунд после публикации и с фильтром по бюджету?\n\n"
+                            "👉 Подключить @NitraRentalBot (всего 200 ⭐)"
+                        )
+                        await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
+                        await asyncio.sleep(2.0)
+                except Exception as promo_err:
+                    logger.error(f"Error sending promo to channel: {promo_err}")
+                
+        except Exception as e:
+            logger.error(f"Error publishing listing ID {l['id']} to channel: {e}")
+            
+        # Slow down to respect Telegram's rate limits
+        await asyncio.sleep(2.0)
+
+async def forward_to_subscribers(bot: Bot, db_path: str):
+    """Forwards matching unsent listings to paid premium subscribers instantly."""
+    logger.info("Starting instant notification dispatcher for subscribers...")
+    subscribers = await queries.get_active_subscribers(db_path)
+    
+    if not subscribers:
+        logger.info("No active paid subscribers found.")
+        return
+        
+    logger.info(f"Dispatching to {len(subscribers)} active subscribers.")
+    
+    for user in subscribers:
+        user_id = user["user_id"]
+        lang = user.get("language", "ru")
+        if lang not in ["ru", "uk", "sk"]:
+            lang = "ru"
+        try:
+            # 1. Get user filters
+            filters = await queries.get_user_filters(db_path, user_id)
+            
+            # 2. Get unsent listings
+            unsent = await queries.get_unsent_for_user(db_path, user_id)
+            if not unsent:
+                continue
+                
+            sent_to_this_user = 0
+            for l in unsent:
+                # 3. Check filters
+                if not passes_filters(l, filters):
+                    # Mark as sent anyway so we don't evaluate it again
+                    await queries.mark_sent_to_user(db_path, user_id, l["id"])
+                    continue
+                    
+                title = html.escape(l["title"])
+                price = l["price"]
+                location = html.escape(l["location"])
+                source = html.escape(l["source"].capitalize())
+                url = l["url"]
+                
+                desc = l["description"] or ""
+                desc_clean = html.escape(" ".join(desc.split()))
+                if len(desc_clean) > 200:
+                    desc_clean = desc_clean[:200] + "..."
+
+                ht_label = housing_type_to_lang(l["housing_type"], lang)
+                
+                # Format price depending on language
+                price_suffix = "мес." if lang == "ru" else ("міс." if lang == "uk" else "mesiac")
+                price_str = f"{price} € / {price_suffix}" if price > 0 else ("Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou"))
+
+                msg_text = (
+                    f"⚡ <b>{LOCALES[lang]['alert_new']}</b>\n\n"
+                    f"🏠 <b>{title}</b>\n"
+                    f"💰 <b>{LOCALES[lang]['field_price']}:</b> {price_str}\n"
+                    f"📍 <b>{LOCALES[lang]['field_location']}:</b> {location}\n"
+                    f"🏢 <b>{LOCALES[lang]['field_type']}:</b> {ht_label}\n"
+                    f"🌐 <b>{LOCALES[lang]['field_source']}:</b> {source}\n\n"
+                    f"📝 <b>{LOCALES[lang]['field_desc']}:</b>\n<i>{desc_clean}</i>\n\n"
+                    f"🔗 <a href='{url}'>{LOCALES[lang]['field_link']}</a>"
+                )
+
+                image_url = l.get("image_url")
+                success = False
+                
+                try:
+                    if image_url:
+                        try:
+                            await bot.send_photo(
+                                chat_id=user_id,
+                                photo=image_url,
+                                caption=msg_text,
+                                parse_mode="HTML"
+                            )
+                            success = True
+                        except Exception as img_err:
+                            logger.warning(f"Failed to send image to user {user_id}, sending text: {img_err}")
+                    
+                    if not success:
+                        await bot.send_message(
+                            chat_id=user_id,
+                            text=msg_text,
+                            parse_mode="HTML",
+                            disable_web_page_preview=False
+                        )
+                        success = True
+                        
+                    if success:
+                        await queries.mark_sent_to_user(db_path, user_id, l["id"])
+                        sent_to_this_user += 1
+                        
+                except Exception as send_err:
+                    logger.error(f"Error sending message to user {user_id}: {send_err}")
+                    # Stop trying for this user on API errors (like Blocked by User)
+                    break
+                    
+                # Small pause to prevent hitting Telegram client rate limits
+                await asyncio.sleep(0.5)
+                
+            if sent_to_this_user > 0:
+                logger.info(f"Sent {sent_to_this_user} new alerts to user {user_id}.")
+                
+        except Exception as u_err:
+            logger.error(f"Error running dispatcher loop for user {user_id}: {u_err}")
+            continue

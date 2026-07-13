@@ -1,0 +1,137 @@
+import httpx
+import logging
+from datetime import datetime
+from bs4 import BeautifulSoup
+from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
+from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents, is_older_than_days, is_demand_listing
+
+logger = logging.getLogger(__name__)
+
+async def fetch_spolubyvanie() -> list[dict]:
+    """Fetches rental listings from spolubyvanie.sk for Nitra."""
+    url = 'https://www.spolubyvanie.sk/byty-prenajom-nitra'
+    logger.info(f"Fetching Spolubývanie listings from: {url}")
+    
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(url, headers=HEADERS)
+            response.raise_for_status()
+    except Exception as e:
+        logger.error(f"Error fetching Spolubývanie: {e}")
+        return []
+
+    soup = BeautifulSoup(response.text, 'html.parser')
+    table = soup.find('table', class_='rwd-table')
+    if not table:
+        logger.warning("Spolubývanie table ('rwd-table') not found.")
+        return []
+
+    rows = table.find_all('tr')
+    listings = []
+
+    for idx, row in enumerate(rows):
+        tds = row.find_all('td')
+        if len(tds) < 3:
+            continue
+
+        try:
+            # 1. Link & Image
+            foto_td = row.find('td', class_='fotka')
+            if not foto_td or not foto_td.find('a'):
+                continue
+            
+            relative_link = foto_td.find('a')['href']
+            link = f"https://www.spolubyvanie.sk{relative_link}"
+            
+            img_tag = foto_td.find('img')
+            image_url = img_tag['src'] if img_tag else ""
+            if image_url:
+                if 'people_kresl.gif' in image_url:
+                    image_url = ""
+                elif image_url.startswith("/"):
+                    image_url = f"https://www.spolubyvanie.sk{image_url}"
+
+            # 2. Description
+            popis_td = row.find('td', class_='popis')
+            desc_div = popis_td.find('div', class_='popis_link') if popis_td else None
+            description = desc_div.text.strip() if desc_div else ""
+
+            # 3. Title
+            info_td = row.find('td', class_='informace')
+            typ_div = info_td.find('div', class_='typ') if info_td else None
+            title = typ_div.find('strong').text.strip() if typ_div and typ_div.find('strong') else "Ponuka spolubývania"
+
+            # 4. Price
+            cena_div = info_td.find('div', class_='cena') if info_td else None
+            price_str = cena_div.text.strip() if cena_div else "0"
+            price = parse_price(price_str)
+
+            # Determine price limit (300 EUR for room/roommate, 600 EUR if renting whole apartment)
+            price_limit = 300
+            combined_text_low = f"{title.lower()} {description.lower()}"
+            if any(k in combined_text_low for k in ['cely byt', 'prenajom bytu', 'celého bytu', 'celý byt']):
+                price_limit = 600
+
+            if price <= 10 or price > price_limit:
+                continue
+
+            # 5. Location
+            loc_div = None
+            if info_td:
+                for d in info_td.find_all('div'):
+                    style = d.get('style', '')
+                    if 'color:#966F00' in style.replace(' ', ''):
+                        loc_div = d
+                        break
+            location = loc_div.text.strip() if loc_div else "Nitra"
+
+            # 6. Date
+            misto_td = row.find('td', class_='misto')
+            datum_div = misto_td.find('div', class_='datum') if misto_td else None
+            date_str = datum_div.find('b').text.strip() if datum_div and datum_div.find('b') else ""
+
+            if is_older_than_days(date_str, 7):
+                continue
+
+            # 7. Gender/Girls only explicit tag check
+            gender_tag = popis_td.find('div', class_='detail_link') if popis_td else None
+            gender_text = gender_tag.text.strip() if gender_tag else ""
+            
+            combined_text = f"{title} {description} {location} {gender_text}"
+            
+            # Exclude demand listings ("hľadám...")
+            if is_demand_listing(title, description):
+                continue
+            
+            # Apply Exclusions
+            if is_excluded(combined_text, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
+                continue
+
+            # Exclude parking/garage in title
+            norm_title = title.lower()
+            if any(k in norm_title for k in ['parkov', 'garaz', 'statie', 'prenajate', 'rezervovane', 'obsadene']):
+                continue
+
+            # Girls only checks
+            girls_only, matched_word = is_girls_only(combined_text, GIRLS_KEYWORDS)
+            
+            housing_type = detect_housing_type(title, description)
+
+            listings.append({
+                'url': link,
+                'source': 'spolubyvanie',
+                'title': title,
+                'description': description,
+                'price': price,
+                'location': location,
+                'image_url': image_url,
+                'housing_type': housing_type,
+                'girls_only': girls_only,
+                'first_seen': datetime.utcnow().isoformat()
+            })
+
+        except Exception as e:
+            logger.error(f"Error parsing Spolubývanie item {idx}: {e}")
+            continue
+
+    return listings
