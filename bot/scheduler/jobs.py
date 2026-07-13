@@ -118,6 +118,8 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                     l["is_pets_allowed"] = 1 if ai_data.get("pets_allowed") else 0
                     l["is_balcony"] = 1 if ai_data.get("has_balcony") else 0
                     l["is_demanded"] = 1 if ai_data.get("classification") == "demand" else 0
+                    if "housing_type" in ai_data:
+                        l["housing_type"] = ai_data["housing_type"]
             except Exception as ai_err:
                 logger.error(f"Failed to process listing {l.get('url')} with DeepSeek: {ai_err}")
             

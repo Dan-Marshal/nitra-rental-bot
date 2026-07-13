@@ -67,8 +67,9 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             description_uk = $4,
             is_pets_allowed = $5,
             is_balcony = $6,
-            is_demanded = $7
-        WHERE url = $8
+            is_demanded = $7,
+            housing_type = $8
+        WHERE url = $9
     """
     conn = await asyncpg.connect(db_path)
     try:
@@ -81,6 +82,7 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             1 if ai_data.get("pets_allowed") else 0,
             1 if ai_data.get("has_balcony") else 0,
             1 if ai_data.get("classification") == "demand" else 0,
+            ai_data.get("housing_type", "unknown"),
             url
         )
     finally:
