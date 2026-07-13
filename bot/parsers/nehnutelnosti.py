@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 
 async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
     """Fetches Nitra rental listings from nehnutelnosti.sk asynchronously."""
-    # Garsonky, 1-izbove, 2-izbove, 3-izbove in Nitra up to 600 EUR
+    # Direct search URLs to bypass 301 redirects and preserve filters
     urls = [
-        "https://www.nehnutelnosti.sk/nitra/garzonky/prenajom/?cena_do=600",
-        "https://www.nehnutelnosti.sk/nitra/1-izbove-byty/prenajom/?cena_do=600",
-        "https://www.nehnutelnosti.sk/nitra/2-izbove-byty/prenajom/?cena_do=600",
-        "https://www.nehnutelnosti.sk/nitra/3-izbove-byty/prenajom/?cena_do=600"
+        "https://www.nehnutelnosti.sk/vysledky/garzonky/nitra/prenajom?cena_do=600",
+        "https://www.nehnutelnosti.sk/vysledky/1-izbove-byty/nitra/prenajom?cena_do=600",
+        "https://www.nehnutelnosti.sk/vysledky/2-izbove-byty/nitra/prenajom?cena_do=600",
+        "https://www.nehnutelnosti.sk/vysledky/3-izbove-byty/nitra/prenajom?cena_do=600"
     ]
     listings_dict = {}
 
@@ -178,7 +178,16 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     
                     # Exclude parking / rented / reserved from Title
                     norm_title = title.lower()
-                    if any(k in norm_title for k in ['parkov', 'garaz', 'statie', 'prenajate', 'rezervovane', 'obsadene']):
+                    
+                    # Exclude rented/reserved properties
+                    if any(k in norm_title for k in ['prenajate', 'rezervovane', 'obsadene']):
+                        continue
+                        
+                    # Exclude standalone parking slots or garages, but keep residential properties that mention them
+                    is_parking_or_garage = any(k in norm_title for k in ['parkov', 'garaz', 'statie'])
+                    is_residential = any(r in norm_title for r in ['byt', 'izb', 'garzon', 'apart', 'spolubyv'])
+                    if is_parking_or_garage and not is_residential:
+                        logger.debug(f"Skipping standalone parking/garage listing: {title}")
                         continue
 
                     # Girls only checks
