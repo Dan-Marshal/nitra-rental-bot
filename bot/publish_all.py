@@ -2,9 +2,12 @@ import asyncio
 import logging
 import sys
 import html
+import os
 from aiogram import Bot
 import aiosqlite
 from bot import config
+from bot.db.models import init_db
+from bot.scheduler import jobs
 from bot.scheduler.jobs import housing_type_to_ru
 
 # Setup logging
@@ -24,7 +27,16 @@ async def main():
     db_path = config.DB_PATH
     channel_id = config.CHANNEL_ID
     
-    logger.info(f"Connecting to database at {db_path}...")
+    # 1. Ensure directory exists and initialize database schema
+    logger.info("Initializing database...")
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    await init_db(db_path)
+    
+    # 2. Run the scrapers to populate the fresh database
+    logger.info("Running scrapers to fetch fresh weekly listings...")
+    await jobs.fetch_all_sources(db_path, bot)
+    
+    logger.info("Connecting to database to retrieve parsed listings...")
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         async with db.execute("SELECT * FROM listings WHERE published_channel = 0") as cursor:
@@ -94,7 +106,7 @@ async def main():
         except Exception as e:
             logger.error(f"Error publishing listing ID {l['id']}: {e}")
             
-        # 3 seconds delay to avoid Telegram flood limits (max 30 messages per second, 20 per minute in channels is safe)
+        # 3 seconds delay to avoid Telegram flood limits
         await asyncio.sleep(3.0)
         
     await bot.session.close()
