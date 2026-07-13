@@ -115,7 +115,8 @@ async def fetch_spolubyvanie() -> list[dict]:
             # Girls only checks
             girls_only, matched_word = is_girls_only(combined_text, GIRLS_KEYWORDS)
             
-            housing_type = detect_housing_type(title, description)
+            # Spolubyvanie listings are always shared housing type
+            housing_type = "shared"
 
             listings.append({
                 'url': link,
