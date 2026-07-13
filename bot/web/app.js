@@ -288,6 +288,8 @@ async function loadData() {
         applyTranslations(data.language);
         
         // 2. Set Price Sliders
+        priceMinSlider.max = 2000;
+        priceMaxSlider.max = 2000;
         priceMinSlider.value = data.price_min || 0;
         priceMaxSlider.value = data.price_max || 600;
         valMinDisplay.innerText = priceMinSlider.value;
@@ -389,7 +391,10 @@ async function saveData() {
             body: JSON.stringify(payload)
         });
 
-        if (!res.ok) throw new Error("Save failed");
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${res.status}`);
+        }
         
         btnSave.innerText = loc.saved;
         btnSave.style.backgroundColor = "var(--accent-green)";
@@ -402,7 +407,7 @@ async function saveData() {
         console.error("Save error:", err);
         btnSave.disabled = false;
         btnSave.innerText = loc.save;
-        alert("Ошибка при сохранении фильтров. Попробуйте еще раз.");
+        alert(userLanguage === "sk" ? "Chyba pri ukladaní filtrov: " + err.message : userLanguage === "uk" ? "Помилка при збереженні фільтрів: " + err.message : "Ошибка при сохранении фильтров: " + err.message);
     }
 }
 

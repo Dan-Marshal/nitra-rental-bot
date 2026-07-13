@@ -282,26 +282,29 @@ body {
 
 .toggle-icon {
     font-size: 24px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
 }
 
 .toggle-text-block {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-    margin: 0 14px;
+    margin: 0 12px;
     gap: 2px;
 }
 
 .toggle-title {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-color);
 }
 
 .toggle-desc {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--hint-color);
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 /* Switch UI */
@@ -311,6 +314,7 @@ body {
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.1);
     position: relative;
+    flex-shrink: 0; /* Prevent switch shrinking */
     transition: background-color 0.2s ease;
 }
 

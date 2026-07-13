@@ -22,37 +22,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-import hmac
-import hashlib
-import urllib.parse
-import json
+from aiogram.utils.web_app import safe_parse_webapp_init_data
 
 def verify_telegram_init_data(init_data: str, token: str) -> dict | None:
-    """Verifies Telegram WebApp initData string using bot token."""
+    """Verifies Telegram WebApp initData string using aiogram's official validator."""
     if not init_data:
         return None
     try:
-        parsed = dict(urllib.parse.parse_qsl(init_data))
-        if "hash" not in parsed:
-            return None
-        
-        tg_hash = parsed.pop("hash")
-        
-        # Sort key-value pairs alphabetically and format as key=value separated by \n
-        data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
-        
-        # Secret key is HMAC-SHA256 of bot token signed by string "WebAppData"
-        secret_key = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
-        
-        # Check hash
-        calculated_hash = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
-        
-        if calculated_hash == tg_hash:
-            # Load user dict
-            user_data = json.loads(parsed.get("user", "{}"))
-            return user_data
+        # Validate and parse using aiogram's safe utility
+        web_app_data = safe_parse_webapp_init_data(token=token, init_data=init_data)
+        user_dict = {
+            "id": web_app_data.user.id,
+            "first_name": web_app_data.user.first_name,
+            "last_name": web_app_data.user.last_name,
+            "username": web_app_data.user.username,
+            "language_code": web_app_data.user.language_code
+        }
+        return user_dict
+    except ValueError as val_err:
+        logger.error(f"Telegram WebApp signature validation failed: {val_err}")
     except Exception as e:
-        logger.error(f"Error validating initData: {e}")
+        logger.error(f"Error parsing Telegram WebApp init data: {e}")
     return None
 
 async def handle_ping(request):
