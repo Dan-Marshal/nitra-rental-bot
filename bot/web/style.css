@@ -1,0 +1,452 @@
+/* CSS Variables with fallback to premium dark theme */
+:root {
+    --bg-color: var(--tg-theme-bg-color, #17212b);
+    --text-color: var(--tg-theme-text-color, #f5f5f5);
+    --hint-color: var(--tg-theme-hint-color, #708499);
+    --link-color: var(--tg-theme-link-color, #5288c1);
+    --button-bg: var(--tg-theme-button-color, #2f689e);
+    --button-text: var(--tg-theme-button-text-color, #ffffff);
+    --sec-bg: var(--tg-theme-secondary-bg-color, #0e1621);
+    
+    /* Custom accents and specs */
+    --accent-blue: #248bf2;
+    --accent-green: #31b545;
+    --accent-red: #e53935;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Reset & Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-container {
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 80px; /* Safe space for floating save button */
+}
+
+/* Header */
+.app-header {
+    text-align: center;
+    padding: 8px 0 16px 0;
+}
+
+.app-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--text-color) 0%, var(--link-color) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.app-header p {
+    font-size: 13px;
+    color: var(--hint-color);
+    font-weight: 300;
+}
+
+/* Section Cards */
+.section-card {
+    background-color: var(--sec-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-card h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.section-hint {
+    font-size: 11px;
+    color: var(--hint-color);
+    line-height: 1.3;
+}
+
+/* Price Row inputs */
+.price-inputs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.price-input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.price-input-box label {
+    font-size: 11px;
+    color: var(--hint-color);
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.price-input-box input[type="number"] {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-color);
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.price-input-box input[type="number"]:focus {
+    border-color: var(--link-color);
+}
+
+/* Dual Range Sliders */
+.slider-container {
+    position: relative;
+    height: 36px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.range-slider {
+    position: absolute;
+    width: 100%;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: transparent;
+    outline: none;
+}
+
+/* Base track styling (needs careful browser-specific overrides) */
+.range-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    background: var(--bg-color);
+    border-radius: 3px;
+}
+
+/* Range thumbs style */
+.range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--link-color);
+    cursor: pointer;
+    pointer-events: auto;
+    margin-top: -8px;
+    border: 2px solid var(--sec-bg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    transition: transform 0.1s ease;
+}
+
+.range-slider::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+}
+
+/* Housing Grid */
+.housing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.housing-card {
+    background-color: var(--bg-color);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.housing-card .card-icon {
+    font-size: 24px;
+    transition: transform 0.2s ease;
+}
+
+.housing-card .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.housing-card:active {
+    transform: scale(0.96);
+}
+
+/* Active housing card state */
+.housing-card.active {
+    border-color: var(--link-color);
+    background-color: rgba(36, 139, 242, 0.08);
+    box-shadow: 0 0 10px rgba(36, 139, 242, 0.15);
+}
+
+.housing-card.active .card-icon {
+    transform: scale(1.15);
+}
+
+/* Checkbox lists */
+.checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding-left: 32px;
+    cursor: pointer;
+    font-size: 14px;
+    user-select: none;
+    min-height: 20px;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+/* Checkmark custom box */
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 20px;
+    width: 20px;
+    background-color: var(--bg-color);
+    border: 1.5px solid var(--border-color);
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: var(--hint-color);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--link-color);
+    border-color: var(--link-color);
+}
+
+/* Checkmark tick icon */
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+.checkbox-container .checkmark:after {
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.checkbox-label {
+    font-weight: 400;
+}
+
+/* Gender Radio Cards */
+.gender-radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+}
+
+.gender-radio-card {
+    cursor: pointer;
+}
+
+.gender-radio-card input[type="radio"] {
+    display: none;
+}
+
+.gender-radio-card .radio-content {
+    background-color: var(--bg-color);
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.gender-radio-card .radio-icon {
+    font-size: 18px;
+}
+
+.gender-radio-card .radio-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.gender-radio-card input[type="radio"]:checked + .radio-content {
+    border-color: var(--link-color);
+    background-color: rgba(36, 139, 242, 0.08);
+}
+
+/* Tags / Minus words input */
+.tags-input-container {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-height: 48px;
+}
+
+.tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag-item {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    animation: tagAppear 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tag-item .tag-remove {
+    cursor: pointer;
+    font-size: 10px;
+    color: var(--hint-color);
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transition: all 0.15s;
+}
+
+.tag-item .tag-remove:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: var(--text-color);
+}
+
+.tags-input-container input[type="text"] {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-color);
+    font-size: 14px;
+    flex-grow: 1;
+    min-width: 100px;
+    padding: 4px 0;
+}
+
+@keyframes tagAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Floating Save Button container */
+.action-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, var(--bg-color) 70%, transparent 100%);
+    padding: 16px 20px 24px 20px;
+    display: flex;
+    justify-content: center;
+    z-index: 100;
+}
+
+.btn-save {
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    width: 100%;
+    max-width: 460px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, background-color 0.15s;
+}
+
+.btn-save:active {
+    transform: scale(0.98);
+}
+
+.btn-save:hover {
+    filter: brightness(1.08);
+}

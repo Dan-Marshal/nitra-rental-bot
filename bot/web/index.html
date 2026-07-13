@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Фильтры жилья</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 id="txt-title">Настройка фильтров</h1>
+            <p id="txt-subtitle">Настройте параметры поиска, чтобы получать мгновенные пуши</p>
+        </header>
+
+        <!-- Main Form -->
+        <form id="filters-form" onsubmit="event.preventDefault();">
+            
+            <!-- Price Section -->
+            <div class="section-card">
+                <h2 id="txt-section-price">💸 Бюджет (€ / месяц)</h2>
+                
+                <div class="price-inputs-row">
+                    <div class="price-input-box">
+                        <label for="price-min" id="txt-label-min">От</label>
+                        <input type="number" id="price-min-num" min="0" max="2000" value="0">
+                    </div>
+                    <div class="price-input-box">
+                        <label for="price-max" id="txt-label-max">До</label>
+                        <input type="number" id="price-max-num" min="0" max="2000" value="600">
+                    </div>
+                </div>
+
+                <div class="slider-container">
+                    <input type="range" id="price-min-slider" min="0" max="1500" step="25" value="0" class="range-slider">
+                    <input type="range" id="price-max-slider" min="0" max="1500" step="25" value="600" class="range-slider">
+                </div>
+            </div>
+
+            <!-- Housing Type Section -->
+            <div class="section-card">
+                <h2 id="txt-section-housing">🏢 Тип жилья</h2>
+                <div class="housing-grid">
+                    <div class="housing-card" data-value="room" id="card-room">
+                        <div class="card-icon">🛏️</div>
+                        <div class="card-title">Комната</div>
+                    </div>
+                    <div class="housing-card" data-value="studio" id="card-studio">
+                        <div class="card-icon">🚪</div>
+                        <div class="card-title">Гарсонка</div>
+                    </div>
+                    <div class="housing-card" data-value="apartment" id="card-apartment">
+                        <div class="card-icon">🏠</div>
+                        <div class="card-title">Квартира</div>
+                    </div>
+                    <div class="housing-card" data-value="shared" id="card-shared">
+                        <div class="card-icon">👥</div>
+                        <div class="card-title">Сожительство</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neighborhoods Section -->
+            <div class="section-card">
+                <h2 id="txt-section-regions">📍 Районы Нитры</h2>
+                <div class="checkbox-list">
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Staré Mesto" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Staré Mesto (Центр)</span>
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Chrenová" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Chrenová</span>
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Zobor" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Zobor</span>
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Klokočina" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Klokočina</span>
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Čermáň" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Čermáň</span>
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="regions" value="Dražovce" checked>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">Dražovce</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Gender Section -->
+            <div class="section-card">
+                <h2 id="txt-section-gender">👤 Пол (фильтр объявлений)</h2>
+                <div class="gender-radio-group">
+                    <label class="gender-radio-card">
+                        <input type="radio" name="gender" value="any" checked>
+                        <div class="radio-content">
+                            <span class="radio-icon">🚻</span>
+                            <span class="radio-label" id="txt-gender-any">Любой</span>
+                        </div>
+                    </label>
+                    <label class="gender-radio-card">
+                        <input type="radio" name="gender" value="female">
+                        <div class="radio-content">
+                            <span class="radio-icon">🚺</span>
+                            <span class="radio-label" id="txt-gender-female">Женский</span>
+                        </div>
+                    </label>
+                    <label class="gender-radio-card">
+                        <input type="radio" name="gender" value="male">
+                        <div class="radio-content">
+                            <span class="radio-icon">🚹</span>
+                            <span class="radio-label" id="txt-gender-male">Мужской</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Minus Words Section -->
+            <div class="section-card">
+                <h2 id="txt-section-minus">🚫 Исключить слова (черный список)</h2>
+                <p class="section-hint" id="txt-minus-hint">Объявления с этими словами не будут приходить (например: pes, macka, student)</p>
+                <div class="tags-input-container">
+                    <div class="tags-list" id="minus-tags"></div>
+                    <input type="text" id="minus-input" placeholder="Добавить слово...">
+                </div>
+            </div>
+
+            <!-- Save Action -->
+            <div class="action-container">
+                <button type="button" class="btn-save" id="btn-save">Сохранить фильтры</button>
+            </div>
+        </form>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

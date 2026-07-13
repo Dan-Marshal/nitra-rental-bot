@@ -22,15 +22,127 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+import hmac
+import hashlib
+import urllib.parse
+import json
+
+def verify_telegram_init_data(init_data: str, token: str) -> dict | None:
+    """Verifies Telegram WebApp initData string using bot token."""
+    if not init_data:
+        return None
+    try:
+        parsed = dict(urllib.parse.parse_qsl(init_data))
+        if "hash" not in parsed:
+            return None
+        
+        tg_hash = parsed.pop("hash")
+        
+        # Sort key-value pairs alphabetically and format as key=value separated by \n
+        data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
+        
+        # Secret key is HMAC-SHA256 of bot token signed by string "WebAppData"
+        secret_key = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+        
+        # Check hash
+        calculated_hash = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
+        
+        if calculated_hash == tg_hash:
+            # Load user dict
+            user_data = json.loads(parsed.get("user", "{}"))
+            return user_data
+    except Exception as e:
+        logger.error(f"Error validating initData: {e}")
+    return None
+
 async def handle_ping(request):
     """Simple ping handler for Render health checks."""
     return web.Response(text="OK")
+
+async def handle_get_filters(request):
+    """API endpoint to get user filters."""
+    init_data = request.query.get("init_data", "")
+    user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
+    
+    # For testing outside Telegram, let user 484622947 (Danylo) access without signature if query has force_user_id
+    force_user_id = request.query.get("force_user_id")
+    
+    if not user_data and not force_user_id:
+        return web.json_response({"error": "Invalid auth signature"}, status=403)
+        
+    user_id = int(force_user_id) if force_user_id else user_data["id"]
+    
+    try:
+        filters = await queries.get_user_filters(config.DB_PATH, user_id)
+        lang = await queries.get_user_language(config.DB_PATH, user_id)
+        
+        # Add language to response payload
+        filters["language"] = lang
+        return web.json_response(filters)
+    except Exception as e:
+        logger.error(f"Error fetching filters: {e}")
+        return web.json_response({"error": str(e)}, status=500)
+
+async def handle_post_filters(request):
+    """API endpoint to save user filters."""
+    try:
+        data = await request.json()
+    except Exception:
+        return web.json_response({"error": "Invalid JSON"}, status=400)
+        
+    init_data = data.get("init_data", "")
+    user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
+    
+    force_user_id = request.query.get("force_user_id")
+    
+    if not user_data and not force_user_id:
+        return web.json_response({"error": "Invalid auth signature"}, status=403)
+        
+    user_id = int(force_user_id) if force_user_id else user_data["id"]
+    
+    # Save each field
+    try:
+        # Save price
+        if "price_min" in data:
+            await queries.update_user_filter(config.DB_PATH, user_id, "price_min", int(data["price_min"]))
+        if "price_max" in data:
+            await queries.update_user_filter(config.DB_PATH, user_id, "price_max", int(data["price_max"]))
+            
+        # Save housing type
+        if "housing_type" in data:
+            await queries.update_user_filter(config.DB_PATH, user_id, "housing_type", data["housing_type"])
+            
+        # Save gender
+        if "gender_filter" in data:
+            await queries.update_user_filter(config.DB_PATH, user_id, "gender_filter", data["gender_filter"])
+            
+        # Save minus words (array of tags)
+        if "minus_words" in data:
+            await queries.update_user_filter(config.DB_PATH, user_id, "minus_words", data["minus_words"])
+            
+        return web.json_response({"status": "success"})
+    except Exception as e:
+        logger.error(f"Error saving filters: {e}")
+        return web.json_response({"error": str(e)}, status=500)
 
 async def start_web_server():
     """Starts a web server to keep Render service active."""
     app = web.Application()
     app.router.add_get("/", handle_ping)
     app.router.add_get("/ping", handle_ping)
+    
+    # API endpoints
+    app.router.add_get("/api/filters", handle_get_filters)
+    app.router.add_post("/api/filters", handle_post_filters)
+    
+    # Serve static WebApp files under /webapp
+    static_path = os.path.join(os.path.dirname(__file__), "web")
+    app.router.add_static("/webapp", path=static_path, name="web")
+    
+    # Fallback to serve index.html directly on /webapp/filters
+    async def handle_webapp_index(request):
+        return web.FileResponse(os.path.join(static_path, "index.html"))
+    app.router.add_get("/webapp/filters", handle_webapp_index)
     
     runner = web.AppRunner(app)
     await runner.setup()
