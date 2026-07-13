@@ -1,15 +1,17 @@
 import re
+import json
 import httpx
 import logging
 import asyncio
 from datetime import datetime
 from bs4 import BeautifulSoup
-from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
+from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, DB_PATH
 from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents
+from bot.db import queries
 
 logger = logging.getLogger(__name__)
 
-async def fetch_nehnutelnosti() -> list[dict]:
+async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
     """Fetches Nitra rental listings from nehnutelnosti.sk asynchronously."""
     # Garsonky, 1-izbove, 2-izbove, 3-izbove in Nitra up to 600 EUR
     urls = [
@@ -52,6 +54,10 @@ async def fetch_nehnutelnosti() -> list[dict]:
                     continue
 
                 try:
+                    # Check database: if already exists, skip to save requests and avoid duplicates
+                    if await queries.listing_exists(db_path, link):
+                        continue
+
                     # Find common ancestor representing the card container
                     ancestors = []
                     for a in anchors:
@@ -114,27 +120,56 @@ async def fetch_nehnutelnosti() -> list[dict]:
                     filtered_imgs = [src for src in img_srcs if "unitedclassifieds.sk" in src or "nehnutelnosti.sk" in src]
                     image = filtered_imgs[0] if filtered_imgs else ""
                     
-                    # 5. Description
+                    # 5. Fetch full description from detailed page
                     description = ""
-                    candidate_elements = common.find_all(["p", "span", "div"])
-                    best_len = 0
-                    for el in candidate_elements:
-                        txt = el.text.strip()
-                        if title not in txt and f"{price}" not in txt and len(txt) > best_len:
-                            if len(txt) < 1500:
-                                description = txt
-                                best_len = len(txt)
+                    detailed_desc = ""
+                    try:
+                        # Add a tiny delay to avoid rate limiting
+                        await asyncio.sleep(0.5)
+                        detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
+                        if detail_response.status_code == 200:
+                            # Search for description in Next.js streaming serialization
+                            matches = re.findall(r'\\"description\\": \\"(.*?)\\"', detail_response.text)
+                            if not matches:
+                                matches = re.findall(r'"description":\s*"(.*?)"', detail_response.text)
+                            if not matches:
+                                matches = re.findall(r'\\\"description\\\":\s*\\\"(.*?)\\\"', detail_response.text)
                                 
-                    if not description:
-                        for el in common.find_all("p"):
+                            if matches:
+                                # Choose the longest match (actual detailed property description)
+                                best_match = max(matches, key=len)
+                                try:
+                                    escaped_match = best_match.replace('"', '\\"')
+                                    detailed_desc = json.loads(f'"{escaped_match}"')
+                                except Exception:
+                                    detailed_desc = best_match.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+                    except Exception as detail_err:
+                        logger.warning(f"Could not parse detailed description for {link}: {detail_err}")
+                        
+                    if detailed_desc:
+                        description = detailed_desc
+                    else:
+                        # Fallback: extract short snippet from listing card
+                        candidate_elements = common.find_all(["p", "span", "div"])
+                        best_len = 0
+                        for el in candidate_elements:
                             txt = el.text.strip()
-                            if len(txt) > 30 and title not in txt:
-                                description = txt
-                                break
-                                
+                            if title not in txt and f"{price}" not in txt and len(txt) > best_len:
+                                if len(txt) < 1500:
+                                    description = txt
+                                    best_len = len(txt)
+                                    
+                        if not description:
+                            for el in common.find_all("p"):
+                                txt = el.text.strip()
+                                if len(txt) > 30 and title not in txt:
+                                    description = txt
+                                    break
+                                    
                     description = " ".join(description.split())
-                    if len(description) > 300:
-                        description = description[:300] + "..."
+                    # Limit to 3000 chars to avoid database overflow but retain full text for AI
+                    if len(description) > 3000:
+                        description = description[:3000] + "..."
                         
                     # Apply Exclusions
                     combined_text = f"{title} {description} {location}"

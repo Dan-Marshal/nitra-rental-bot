@@ -87,6 +87,16 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
         await conn.close()
 
 
+async def listing_exists(db_path: str, url: str) -> bool:
+    """Check if listing with given URL already exists in the database."""
+    conn = await asyncpg.connect(db_path)
+    try:
+        row = await conn.fetchval("SELECT 1 FROM listings WHERE url = $1", url)
+        return row is not None
+    finally:
+        await conn.close()
+
+
 async def get_unpublished_listings(
     db_path: str, delay_minutes: int
 ) -> list[dict]:
