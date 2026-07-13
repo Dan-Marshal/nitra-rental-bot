@@ -3,11 +3,11 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-async def init_db(db_url: str):
+async def init_db(db_path: str):
     """Initializes the PostgreSQL database, creating all required tables."""
     logger.info(f"Initializing database connection to PostgreSQL...")
 
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         # 1. Table: listings
         await conn.execute("""

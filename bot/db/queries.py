@@ -21,7 +21,7 @@ def to_dict_list(records):
 
 # ── Listings ────────────────────────────────────────────────────────
 
-async def add_listing(db_url: str, listing: dict) -> bool:
+async def add_listing(db_path: str, listing: dict) -> bool:
     """Insert a new listing. Returns True if the row was actually inserted
     (i.e. URL was not already in the DB)."""
     sql = """
@@ -32,7 +32,7 @@ async def add_listing(db_url: str, listing: dict) -> bool:
             ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         ON CONFLICT (url) DO NOTHING
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         # execute() returns a status string like "INSERT 0 1" or "INSERT 0 0"
         status = await conn.execute(
@@ -58,7 +58,7 @@ async def add_listing(db_url: str, listing: dict) -> bool:
 
 
 async def get_unpublished_listings(
-    db_url: str, delay_minutes: int
+    db_path: str, delay_minutes: int
 ) -> list[dict]:
     """Return listings that haven't been posted to the channel yet and whose
     first_seen is older than *delay_minutes* ago (delayed publishing)."""
@@ -70,7 +70,7 @@ async def get_unpublished_listings(
         WHERE published_channel = 0 AND first_seen < $1
         ORDER BY first_seen ASC
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         rows = await conn.fetch(sql, cutoff)
         return to_dict_list(rows)
@@ -78,7 +78,7 @@ async def get_unpublished_listings(
         await conn.close()
 
 
-async def mark_published(db_url: str, listing_id: int) -> None:
+async def mark_published(db_path: str, listing_id: int) -> None:
     """Mark a listing as published to the free channel."""
     now = datetime.now(timezone.utc).isoformat()
     sql = """
@@ -86,7 +86,7 @@ async def mark_published(db_url: str, listing_id: int) -> None:
         SET published_channel = 1, published_at = $1
         WHERE id = $2
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         await conn.execute(sql, now, listing_id)
     finally:
@@ -96,10 +96,10 @@ async def mark_published(db_url: str, listing_id: int) -> None:
 # ── Users ───────────────────────────────────────────────────────────
 
 async def get_or_create_user(
-    db_url: str, user_id: int, username: str, first_name: str
+    db_path: str, user_id: int, username: str, first_name: str
 ) -> dict:
     """Return existing user row or create a new one."""
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         row = await conn.fetchrow("SELECT * FROM users WHERE user_id = $1", user_id)
         if row:
@@ -123,7 +123,7 @@ async def get_or_create_user(
 
 # ── Subscriptions ───────────────────────────────────────────────────
 
-async def has_active_subscription(db_url: str, user_id: int) -> bool:
+async def has_active_subscription(db_path: str, user_id: int) -> bool:
     """Check whether the user has at least one non-expired subscription."""
     now = datetime.now(timezone.utc).isoformat()
     sql = """
@@ -131,7 +131,7 @@ async def has_active_subscription(db_url: str, user_id: int) -> bool:
         WHERE user_id = $1 AND is_active = 1 AND expires_at > $2
         LIMIT 1
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         row = await conn.fetchrow(sql, user_id, now)
         return row is not None
@@ -140,7 +140,7 @@ async def has_active_subscription(db_url: str, user_id: int) -> bool:
 
 
 async def add_subscription(
-    db_url: str,
+    db_path: str,
     user_id: int,
     stars_paid: int,
     payload: str,
@@ -154,7 +154,7 @@ async def add_subscription(
             (user_id, started_at, expires_at, stars_paid, payload, is_active)
         VALUES ($1, $2, $3, $4, $5, 1)
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         await conn.execute(
             sql,
@@ -170,9 +170,9 @@ async def add_subscription(
 
 # ── User filters ───────────────────────────────────────────────────
 
-async def get_user_filters(db_url: str, user_id: int) -> dict:
+async def get_user_filters(db_path: str, user_id: int) -> dict:
     """Return the user's filter row, or a dict of None values."""
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         row = await conn.fetchrow("SELECT * FROM user_filters WHERE user_id = $1", user_id)
         if row:
@@ -196,13 +196,13 @@ _ALLOWED_FILTER_FIELDS = {
 
 
 async def update_user_filter(
-    db_url: str, user_id: int, field: str, value
+    db_path: str, user_id: int, field: str, value
 ) -> None:
     """Upsert a single filter field for the user."""
     if field not in _ALLOWED_FILTER_FIELDS:
         raise ValueError(f"Nepovolené pole filtra: {field}")
 
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         # Ensure row exists first
         await conn.execute(
@@ -221,7 +221,7 @@ async def update_user_filter(
 
 # ── Sending tracking ───────────────────────────────────────────────
 
-async def get_unsent_for_user(db_url: str, user_id: int) -> list[dict]:
+async def get_unsent_for_user(db_path: str, user_id: int) -> list[dict]:
     """Return listings that have NOT yet been sent to this specific user."""
     sql = """
         SELECT l.* FROM listings l
@@ -230,7 +230,7 @@ async def get_unsent_for_user(db_url: str, user_id: int) -> list[dict]:
         )
         ORDER BY l.first_seen DESC
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         rows = await conn.fetch(sql, user_id)
         return to_dict_list(rows)
@@ -239,7 +239,7 @@ async def get_unsent_for_user(db_url: str, user_id: int) -> list[dict]:
 
 
 async def mark_sent_to_user(
-    db_url: str, user_id: int, listing_id: int
+    db_path: str, user_id: int, listing_id: int
 ) -> None:
     """Record that a listing has been forwarded to a user."""
     now = datetime.now(timezone.utc).isoformat()
@@ -248,14 +248,14 @@ async def mark_sent_to_user(
         VALUES ($1, $2, $3)
         ON CONFLICT (user_id, listing_id) DO NOTHING
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         await conn.execute(sql, user_id, listing_id, now)
     finally:
         await conn.close()
 
 
-async def get_active_subscribers(db_url: str) -> list[dict]:
+async def get_active_subscribers(db_path: str) -> list[dict]:
     """Return all users with a currently active (non-expired) subscription."""
     now = datetime.now(timezone.utc).isoformat()
     sql = """
@@ -263,7 +263,7 @@ async def get_active_subscribers(db_url: str) -> list[dict]:
         JOIN subscriptions s ON u.user_id = s.user_id
         WHERE s.is_active = 1 AND s.expires_at > $1
     """
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         rows = await conn.fetch(sql, now)
         return to_dict_list(rows)
@@ -271,9 +271,9 @@ async def get_active_subscribers(db_url: str) -> list[dict]:
         await conn.close()
 
 
-async def get_user_language(db_url: str, user_id: int) -> str:
+async def get_user_language(db_path: str, user_id: int) -> str:
     """Return user's preferred language code ('ru', 'uk', or 'sk'). Defaults to 'ru'."""
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         row = await conn.fetchrow("SELECT language FROM users WHERE user_id = $1", user_id)
         return row["language"] if (row and row["language"]) else "ru"
@@ -281,12 +281,12 @@ async def get_user_language(db_url: str, user_id: int) -> str:
         await conn.close()
 
 
-async def update_user_language(db_url: str, user_id: int, language: str) -> None:
+async def update_user_language(db_path: str, user_id: int, language: str) -> None:
     """Update user's preferred language."""
     if language not in ["ru", "uk", "sk"]:
         raise ValueError(f"Unsupported language code: {language}")
         
-    conn = await asyncpg.connect(db_url)
+    conn = await asyncpg.connect(db_path)
     try:
         await conn.execute("UPDATE users SET language = $1 WHERE user_id = $2", language, user_id)
     finally:
