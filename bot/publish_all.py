@@ -103,6 +103,18 @@ async def main():
                     await db.commit()
                 logger.info(f"Listing ID {l['id']} marked as published.")
                 
+                # Send promo every 5 posts
+                if (idx + 1) % 5 == 0:
+                    logger.info("Sending selling promo post to channel...")
+                    promo_text = (
+                        "⏱️ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
+                        "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты до 300€ успевают забрать.\n\n"
+                        "Хотите получать уведомление о жилье через 10 секунд после публикации и с фильтром по бюджету?\n\n"
+                        "👉 Подключить @NitraRentalBot (всего 100 ⭐️)"
+                    )
+                    await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
+                    await asyncio.sleep(3.0)
+                
         except Exception as e:
             logger.error(f"Error publishing listing ID {l['id']}: {e}")
             
