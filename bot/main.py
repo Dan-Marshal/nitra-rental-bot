@@ -91,6 +91,82 @@ async def handle_post_filters(request):
         
     user_id = int(force_user_id) if force_user_id else user_data["id"]
     
+async def update_telegram_dashboard(user_id: int, message_id: int):
+    """Asynchronously edits the Telegram filters dashboard message to show updated settings."""
+    from bot.locales import LOCALES
+    from bot.handlers.filters import get_housing_label, get_gender_label
+    from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+    
+    bot = Bot(token=config.BOT_TOKEN)
+    try:
+        filters = await queries.get_user_filters(config.DB_PATH, user_id)
+        lang = await queries.get_user_language(config.DB_PATH, user_id)
+        
+        price_min = filters.get("price_min", 0)
+        price_max = filters.get("price_max", 600)
+        housing_type = filters.get("housing_type")
+        minus_words = filters.get("minus_words", [])
+        gender_filter = filters.get("gender_filter", "any")
+
+        minus_words_str = ", ".join(minus_words) if minus_words else ("žiadne" if lang == "sk" else "нет")
+        housing_label = get_housing_label(housing_type, lang)
+        gender_label = get_gender_label(gender_filter, lang)
+
+        text = LOCALES[lang]["filters_menu"].format(
+            price_min=price_min,
+            price_max=price_max,
+            housing_type=housing_label,
+            gender_filter=gender_label,
+            minus_words=minus_words_str
+        )
+
+        btn_webapp_text = {
+            "ru": "📱 Открыть настройки (Web App)",
+            "sk": "📱 Otvoriť nastavenia (Web App)",
+            "uk": "📱 Відкрити налаштування (Web App)"
+        }.get(lang, "📱 Открыть настройки (Web App)")
+
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [
+                InlineKeyboardButton(text=btn_webapp_text, web_app=WebAppInfo(url=f"{config.WEBAPP_URL}?msg_id={message_id}"))
+            ],
+            [
+                InlineKeyboardButton(text=LOCALES[lang]["btn_language"], callback_data="filter:change_lang"),
+                InlineKeyboardButton(text=LOCALES[lang]["btn_close"], callback_data="filter:close")
+            ]
+        ])
+
+        await bot.edit_message_text(
+            chat_id=user_id,
+            message_id=message_id,
+            text=text,
+            reply_markup=kb,
+            parse_mode="HTML"
+        )
+        logger.info(f"Successfully edited filters message {message_id} for user {user_id}")
+    except Exception as e:
+        logger.error(f"Failed to edit filters message {message_id} for user {user_id}: {e}")
+    finally:
+        await bot.session.close()
+
+async def handle_post_filters(request):
+    """API endpoint to save user filters."""
+    try:
+        data = await request.json()
+    except Exception:
+        return web.json_response({"error": "Invalid JSON"}, status=400)
+        
+    init_data = data.get("init_data", "")
+    user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
+    
+    force_user_id = request.query.get("force_user_id")
+    
+    if not user_data and not force_user_id:
+        return web.json_response({"error": "Invalid auth signature"}, status=403)
+        
+    user_id = int(force_user_id) if force_user_id else user_data["id"]
+    message_id = data.get("message_id")
+    
     # Save each field
     try:
         # Save price
@@ -110,6 +186,10 @@ async def handle_post_filters(request):
         # Save minus words (array of tags)
         if "minus_words" in data:
             await queries.update_user_filter(config.DB_PATH, user_id, "minus_words", data["minus_words"])
+            
+        # Trigger background telegram dashboard message update
+        if message_id:
+            asyncio.create_task(update_telegram_dashboard(user_id, int(message_id)))
             
         return web.json_response({"status": "success"})
     except Exception as e:

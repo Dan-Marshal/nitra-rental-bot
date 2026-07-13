@@ -18,6 +18,10 @@ const minusTagsContainer = document.getElementById("minus-tags");
 const minusInput = document.getElementById("minus-input");
 const btnSave = document.getElementById("btn-save");
 
+// Extract msg_id from URL params
+const urlParams = new URLSearchParams(window.location.search);
+const msgId = urlParams.get("msg_id");
+
 // State
 let selectedHousing = new Set();
 let selectedRegions = new Set(["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"]);
@@ -377,6 +381,7 @@ async function saveData() {
 
     const payload = {
         init_data: tg.initData || "",
+        message_id: msgId,
         price_min: parseInt(priceMinSlider.value) || 0,
         price_max: parseInt(priceMaxSlider.value) || 600,
         housing_type: selectedHousing.size === 0 ? null : Array.from(selectedHousing).join(","),

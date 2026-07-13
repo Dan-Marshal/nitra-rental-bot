@@ -64,17 +64,34 @@ async def send_filters_menu(message: Message, user_id: int):
         "uk": "📱 Відкрити налаштування (Web App)"
     }.get(lang, "📱 Открыть настройки (Web App)")
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [
-            InlineKeyboardButton(text=btn_webapp_text, web_app=WebAppInfo(url=WEBAPP_URL))
-        ],
-        [
-            InlineKeyboardButton(text=LOCALES[lang]["btn_language"], callback_data="filter:change_lang"),
-            InlineKeyboardButton(text=LOCALES[lang]["btn_close"], callback_data="filter:close")
-        ]
-    ])
-
-    await message.answer(text, reply_markup=kb, parse_mode="HTML")
+    # If it is a new message from command
+    if not message.from_user.is_bot:
+        sent_message = await message.answer(text, parse_mode="HTML")
+        msg_id = sent_message.message_id
+        
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [
+                InlineKeyboardButton(text=btn_webapp_text, web_app=WebAppInfo(url=f"{WEBAPP_URL}?msg_id={msg_id}"))
+            ],
+            [
+                InlineKeyboardButton(text=LOCALES[lang]["btn_language"], callback_data="filter:change_lang"),
+                InlineKeyboardButton(text=LOCALES[lang]["btn_close"], callback_data="filter:close")
+            ]
+        ])
+        await sent_message.edit_reply_markup(reply_markup=kb)
+    else:
+        # If editing an existing dashboard
+        msg_id = message.message_id
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [
+                InlineKeyboardButton(text=btn_webapp_text, web_app=WebAppInfo(url=f"{WEBAPP_URL}?msg_id={msg_id}"))
+            ],
+            [
+                InlineKeyboardButton(text=LOCALES[lang]["btn_language"], callback_data="filter:change_lang"),
+                InlineKeyboardButton(text=LOCALES[lang]["btn_close"], callback_data="filter:close")
+            ]
+        ])
+        await message.edit_text(text, reply_markup=kb, parse_mode="HTML")
 
 @router.message(Command("filters"))
 async def cmd_filters(message: Message):
