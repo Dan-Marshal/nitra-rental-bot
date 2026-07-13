@@ -28,6 +28,15 @@ async def init_db(db_path: str):
             )
         """)
 
+        # Run Postgres migrations to add AI translation and filter columns if they don't exist
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS title_ru TEXT DEFAULT ''")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS description_ru TEXT DEFAULT ''")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS title_uk TEXT DEFAULT ''")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS description_uk TEXT DEFAULT ''")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_pets_allowed INTEGER DEFAULT 0")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_balcony INTEGER DEFAULT 0")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_demanded INTEGER DEFAULT 0")
+
         # 2. Table: users
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS users (

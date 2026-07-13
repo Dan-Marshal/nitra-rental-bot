@@ -1,39 +1,28 @@
-import html
-import logging
 import asyncio
-from datetime import datetime
+import logging
+import html
 from aiogram import Bot
-from bot.config import CHANNEL_ID, PUBLISH_DELAY
 from bot.db import queries
+from bot.locales import LOCALES
 from bot.parsers.bazos import fetch_bazos
 from bot.parsers.spolubyvanie import fetch_spolubyvanie
 from bot.parsers.nehnutelnosti import fetch_nehnutelnosti
-from bot.locales import LOCALES
+from bot.utils.ai import analyze_listing_with_ai
 
 logger = logging.getLogger(__name__)
 
-def housing_type_to_sk(ht: str) -> str:
-    """Translates housing type key to human-readable Slovak."""
-    mapping = {
-        "room": "Izba",
-        "studio": "Garsónka",
-        "apartment": "Byt",
-        "shared": "Spolubývanie"
-    }
-    return mapping.get(ht, "Neznámy")
 
 def housing_type_to_ru(ht: str) -> str:
-    """Translates housing type key to human-readable Russian."""
     mapping = {
-        "room": "Комната",
-        "studio": "Гарсонка (студия)",
-        "apartment": "Квартира",
-        "shared": "Совместная аренда"
+        "room": "Комната 🛏️",
+        "studio": "Гарсонка (студия) 🚪",
+        "apartment": "Квартира 🏠",
+        "shared": "Совместная аренда 👥"
     }
-    return mapping.get(ht, "Неизвестно")
+    return mapping.get(ht, "Любой тип")
+
 
 def housing_type_to_lang(ht: str, lang: str) -> str:
-    """Translates housing type to selected user language."""
     mapping = {
         "room": LOCALES[lang]["housing_room"],
         "studio": LOCALES[lang]["housing_studio"],
@@ -42,8 +31,13 @@ def housing_type_to_lang(ht: str, lang: str) -> str:
     }
     return mapping.get(ht, LOCALES[lang]["housing_all"])
 
+
 def passes_filters(l: dict, f: dict) -> bool:
     """Checks if a listing matches a user's active filters."""
+    # 0. Skip demand listings immediately (AI filtering)
+    if l.get("is_demanded") == 1 or l.get("classification") == "demand":
+        return False
+
     price = l.get("price", 0)
     
     # 1. Price check
@@ -82,6 +76,7 @@ def passes_filters(l: dict, f: dict) -> bool:
                 
     return True
 
+
 async def fetch_all_sources(db_path: str, bot: Bot = None):
     """Orchestrator job: fetches all listings, inserts new ones, then forwards to users."""
     logger.info("Starting scraper job for all sources...")
@@ -113,12 +108,25 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
         inserted = await queries.add_listing(db_path, l)
         if inserted:
             new_count += 1
+            # Run DeepSeek AI to analyze listing
+            try:
+                ai_data = await analyze_listing_with_ai(l["title"], l["description"])
+                if ai_data:
+                    await queries.update_listing_ai_data(db_path, l["url"], ai_data)
+                    # Update local item dict so notifications sent right after this use translated fields
+                    l.update(ai_data)
+                    l["is_pets_allowed"] = 1 if ai_data.get("pets_allowed") else 0
+                    l["is_balcony"] = 1 if ai_data.get("has_balcony") else 0
+                    l["is_demanded"] = 1 if ai_data.get("classification") == "demand" else 0
+            except Exception as ai_err:
+                logger.error(f"Failed to process listing {l.get('url')} with DeepSeek: {ai_err}")
             
     logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
     
     # If bot instance is provided, immediately trigger push notifications for paid users
     if bot and new_count > 0:
         await forward_to_subscribers(bot, db_path)
+
 
 async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minutes: int = 45):
     """Finds listings older than delay_minutes and publishes them to the free channel."""
@@ -132,16 +140,27 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
     logger.info(f"Found {len(unpublished)} listings to publish to channel.")
     
     for l in unpublished:
-        title = html.escape(l["title"])
+        # 0. Skip demand listings
+        if l.get("is_demanded") == 1 or l.get("classification") == "demand":
+            await queries.mark_published(db_path, l["id"])
+            logger.info(f"Listing ID {l['id']} classified as demand by AI. Marked published and skipped.")
+            continue
+
         price = l["price"]
         location = html.escape(l["location"])
         source = html.escape(l["source"].capitalize())
         url = l["url"]
-        
-        desc = l["description"] or ""
-        desc_clean = html.escape(" ".join(desc.split()))
-        if len(desc_clean) > 250:
-            desc_clean = desc_clean[:250] + "..."
+
+        # Use AI translations if available, fallback to Slovak original
+        if l.get("title_ru") and l.get("description_ru"):
+            title = html.escape(l["title_ru"])
+            desc_clean = html.escape(l["description_ru"])
+        else:
+            title = html.escape(l["title"])
+            desc = l["description"] or ""
+            desc_clean = html.escape(" ".join(desc.split()))
+            if len(desc_clean) > 250:
+                desc_clean = desc_clean[:250] + "..."
 
         ht_ru = housing_type_to_ru(l["housing_type"])
         price_str = f"{price} € / мес." if price > 0 else "Договорная"
@@ -214,6 +233,7 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
         # Slow down to respect Telegram's rate limits
         await asyncio.sleep(2.0)
 
+
 async def forward_to_subscribers(bot: Bot, db_path: str):
     """Forwards matching unsent listings to paid premium subscribers instantly."""
     logger.info("Starting instant notification dispatcher for subscribers...")
@@ -241,22 +261,34 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                 
             sent_to_this_user = 0
             for l in unsent:
-                # 3. Check filters
-                if not passes_filters(l, filters):
+                # 3. Check filters & AI classification
+                if l.get("is_demanded") == 1 or l.get("classification") == "demand":
                     # Mark as sent anyway so we don't evaluate it again
                     await queries.mark_sent_to_user(db_path, user_id, l["id"])
                     continue
-                    
-                title = html.escape(l["title"])
+
+                if not passes_filters(l, filters):
+                    await queries.mark_sent_to_user(db_path, user_id, l["id"])
+                    continue
+
                 price = l["price"]
                 location = html.escape(l["location"])
                 source = html.escape(l["source"].capitalize())
                 url = l["url"]
                 
-                desc = l["description"] or ""
-                desc_clean = html.escape(" ".join(desc.split()))
-                if len(desc_clean) > 200:
-                    desc_clean = desc_clean[:200] + "..."
+                # Check for AI translation matching user language
+                if lang == "ru" and l.get("title_ru") and l.get("description_ru"):
+                    title = html.escape(l["title_ru"])
+                    desc_clean = html.escape(l["description_ru"])
+                elif lang == "uk" and l.get("title_uk") and l.get("description_uk"):
+                    title = html.escape(l["title_uk"])
+                    desc_clean = html.escape(l["description_uk"])
+                else:
+                    title = html.escape(l["title"])
+                    desc = l["description"] or ""
+                    desc_clean = html.escape(" ".join(desc.split()))
+                    if len(desc_clean) > 200:
+                        desc_clean = desc_clean[:200] + "..."
 
                 ht_label = housing_type_to_lang(l["housing_type"], lang)
                 
@@ -306,10 +338,8 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                         
                 except Exception as send_err:
                     logger.error(f"Error sending message to user {user_id}: {send_err}")
-                    # Stop trying for this user on API errors (like Blocked by User)
                     break
                     
-                # Small pause to prevent hitting Telegram client rate limits
                 await asyncio.sleep(0.5)
                 
             if sent_to_this_user > 0:

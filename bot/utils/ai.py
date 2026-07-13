@@ -1,0 +1,68 @@
+import httpx
+import json
+import logging
+from bot import config
+
+logger = logging.getLogger(__name__)
+
+async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
+    """Uses DeepSeek V3 API to classify, translate, and extract features from a Slovak listing.
+    
+    Returns a dict with structured data, or None if the request fails.
+    """
+    api_key = config.DEEPSEEK_API_KEY
+    if not api_key:
+        logger.warning("DEEPSEEK_API_KEY is not set. Skipping AI analysis.")
+        return None
+        
+    url = "https://api.deepseek.com/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}"
+    }
+    
+    system_prompt = (
+        "You are a real estate parser assistant. Analyze the Slovak rental listing title and description. "
+        "Return STRICTLY a JSON object with the following keys:\n"
+        "- classification: 'offer' (if renting out a property) or 'demand' (if a person is looking for room/flat to rent)\n"
+        "- title_ru: Clean translated title in Russian (e.g. '1-комнатная квартира на Chrenova')\n"
+        "- description_ru: Structured, concise Russian summary of key features (max 250 chars) using bullet points\n"
+        "- title_uk: Clean translated title in Ukrainian\n"
+        "- description_uk: Structured, concise Ukrainian summary of key features (max 250 chars) using bullet points\n"
+        "- pets_allowed: boolean, true if pets are allowed or welcome, false if strictly forbidden (e.g. 'bez zvierat')\n"
+        "- has_balcony: boolean, true if there is a balcony, loggia, or terrace, false otherwise\n"
+    )
+    
+    user_content = f"Title: {title}\nDescription: {description or ''}"
+    
+    payload = {
+        "model": "deepseek-chat",
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content}
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2
+    }
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url, headers=headers, json=payload, timeout=25.0)
+            if response.status_code != 200:
+                logger.error(f"DeepSeek API error: {response.status_code} - {response.text}")
+                return None
+                
+            res_json = response.json()
+            content = res_json["choices"][0]["message"]["content"]
+            data = json.loads(content)
+            
+            # Simple validation of JSON keys
+            required_keys = ["classification", "title_ru", "description_ru", "title_uk", "description_uk", "pets_allowed", "has_balcony"]
+            for key in required_keys:
+                if key not in data:
+                    logger.warning(f"AI response missing key '{key}': {data}")
+                    
+            return data
+    except Exception as e:
+        logger.error(f"Exception during DeepSeek API call: {e}")
+        return None

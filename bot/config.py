@@ -17,6 +17,8 @@ load_dotenv(_env_path)
 BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
 CHANNEL_ID: str = os.getenv("CHANNEL_ID", "@NitraPrenajom")
 WEBAPP_URL: str = os.getenv("WEBAPP_URL", "https://nitra-rental-bot.onrender.com/webapp/filters")
+DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
+
 
 
 # ── Database ────────────────────────────────────────────────────────

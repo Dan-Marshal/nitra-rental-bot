@@ -42,16 +42,27 @@ async def main():
         logger.info(f"Found {len(listings)} unpublished listings to post immediately.")
         
         for idx, l in enumerate(listings):
-            title = html.escape(l["title"])
+            # 0. Skip demand listings
+            if l.get("is_demanded") == 1 or l.get("classification") == "demand":
+                await conn.execute("UPDATE listings SET published_channel = 1 WHERE id = $1", l["id"])
+                logger.info(f"Listing ID {l['id']} is demand/spam. Skipped.")
+                continue
+
             price = l["price"]
             location = html.escape(l["location"])
             source = html.escape(l["source"].capitalize())
             url = l["url"]
             
-            desc = l["description"] or ""
-            desc_clean = html.escape(" ".join(desc.split()))
-            if len(desc_clean) > 250:
-                desc_clean = desc_clean[:250] + "..."
+            # Use AI translation if available, fallback to Slovak original
+            if l.get("title_ru") and l.get("description_ru"):
+                title = html.escape(l["title_ru"])
+                desc_clean = html.escape(l["description_ru"])
+            else:
+                title = html.escape(l["title"])
+                desc = l["description"] or ""
+                desc_clean = html.escape(" ".join(desc.split()))
+                if len(desc_clean) > 250:
+                    desc_clean = desc_clean[:250] + "..."
 
             ht_ru = housing_type_to_ru(l["housing_type"])
             price_str = f"{price} € / мес." if price > 0 else "Договорная"

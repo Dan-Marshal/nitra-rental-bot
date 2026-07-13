@@ -57,6 +57,36 @@ async def add_listing(db_path: str, listing: dict) -> bool:
     return inserted
 
 
+async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
+    """Updates listing translations and features extracted by AI."""
+    sql = """
+        UPDATE listings
+        SET title_ru = $1,
+            description_ru = $2,
+            title_uk = $3,
+            description_uk = $4,
+            is_pets_allowed = $5,
+            is_balcony = $6,
+            is_demanded = $7
+        WHERE url = $8
+    """
+    conn = await asyncpg.connect(db_path)
+    try:
+        await conn.execute(
+            sql,
+            ai_data.get("title_ru", ""),
+            ai_data.get("description_ru", ""),
+            ai_data.get("title_uk", ""),
+            ai_data.get("description_uk", ""),
+            1 if ai_data.get("pets_allowed") else 0,
+            1 if ai_data.get("has_balcony") else 0,
+            1 if ai_data.get("classification") == "demand" else 0,
+            url
+        )
+    finally:
+        await conn.close()
+
+
 async def get_unpublished_listings(
     db_path: str, delay_minutes: int
 ) -> list[dict]:
