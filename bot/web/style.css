@@ -14,6 +14,10 @@
     --border-light: rgba(255, 255, 255, 0.06);
     --border-active: rgba(58, 134, 245, 0.4);
     --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    
+    /* Missing color variables */
+    --accent-green: #31b545;
+    --accent-red: #e53935;
 }
 
 /* Reset & Base Styles */
@@ -350,11 +354,13 @@ body {
 
 /* Active switch state */
 .toggle-card.active {
-    border-color: var(--border-active);
+    border-color: rgba(49, 181, 69, 0.35);
+    background: rgba(49, 181, 69, 0.02);
 }
 
 .toggle-card.active .toggle-switch {
     background-color: var(--accent-green);
+    box-shadow: 0 0 8px rgba(49, 181, 69, 0.3);
 }
 
 .toggle-card.active .switch-handle {
