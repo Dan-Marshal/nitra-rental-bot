@@ -155,7 +155,6 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
             f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
             f"🔗 <a href='{url}'>Открыть объявление</a>\n"
             f"━━━━━━━━━━━━━━━\n"
-            f"⏱ <i>Это объявление появилось на сайте 60 минут назад. Тот, у кого подключен бот, увидел его мгновенно и уже звонит хозяину.</i>\n"
             f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
         )
 
@@ -199,10 +198,10 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
                     if published_count > 0 and published_count % 5 == 0:
                         logger.info("Published count is a multiple of 5. Sending selling promo post to channel...")
                         promo_text = (
-                            "⏱ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
-                            "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты за 200€ успевают забрать.\n\n"
+                            "⏱️ <b>Пока вы читаете этот пост, кто-то уже звонит хозяину.</b>\n\n"
+                            "Здесь объявления выходят с задержкой до 60 минут — лучшие комнаты до 300€ успевают забрать.\n\n"
                             "Хотите получать уведомление о жилье через 10 секунд после публикации и с фильтром по бюджету?\n\n"
-                            "👉 Подключить @NitraRentalBot (всего 200 ⭐)"
+                            "👉 Подключить @NitraRentalBot (всего 100 ⭐️)"
                         )
                         await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
                         await asyncio.sleep(2.0)

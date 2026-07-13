@@ -25,7 +25,7 @@ FETCH_INTERVAL: int = int(os.getenv("FETCH_INTERVAL_MINUTES", "10"))
 PUBLISH_DELAY: int = int(os.getenv("PUBLISH_DELAY_MINUTES", "45"))
 
 # ── Subscription ────────────────────────────────────────────────────
-SUBSCRIPTION_PRICE_STARS: int = 200
+SUBSCRIPTION_PRICE_STARS: int = 100
 
 # ── HTTP headers for scraping ───────────────────────────────────────
 HEADERS: dict[str, str] = {
