@@ -1,18 +1,19 @@
-/* CSS Variables with fallback to premium dark theme */
+/* CSS Variables with Glassmorphism & Accent Gradients */
 :root {
-    --bg-color: var(--tg-theme-bg-color, #17212b);
-    --text-color: var(--tg-theme-text-color, #f5f5f5);
+    --bg-color: var(--tg-theme-bg-color, #08090d);
+    --text-color: var(--tg-theme-text-color, #ffffff);
     --hint-color: var(--tg-theme-hint-color, #708499);
-    --link-color: var(--tg-theme-link-color, #248bf2);
-    --button-bg: var(--tg-theme-button-color, #2f689e);
+    --link-color: var(--tg-theme-link-color, #3a86f5);
+    --button-bg: var(--tg-theme-button-color, #3a86f5);
     --button-text: var(--tg-theme-button-text-color, #ffffff);
-    --sec-bg: var(--tg-theme-secondary-bg-color, #0e1621);
+    --sec-bg: var(--tg-theme-secondary-bg-color, #131722);
     
-    /* Premium accents */
-    --accent-blue: #248bf2;
-    --accent-green: #31b545;
-    --accent-red: #e53935;
-    --border-color: rgba(255, 255, 255, 0.08);
+    /* Premium Gradients & Glows */
+    --primary-gradient: linear-gradient(135deg, #3a86f5 0%, #6366f1 100%);
+    --card-glass-bg: rgba(20, 24, 35, 0.65);
+    --border-light: rgba(255, 255, 255, 0.06);
+    --border-active: rgba(58, 134, 245, 0.4);
+    --shadow-soft: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
 }
 
 /* Reset & Base Styles */
@@ -20,12 +21,14 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
 }
 
 body {
     background-color: var(--bg-color);
+    background-image: radial-gradient(circle at 50% -20%, rgba(99, 102, 241, 0.15) 0%, transparent 60%);
+    background-attachment: fixed;
     color: var(--text-color);
     font-size: 15px;
     line-height: 1.4;
@@ -36,68 +39,78 @@ body {
 }
 
 .app-container {
-    max-width: 500px;
+    max-width: 480px;
     margin: 0 auto;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 90px; /* Safe space for save button */
+    gap: 18px;
+    padding-bottom: 100px; /* Safe padding for glass bottom bar */
 }
 
 /* Header */
 .app-header {
     text-align: center;
-    padding: 4px 0 10px 0;
+    padding: 10px 0 6px 0;
 }
 
 .app-header h1 {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 24px;
+    font-weight: 700;
     margin-bottom: 4px;
-    color: var(--text-color);
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .app-header p {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--hint-color);
     font-weight: 400;
+    opacity: 0.8;
 }
 
-/* Section Cards */
+/* Glassmorphism Section Cards */
 .section-card {
-    background-color: var(--sec-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 16px;
+    background: var(--card-glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    gap: 14px;
+    box-shadow: var(--shadow-soft);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .section-card h2 {
     font-size: 14px;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     color: var(--text-color);
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     opacity: 0.9;
 }
 
 .section-hint {
     font-size: 12px;
     color: var(--hint-color);
-    line-height: 1.3;
+    line-height: 1.35;
+    margin-top: -4px;
 }
 
-/* Price Slider Blocks (Separate sliders) */
+/* Price Slider Blocks */
 .price-slider-block {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 10px;
+    margin-bottom: 8px;
 }
 
 .price-slider-block:last-child {
@@ -117,13 +130,13 @@ body {
 }
 
 .price-value-display {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--link-color);
-    background-color: rgba(36, 139, 242, 0.08);
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px dashed rgba(36, 139, 242, 0.25);
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-light);
+    padding: 3px 10px;
+    border-radius: 8px;
 }
 
 .slider-row {
@@ -132,49 +145,49 @@ body {
     height: 24px;
 }
 
-/* Standard HTML Range Sliders */
+/* Premium Range Sliders */
 .single-slider {
     width: 100%;
     -webkit-appearance: none;
     appearance: none;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--bg-color);
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
     outline: none;
 }
 
-/* Chrome/Safari Range thumb overrides */
+/* iOS-like Range thumb overrides (Chrome/Safari) */
 .single-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: var(--link-color);
+    background: #ffffff;
     cursor: pointer;
-    border: 2.5px solid var(--sec-bg);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-    transition: transform 0.1s ease;
+    border: 5px solid var(--link-color);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .single-slider::-webkit-slider-thumb:active {
-    transform: scale(1.15);
+    transform: scale(1.2);
 }
 
-/* Firefox Range thumb overrides */
+/* iOS-like Range thumb overrides (Firefox) */
 .single-slider::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: var(--link-color);
+    background: #ffffff;
     cursor: pointer;
-    border: 2.5px solid var(--sec-bg);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-    transition: transform 0.1s ease;
+    border: 5px solid var(--link-color);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .single-slider::-moz-range-thumb:active {
-    transform: scale(1.15);
+    transform: scale(1.2);
 }
 
 /* Housing Grid */
@@ -185,41 +198,49 @@ body {
 }
 
 .housing-card {
-    background-color: var(--bg-color);
-    border: 1.5px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 16px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .housing-card .card-icon {
-    font-size: 22px;
-    transition: transform 0.15s ease;
+    font-size: 24px;
+    transition: transform 0.2s ease;
 }
 
 .housing-card .card-title {
     font-size: 13px;
     font-weight: 500;
-    text-align: center;
+    color: var(--text-color);
+    opacity: 0.85;
 }
 
 .housing-card:active {
-    transform: scale(0.96);
+    transform: scale(0.95);
 }
 
 .housing-card.active {
-    border-color: var(--link-color);
-    background-color: rgba(36, 139, 242, 0.08);
+    border-color: var(--border-active);
+    background: var(--primary-gradient);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.housing-card.active .card-title {
+    color: #ffffff;
+    font-weight: 600;
+    opacity: 1;
 }
 
 .housing-card.active .card-icon {
-    transform: scale(1.12);
+    transform: scale(1.15);
 }
 
 /* Neighborhoods Pills Grid */
@@ -230,16 +251,16 @@ body {
 }
 
 .pill-button {
-    background-color: var(--bg-color);
-    border: 1.5px solid var(--border-color);
-    border-radius: 20px;
-    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    border-radius: 24px;
+    padding: 10px 14px;
     font-size: 13px;
     font-weight: 500;
     text-align: center;
     cursor: pointer;
     user-select: none;
-    transition: all 0.15s ease;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -251,10 +272,11 @@ body {
 }
 
 .pill-button.active {
-    background-color: var(--link-color);
-    border-color: var(--link-color);
-    color: var(--button-text);
-    box-shadow: 0 2px 6px rgba(36, 139, 242, 0.2);
+    background: var(--primary-gradient);
+    border-color: transparent;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(58, 134, 245, 0.25);
 }
 
 .pill-button.active::before {
@@ -264,24 +286,20 @@ body {
 
 /* Pets Toggle Card (Switch design) */
 .toggle-card {
-    background-color: var(--bg-color);
-    border: 1.5px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    transition: border-color 0.15s;
+    transition: border-color 0.2s;
     user-select: none;
 }
 
-.toggle-card:active {
-    filter: brightness(1.05);
-}
-
 .toggle-icon {
-    font-size: 24px;
+    font-size: 26px;
     white-space: nowrap;
     display: flex;
     align-items: center;
@@ -296,13 +314,13 @@ body {
 }
 
 .toggle-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-color);
 }
 
 .toggle-desc {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--hint-color);
     line-height: 1.25;
 }
@@ -314,8 +332,8 @@ body {
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.1);
     position: relative;
-    flex-shrink: 0; /* Prevent switch shrinking */
-    transition: background-color 0.2s ease;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease;
 }
 
 .switch-handle {
@@ -327,12 +345,12 @@ body {
     top: 2px;
     left: 2px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 /* Active switch state */
 .toggle-card.active {
-    border-color: rgba(36, 139, 242, 0.25);
+    border-color: var(--border-active);
 }
 
 .toggle-card.active .toggle-switch {
@@ -359,31 +377,39 @@ body {
 }
 
 .gender-radio-card .radio-content {
-    background-color: var(--bg-color);
-    border: 1.5px solid var(--border-color);
-    border-radius: 10px;
-    padding: 12px 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 14px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    transition: all 0.15s ease;
+    gap: 6px;
+    transition: all 0.2s ease;
 }
 
 .gender-radio-card .radio-icon {
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .gender-radio-card .radio-label {
     font-size: 11px;
     font-weight: 500;
     text-align: center;
+    color: var(--text-color);
+    opacity: 0.8;
 }
 
 .gender-radio-card input[type="radio"]:checked + .radio-content {
-    border-color: var(--link-color);
-    background-color: rgba(36, 139, 242, 0.08);
+    border-color: var(--border-active);
+    background: var(--primary-gradient);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.gender-radio-card input[type="radio"]:checked + .radio-content .radio-label {
+    opacity: 1;
+    font-weight: 600;
 }
 
 /* Quick recommendations tags */
@@ -391,24 +417,25 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .quick-tag-btn {
-    background-color: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 6px 12px;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     user-select: none;
-    transition: all 0.15s;
+    transition: all 0.2s;
     color: var(--text-color);
+    opacity: 0.85;
 }
 
 .quick-tag-btn:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
     border-color: var(--hint-color);
 }
 
@@ -416,23 +443,23 @@ body {
     transform: scale(0.96);
 }
 
-/* Added active state indicator for quick tags */
 .quick-tag-btn.active {
     border-color: var(--accent-green);
-    background-color: rgba(49, 181, 69, 0.08);
+    background: rgba(49, 181, 69, 0.08);
+    opacity: 1;
 }
 
 /* Tags Input Container */
 .tags-input-container {
-    background-color: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 10px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
-    min-height: 44px;
+    min-height: 48px;
 }
 
 .tags-list {
@@ -442,27 +469,28 @@ body {
 }
 
 .tag-item {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 4px 10px;
     font-size: 13px;
     font-weight: 500;
     display: flex;
     align-items: center;
-    gap: 4px;
-    border: 1px solid var(--border-color);
+    gap: 6px;
+    animation: tagAppear 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .tag-item .tag-remove {
     cursor: pointer;
     font-size: 11px;
     color: var(--hint-color);
-    font-weight: 600;
-    margin-left: 2px;
+    font-weight: 700;
+    transition: color 0.15s;
 }
 
 .tag-item .tag-remove:hover {
-    color: var(--text-color);
+    color: var(--accent-red);
 }
 
 .tags-input-container input[type="text"] {
@@ -476,13 +504,32 @@ body {
     padding: 2px 0;
 }
 
-/* Floating Save Button container */
+.tags-input-container input[type="text"]::placeholder {
+    color: var(--hint-color);
+    opacity: 0.7;
+}
+
+@keyframes tagAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Floating Save Button container with Frosted Glass effect */
 .action-container {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    background: linear-gradient(to top, var(--bg-color) 70%, transparent 100%);
+    background: rgba(8, 9, 13, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-light);
     padding: 16px 20px 24px 20px;
     display: flex;
     justify-content: center;
@@ -490,24 +537,26 @@ body {
 }
 
 .btn-save {
-    background-color: var(--button-bg);
+    background: var(--primary-gradient);
     color: var(--button-text);
     border: none;
-    border-radius: 12px;
-    padding: 14px 24px;
+    border-radius: 14px;
+    padding: 15px 24px;
     width: 100%;
-    max-width: 460px;
-    font-size: 16px;
+    max-width: 440px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-    transition: all 0.15s ease;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.25);
+    transition: all 0.2s ease;
+    letter-spacing: 0.3px;
 }
 
 .btn-save:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
 }
 
 .btn-save:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.08);
 }
