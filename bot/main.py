@@ -9,6 +9,7 @@ from aiohttp import web
 # Import project modules
 from bot import config
 from bot.db.models import init_db
+from bot.db import queries
 from bot.handlers import start, subscription, filters
 from bot.scheduler import jobs
 
