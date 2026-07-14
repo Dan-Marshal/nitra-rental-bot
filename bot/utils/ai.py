@@ -25,7 +25,7 @@ async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
         "You are a real estate parser assistant. Analyze the Slovak rental listing title and description. "
         "Return STRICTLY a JSON object with the following keys:\n"
         "- classification: 'offer' (if renting out a property) or 'demand' (if a person is looking for room/flat to rent)\n"
-        "- housing_type: 'room' (if renting a single room/bed), 'studio' (if renting a studio, garzonka, or 1-room apartment), 'apartment' (if renting a 2-room, 3-room, or larger whole apartment/house), or 'shared' (if searching for a roommate/co-living share)\n"
+        "- housing_type: 'room' (if renting a single room/bed), 'studio' (if renting a studio, garzonka, or 1-room apartment), 'apartment' (if renting a 2-room, 3-room, or larger whole apartment/house), 'shared' (if searching for a roommate/co-living share), 'commercial' (if renting office, commercial space, warehouse, salon, shop, or any business premises), or 'garage' (if renting a garage or parking space)\n"
         "- title_ru: Clean translated title in Russian (e.g. '1-комнатная квартира на Chrenova')\n"
         "- description_ru: Structured, concise Russian summary of key features (max 250 chars) using bullet points\n"
         "- title_uk: Clean translated title in Ukrainian\n"

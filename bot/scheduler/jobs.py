@@ -148,6 +148,12 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
             logger.info(f"Listing ID {l['id']} classified as demand by AI. Marked published and skipped.")
             continue
 
+        # Skip commercial and garage listings
+        if l.get("housing_type") in ["commercial", "garage"]:
+            await queries.mark_published(db_path, l["id"])
+            logger.info(f"Listing ID {l['id']} classified as {l.get('housing_type')} by AI. Marked published and skipped.")
+            continue
+
         price = l["price"]
         location = html.escape(l["location"])
         source = html.escape(l["source"].capitalize())
@@ -266,6 +272,11 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                 # 3. Check filters & AI classification
                 if l.get("is_demanded") == 1 or l.get("classification") == "demand":
                     # Mark as sent anyway so we don't evaluate it again
+                    await queries.mark_sent_to_user(db_path, user_id, l["id"])
+                    continue
+
+                # Skip commercial and garage listings
+                if l.get("housing_type") in ["commercial", "garage"]:
                     await queries.mark_sent_to_user(db_path, user_id, l["id"])
                     continue
 
