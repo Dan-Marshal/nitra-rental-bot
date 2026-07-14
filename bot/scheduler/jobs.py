@@ -32,6 +32,18 @@ def housing_type_to_lang(ht: str, lang: str) -> str:
     return mapping.get(ht, LOCALES[lang]["housing_all"])
 
 
+def detect_neighborhood(title: str, description: str, location: str) -> str | None:
+    """Scans title, description, and location for known Nitra neighborhoods."""
+    regions = ["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"]
+    from bot.parsers.base import strip_accents
+    text = f"{title} {description} {location}".lower()
+    norm_text = strip_accents(text)
+    for r in regions:
+        if strip_accents(r.lower()) in norm_text:
+            return r
+    return None
+
+
 def passes_filters(l: dict, f: dict) -> bool:
     """Checks if a listing matches a user's active filters."""
     # 0. Skip demand listings immediately (AI filtering)
@@ -175,12 +187,21 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
 
         ht_ru = housing_type_to_ru(l["housing_type"])
         price_str = f"{price} € / мес." if price > 0 else "Договорная"
+        
+        region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
+        gender_req = l.get("gender_requirement", "any")
+        gender_str = "Для всех 🚻" if gender_req == "any" else ("Только девушки 🚺" if gender_req == "female" else "Только парни 🚹")
 
         msg_text = (
             f"🏠 <b>{title}</b>\n\n"
             f"💰 <b>Цена:</b> {price_str}\n"
             f"📍 <b>Локация:</b> {location}\n"
+        )
+        if region:
+            msg_text += f"📍 <b>Район:</b> {region}\n"
+        msg_text += (
             f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
+            f"👥 <b>Для кого:</b> {gender_str}\n"
             f"🌐 <b>Источник:</b> {source}\n\n"
             f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
             f"🔗 <a href='{url}'>Открыть объявление</a>\n"
@@ -312,12 +333,22 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                 price_suffix = "мес." if lang == "ru" else ("міс." if lang == "uk" else "mesiac")
                 price_str = f"{price} € / {price_suffix}" if price > 0 else ("Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou"))
 
+                region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
+                gender_req = l.get("gender_requirement", "any")
+                gender_label_key = f"gender_{gender_req}_label"
+                gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
+
                 msg_text = (
                     f"⚡ <b>{LOCALES[lang]['alert_new']}</b>\n\n"
                     f"🏠 <b>{title}</b>\n"
                     f"💰 <b>{LOCALES[lang]['field_price']}:</b> {price_str}\n"
                     f"📍 <b>{LOCALES[lang]['field_location']}:</b> {location}\n"
+                )
+                if region:
+                    msg_text += f"📍 <b>{LOCALES[lang]['field_region']}:</b> {region}\n"
+                msg_text += (
                     f"🏢 <b>{LOCALES[lang]['field_type']}:</b> {ht_label}\n"
+                    f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n"
                     f"🌐 <b>{LOCALES[lang]['field_source']}:</b> {source}\n\n"
                     f"📝 <b>{LOCALES[lang]['field_desc']}:</b>\n<i>{desc_clean}</i>\n\n"
                     f"🔗 <a href='{url}'>{LOCALES[lang]['field_link']}</a>"
