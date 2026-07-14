@@ -201,15 +201,25 @@ async def cmd_grant(message: Message):
         
     args = message.text.split()
     if len(args) < 3:
-        await message.answer("❌ Формат: <code>/grant &lt;user_id&gt; &lt;days&gt;</code>", parse_mode="HTML")
+        await message.answer("❌ Формат: <code>/grant &lt;user_id или @username&gt; &lt;days&gt;</code>", parse_mode="HTML")
+        return
+        
+    target_input = args[1]
+    
+    try:
+        days = int(args[2])
+    except ValueError:
+        await message.answer("❌ Количество дней должно быть числом.", parse_mode="HTML")
         return
         
     try:
-        target_user_id = int(args[1])
-        days = int(args[2])
+        target_user_id = int(target_input)
     except ValueError:
-        await message.answer("❌ ID пользователя и количество дней должны быть числами.", parse_mode="HTML")
-        return
+        # Resolve username from database
+        target_user_id = await queries.get_user_id_by_username(DB_PATH, target_input)
+        if not target_user_id:
+            await message.answer(f"❌ Пользователь <code>{target_input}</code> не найден в базе данных (ему нужно запустить бота хотя бы один раз).", parse_mode="HTML")
+            return
         
     await queries.add_subscription(
         db_path=DB_PATH,
@@ -219,4 +229,4 @@ async def cmd_grant(message: Message):
         duration_days=days
     )
     
-    await message.answer(f"✅ Пользователю <code>{target_user_id}</code> успешно выдана подписка на <b>{days}</b> дней!", parse_mode="HTML")
+    await message.answer(f"✅ Пользователю <code>{target_input}</code> (ID: <code>{target_user_id}</code>) успешно выдана подписка на <b>{days}</b> дней!", parse_mode="HTML")

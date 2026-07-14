@@ -167,6 +167,17 @@ async def get_or_create_user(
         return to_dict(row)
 
 
+async def get_user_id_by_username(db_path: str, username: str) -> int | None:
+    """Find user_id by username (case-insensitive). Returns None if not found."""
+    clean_username = username.lstrip("@").strip().lower()
+    if not clean_username:
+        return None
+    sql = "SELECT user_id FROM users WHERE LOWER(username) = $1 LIMIT 1"
+    async with db_connection(db_path) as conn:
+        row = await conn.fetchval(sql, clean_username)
+        return row
+
+
 # ── Subscriptions ───────────────────────────────────────────────────
 
 async def has_active_subscription(db_path: str, user_id: int) -> bool:
