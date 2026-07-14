@@ -53,6 +53,15 @@ EXCLUDE_KEYWORDS: list[str] = [
     "objekt",
     "chata",
     "chalup",
+    "komerc",
+    "prevadzk",
+    "salon",
+    "nebytov",
+    "podnikat",
+    "ordinac",
+    "predajn",
+    "restaurac",
+    "kaviare",
 ]
 
 GIRLS_KEYWORDS: list[str] = [
