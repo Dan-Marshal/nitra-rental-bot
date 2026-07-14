@@ -87,8 +87,10 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             is_pets_allowed = $5,
             is_balcony = $6,
             is_demanded = $7,
-            housing_type = $8
-        WHERE url = $9
+            housing_type = $8,
+            girls_only = $9,
+            gender_requirement = $10
+        WHERE url = $11
     """
     async with db_connection(db_path) as conn:
         await conn.execute(
@@ -101,6 +103,8 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             1 if ai_data.get("has_balcony") else 0,
             1 if ai_data.get("classification") == "demand" else 0,
             ai_data.get("housing_type", "unknown"),
+            1 if ai_data.get("gender_requirement") == "female" else 0,
+            ai_data.get("gender_requirement", "any"),
             url
         )
 

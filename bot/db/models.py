@@ -36,6 +36,7 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_pets_allowed INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_balcony INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_demanded INTEGER DEFAULT 0")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS gender_requirement TEXT DEFAULT 'any'")
 
         # 2. Table: users
         await conn.execute("""

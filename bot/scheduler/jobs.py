@@ -52,10 +52,13 @@ def passes_filters(l: dict, f: dict) -> bool:
         return False
         
     # 3. Gender check
-    # If user wants 'male' (for guys), hide 'girls_only' listings
-    if f.get("gender_filter") == "male" and l.get("girls_only", 0) == 1:
+    gender_req = l.get("gender_requirement") or ("female" if l.get("girls_only") == 1 else "any")
+    user_gender = f.get("gender_filter", "any")
+    
+    if user_gender == "male" and gender_req == "female":
         return False
-    # If listing is NOT for girls, but user wants 'female' only, it's fine (we don't filter out unless explicit)
+    if user_gender == "female" and gender_req == "male":
+        return False
     
     # 4. Minus-words check
     minus_words = f.get("minus_words", [])
