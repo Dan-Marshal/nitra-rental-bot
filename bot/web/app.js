@@ -12,7 +12,6 @@ const valMaxDisplay = document.getElementById("val-max");
 const housingCards = document.querySelectorAll(".housing-card");
 const pillButtons = document.querySelectorAll(".pill-button");
 const btnTogglePets = document.getElementById("btn-toggle-pets");
-const quickTagBtns = document.querySelectorAll(".quick-tag-btn");
 
 const minusTagsContainer = document.getElementById("minus-tags");
 const minusInput = document.getElementById("minus-input");
@@ -44,7 +43,7 @@ const LOCALES = {
         gender_female: "Женский",
         gender_male: "Мужской",
         minus: "🚫 Черный список слов",
-        minus_hint: "Скрывать объявления, содержащие эти слова:",
+        minus_hint: "Введи слова (через Enter или запятую). Бот скроет объявления, если они содержат эти слова в тексте или заголовке.",
         minus_placeholder: "Добавить слово...",
         pets_title: "Искать только Pet-friendly",
         pets_desc: "Скрывать объявления, где строго запрещены кошки/собаки",
@@ -65,7 +64,7 @@ const LOCALES = {
         gender_female: "Ženy",
         gender_male: "Muži",
         minus: "🚫 Vylúčené slová",
-        minus_hint: "Skryť inzeráty obsahujúce tieto slová:",
+        minus_hint: "Zadaj slová (cez Enter alebo čiarku). Bot skryje inzeráty, ak obsahujú tieto slová v texte alebo nadpise.",
         minus_placeholder: "Pridať slovo...",
         pets_title: "Iba Pet-friendly",
         pets_desc: "Skryť inzeráty, kde sú domáce zvieratá zakázané",
@@ -86,7 +85,7 @@ const LOCALES = {
         gender_female: "Жіноча",
         gender_male: "Чоловіча",
         minus: "🚫 Чорний список слів",
-        minus_hint: "Приховувати оголошення з цими словами:",
+        minus_hint: "Введіть слова (через Enter або кому). Бот приховуватиме оголошення, які містять ці слова в тексті або заголовку.",
         minus_placeholder: "Додати слово...",
         pets_title: "Шукати тільки Pet-friendly",
         pets_desc: "Приховувати оголошення, де строго заборонені коти/собаки",
@@ -221,17 +220,6 @@ function renderTags() {
 
         minusTagsContainer.appendChild(tag);
     });
-
-    // Highlight active state of quick recommendation buttons
-    quickTagBtns.forEach(btn => {
-        const keywords = btn.getAttribute("data-word").split(",");
-        const hasAll = keywords.every(kw => minusWords.includes(kw));
-        if (hasAll) {
-            btn.classList.add("active");
-        } else {
-            btn.classList.remove("active");
-        }
-    });
 }
 
 function addTag(word) {
@@ -258,27 +246,6 @@ minusInput.addEventListener("keydown", (e) => {
 minusInput.addEventListener("blur", () => {
     addTag(minusInput.value);
     minusInput.value = "";
-});
-
-// Quick Tags Recommendation Buttons Click
-quickTagBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-        const keywords = btn.getAttribute("data-word").split(",");
-        const hasAll = keywords.every(kw => minusWords.includes(kw));
-
-        if (hasAll) {
-            // Remove all keywords
-            minusWords = minusWords.filter(w => !keywords.includes(w));
-        } else {
-            // Add missing keywords
-            keywords.forEach(kw => {
-                if (!minusWords.includes(kw)) {
-                    minusWords.push(kw);
-                }
-            });
-        }
-        renderTags();
-    });
 });
 
 // ── API Integration ──────────────────────────────────────────────────
