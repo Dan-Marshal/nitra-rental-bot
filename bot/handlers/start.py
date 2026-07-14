@@ -340,7 +340,7 @@ async def text_trigger_last_listings(message: Message):
             price_str = f"{price} € / {price_suffix}" if price > 0 else ("Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou"))
 
             region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
-            gender_req = l.get("gender_requirement", "any")
+            gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
             gender_label_key = f"gender_{gender_req}_label"
             gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
 

@@ -64,7 +64,7 @@ def passes_filters(l: dict, f: dict) -> bool:
         return False
         
     # 3. Gender check
-    gender_req = l.get("gender_requirement") or ("female" if l.get("girls_only") == 1 else "any")
+    gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
     user_gender = f.get("gender_filter", "any")
     
     if user_gender == "male" and gender_req == "female":
@@ -189,7 +189,7 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
         price_str = f"{price} € / мес." if price > 0 else "Договорная"
         
         region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
-        gender_req = l.get("gender_requirement", "any")
+        gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
         gender_str = "Для всех 🚻" if gender_req == "any" else ("Только девушки 🚺" if gender_req == "female" else "Только парни 🚹")
 
         msg_text = (
@@ -334,7 +334,7 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                 price_str = f"{price} € / {price_suffix}" if price > 0 else ("Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou"))
 
                 region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
-                gender_req = l.get("gender_requirement", "any")
+                gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
                 gender_label_key = f"gender_{gender_req}_label"
                 gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
 
