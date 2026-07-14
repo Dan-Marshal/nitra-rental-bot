@@ -208,10 +208,17 @@ function renderTags() {
     minusWords.forEach((word, index) => {
         const tag = document.createElement("div");
         tag.className = "tag-item";
-        tag.innerHTML = `
-            <span>${word}</span>
-            <span class="tag-remove" onclick="removeTag(${index})">✕</span>
-        `;
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = word;
+        tag.appendChild(textSpan);
+
+        const removeBtn = document.createElement("span");
+        removeBtn.className = "tag-remove";
+        removeBtn.textContent = "✕";
+        removeBtn.addEventListener("click", () => removeTag(index));
+        tag.appendChild(removeBtn);
+
         minusTagsContainer.appendChild(tag);
     });
 

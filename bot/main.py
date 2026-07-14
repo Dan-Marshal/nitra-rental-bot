@@ -2,6 +2,7 @@ import asyncio
 import logging
 import sys
 import os
+import time
 from aiogram import Bot, Dispatcher
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from aiohttp import web
@@ -55,13 +56,10 @@ async def handle_get_filters(request):
     init_data = request.query.get("init_data", "")
     user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
     
-    # For testing outside Telegram, let user 484622947 (Danylo) access without signature if query has force_user_id
-    force_user_id = request.query.get("force_user_id")
-    
-    if not user_data and not force_user_id:
+    if not user_data:
         return web.json_response({"error": "Invalid auth signature"}, status=403)
         
-    user_id = int(force_user_id) if force_user_id else user_data["id"]
+    user_id = user_data["id"]
     
     try:
         filters = await queries.get_user_filters(config.DB_PATH, user_id)
@@ -71,26 +69,9 @@ async def handle_get_filters(request):
         filters["language"] = lang
         return web.json_response(filters)
     except Exception as e:
-        logger.error(f"Error fetching filters: {e}")
-        return web.json_response({"error": str(e)}, status=500)
+        logger.error(f"Error fetching filters for user {user_id}: {e}")
+        return web.json_response({"error": "Internal server error"}, status=500)
 
-async def handle_post_filters(request):
-    """API endpoint to save user filters."""
-    try:
-        data = await request.json()
-    except Exception:
-        return web.json_response({"error": "Invalid JSON"}, status=400)
-        
-    init_data = data.get("init_data", "")
-    user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
-    
-    force_user_id = request.query.get("force_user_id")
-    
-    if not user_data and not force_user_id:
-        return web.json_response({"error": "Invalid auth signature"}, status=403)
-        
-    user_id = int(force_user_id) if force_user_id else user_data["id"]
-    
 async def update_telegram_dashboard(user_id: int, message_id: int):
     """Asynchronously edits the Telegram filters dashboard message to show updated settings."""
     from bot.locales import LOCALES
@@ -159,12 +140,10 @@ async def handle_post_filters(request):
     init_data = data.get("init_data", "")
     user_data = verify_telegram_init_data(init_data, config.BOT_TOKEN)
     
-    force_user_id = request.query.get("force_user_id")
-    
-    if not user_data and not force_user_id:
+    if not user_data:
         return web.json_response({"error": "Invalid auth signature"}, status=403)
         
-    user_id = int(force_user_id) if force_user_id else user_data["id"]
+    user_id = user_data["id"]
     message_id = data.get("message_id")
     
     # Save each field
@@ -193,12 +172,58 @@ async def handle_post_filters(request):
             
         return web.json_response({"status": "success"})
     except Exception as e:
-        logger.error(f"Error saving filters: {e}")
-        return web.json_response({"error": str(e)}, status=500)
+        logger.error(f"Error saving filters for user {user_id}: {e}")
+        return web.json_response({"error": "Internal server error"}, status=500)
+
+# In-memory history of API requests per client IP to support rate limiting
+ip_request_history = {}
+
+@web.middleware
+async def rate_limit_middleware(request, handler):
+    """Simple in-memory rate limiter middleware for /api/ endpoints.
+    Allows up to 30 requests per minute per IP address.
+    """
+    if request.path.startswith("/api/"):
+        # Render reverse proxy forwards client IP in X-Forwarded-For header
+        peername = request.headers.get("X-Forwarded-For") or request.remote
+        if peername:
+            now = time.time()
+            cutoff = now - 60.0
+            
+            # Clean up history for the peer and check limits
+            history = ip_request_history.get(peername, [])
+            history = [t for t in history if t > cutoff]
+            
+            if len(history) >= 30:
+                logger.warning(f"Rate limit exceeded for IP: {peername}")
+                return web.json_response(
+                    {"error": "Too many requests. Please try again later."},
+                    status=429
+                )
+                
+            history.append(now)
+            ip_request_history[peername] = history
+            
+    return await handler(request)
+
+@web.middleware
+async def security_headers_middleware(request, handler):
+    """Adds security headers (CSP, X-Content-Type-Options) to all responses."""
+    response = await handler(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' https://telegram.org; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "connect-src 'self'; "
+        "img-src 'self' data:;"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 async def start_web_server():
     """Starts a web server to keep Render service active."""
-    app = web.Application()
+    app = web.Application(middlewares=[rate_limit_middleware, security_headers_middleware])
     app.router.add_get("/", handle_ping)
     app.router.add_get("/ping", handle_ping)
     
@@ -230,6 +255,16 @@ async def on_startup(bot: Bot):
     # Initialize SQLite database and tables
     await init_db(config.DB_PATH)
     logger.info("Database initialization completed.")
+    
+    # Initialize global database connection pool
+    import asyncpg
+    logger.info("Initializing asyncpg connection pool...")
+    queries.db_pool = await asyncpg.create_pool(
+        config.DB_PATH,
+        min_size=2,
+        max_size=10
+    )
+    logger.info("Connection pool initialized successfully.")
     
     # Start web server for Render keep-alive
     await start_web_server()
@@ -285,6 +320,12 @@ async def main():
     finally:
         logger.info("Shutting down scheduler...")
         scheduler.shutdown()
+        
+        # Safely shut down database connection pool
+        if queries.db_pool:
+            logger.info("Closing database connection pool...")
+            await queries.db_pool.close()
+            
         logger.info("Closing bot session...")
         await bot.session.close()
         logger.info("Bot stopped.")
