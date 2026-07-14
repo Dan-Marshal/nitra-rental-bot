@@ -95,7 +95,8 @@ LOCALES = {
         "menu_filters": "🛠️ Фильтры",
         "menu_subscribe": "⭐ Подписка",
         "menu_status": "📅 Статус",
-        "menu_lang": "🌐 Язык / Language"
+        "menu_lang": "🌐 Язык / Language",
+        "menu_last_listings": "🔍 Последние 10 объявлений"
     },
     "uk": {
         "welcome": (
@@ -191,7 +192,8 @@ LOCALES = {
         "menu_filters": "🛠️ Фільтри",
         "menu_subscribe": "⭐ Підписка",
         "menu_status": "📅 Статус",
-        "menu_lang": "🌐 Мова / Language"
+        "menu_lang": "🌐 Мова / Language",
+        "menu_last_listings": "🔍 Останні 10 оголошень"
     },
     "sk": {
         "welcome": (
@@ -287,6 +289,7 @@ LOCALES = {
         "menu_filters": "🛠️ Filtre",
         "menu_subscribe": "⭐ Predplatné",
         "menu_status": "📅 Stav",
-        "menu_lang": "🌐 Jazyk / Language"
+        "menu_lang": "🌐 Jazyk / Language",
+        "menu_last_listings": "🔍 Posledných 10 inzerátov"
     }
 }
