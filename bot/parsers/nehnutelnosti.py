@@ -105,9 +105,14 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     locations = []
                     for p in common.find_all(["p", "span", "div"]):
                         txt = p.text.strip()
-                        if "Nitra" in txt and len(txt) < 80 and txt not in titles and "€" not in txt:
+                        if "nitra" in txt.lower() and len(txt) < 80 and txt not in titles and "€" not in txt:
                             locations.append(txt)
-                    location = locations[0] if locations else "Nitra"
+                    
+                    if not locations:
+                        logger.info(f"Skipping non-Nitra/sponsored Nehnutelnosti listing: {title} ({link})")
+                        continue
+                        
+                    location = locations[0]
                     
                     # 4. Image
                     imgs = common.find_all("img")
