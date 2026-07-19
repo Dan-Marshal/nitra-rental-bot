@@ -36,23 +36,30 @@ async def fetch_spolubyvanie() -> list[dict]:
 
         try:
             # 1. Link & Image
-            foto_td = row.find('td', class_='fotka')
-            if not foto_td or not foto_td.find('a'):
+            popis_td = row.find('td', class_='popis')
+            a_tag = popis_td.find('a') if popis_td else None
+            if not a_tag or not a_tag.get('href'):
                 continue
-            
-            relative_link = foto_td.find('a')['href']
-            link = f"https://www.spolubyvanie.sk{relative_link}"
-            
-            img_tag = foto_td.find('img')
-            image_url = img_tag['src'] if img_tag else ""
-            if image_url:
-                if 'people_kresl.gif' in image_url:
-                    image_url = ""
-                elif image_url.startswith("/"):
-                    image_url = f"https://www.spolubyvanie.sk{image_url}"
+                
+            relative_link = a_tag['href']
+            if relative_link.startswith("/"):
+                link = f"https://www.spolubyvanie.sk{relative_link}"
+            else:
+                link = relative_link
+                
+            foto_td = row.find('td', class_='fotka')
+            image_url = ""
+            if foto_td:
+                img_tag = foto_td.find('img')
+                if img_tag:
+                    src = img_tag.get('src', '')
+                    if src and 'people_kresl.gif' not in src:
+                        if src.startswith("/"):
+                            image_url = f"https://www.spolubyvanie.sk{src}"
+                        else:
+                            image_url = src
 
             # 2. Description
-            popis_td = row.find('td', class_='popis')
             desc_div = popis_td.find('div', class_='popis_link') if popis_td else None
             description = desc_div.text.strip() if desc_div else ""
 
