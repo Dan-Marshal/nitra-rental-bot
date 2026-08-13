@@ -72,13 +72,12 @@ async def handle_get_filters(request):
         logger.error(f"Error fetching filters for user {user_id}: {e}")
         return web.json_response({"error": "Internal server error"}, status=500)
 
-async def update_telegram_dashboard(user_id: int, message_id: int):
+async def update_telegram_dashboard(bot: Bot, user_id: int, message_id: int):
     """Asynchronously edits the Telegram filters dashboard message to show updated settings."""
     from bot.locales import LOCALES
     from bot.handlers.filters import get_housing_label, get_gender_label
     from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
     
-    bot = Bot(token=config.BOT_TOKEN)
     try:
         filters = await queries.get_user_filters(config.DB_PATH, user_id)
         lang = await queries.get_user_language(config.DB_PATH, user_id)
@@ -127,8 +126,6 @@ async def update_telegram_dashboard(user_id: int, message_id: int):
         logger.info(f"Successfully edited filters message {message_id} for user {user_id}")
     except Exception as e:
         logger.error(f"Failed to edit filters message {message_id} for user {user_id}: {e}")
-    finally:
-        await bot.session.close()
 
 async def handle_post_filters(request):
     """API endpoint to save user filters."""
@@ -167,8 +164,14 @@ async def handle_post_filters(request):
             await queries.update_user_filter(config.DB_PATH, user_id, "minus_words", data["minus_words"])
             
         # Trigger background telegram dashboard message update
-        if message_id:
-            asyncio.create_task(update_telegram_dashboard(user_id, int(message_id)))
+        if message_id is not None:
+            try:
+                parsed_msg_id = int(message_id)
+                bot = request.app.get("bot")
+                if bot:
+                    asyncio.create_task(update_telegram_dashboard(bot, user_id, parsed_msg_id))
+            except (ValueError, TypeError):
+                pass
             
         return web.json_response({"status": "success"})
     except Exception as e:
@@ -204,6 +207,12 @@ async def rate_limit_middleware(request, handler):
             history.append(now)
             ip_request_history[peername] = history
             
+            # Periodically prune stale IP keys to prevent memory leak
+            if len(ip_request_history) > 500:
+                stale_ips = [ip for ip, timestamps in ip_request_history.items() if not timestamps or timestamps[-1] <= cutoff]
+                for ip in stale_ips:
+                    ip_request_history.pop(ip, None)
+            
     return await handler(request)
 
 @web.middleware
@@ -221,9 +230,10 @@ async def security_headers_middleware(request, handler):
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
-async def start_web_server():
+async def start_web_server(bot: Bot):
     """Starts a web server to keep Render service active."""
     app = web.Application(middlewares=[rate_limit_middleware, security_headers_middleware])
+    app["bot"] = bot
     app.router.add_get("/", handle_ping)
     app.router.add_get("/ping", handle_ping)
     
@@ -267,7 +277,7 @@ async def on_startup(bot: Bot):
     logger.info("Connection pool initialized successfully.")
     
     # Start web server for Render keep-alive
-    await start_web_server()
+    await start_web_server(bot)
     
     # Run a first fetch immediately on startup in background
     asyncio.create_task(jobs.fetch_all_sources(config.DB_PATH, bot))

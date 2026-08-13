@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import json
 import logging
@@ -47,24 +48,33 @@ async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
         "temperature": 0.2
     }
     
-    try:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(url, headers=headers, json=payload, timeout=25.0)
-            if response.status_code != 200:
-                logger.error(f"DeepSeek API error: {response.status_code} - {response.text}")
-                return None
-                
-            res_json = response.json()
-            content = res_json["choices"][0]["message"]["content"]
-            data = json.loads(content)
-            
-            # Simple validation of JSON keys
-            required_keys = ["classification", "housing_type", "gender_requirement", "title_ru", "description_ru", "title_uk", "description_uk", "pets_allowed", "has_balcony"]
-            for key in required_keys:
-                if key not in data:
-                    logger.warning(f"AI response missing key '{key}': {data}")
+    max_retries = 2
+    for attempt in range(1, max_retries + 1):
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.post(url, headers=headers, json=payload, timeout=25.0)
+                if response.status_code != 200:
+                    logger.error(f"DeepSeek API error (attempt {attempt}/{max_retries}): {response.status_code} - {response.text}")
+                    if attempt < max_retries:
+                        await asyncio.sleep(1.0)
+                        continue
+                    return None
                     
-            return data
-    except Exception as e:
-        logger.error(f"Exception during DeepSeek API call: {e}")
-        return None
+                res_json = response.json()
+                content = res_json["choices"][0]["message"]["content"]
+                data = json.loads(content)
+                
+                # Simple validation of JSON keys
+                required_keys = ["classification", "housing_type", "gender_requirement", "title_ru", "description_ru", "title_uk", "description_uk", "pets_allowed", "has_balcony"]
+                for key in required_keys:
+                    if key not in data:
+                        logger.warning(f"AI response missing key '{key}': {data}")
+                        
+                return data
+        except Exception as e:
+            logger.error(f"Exception during DeepSeek API call (attempt {attempt}/{max_retries}): {e}")
+            if attempt < max_retries:
+                await asyncio.sleep(1.0)
+            else:
+                return None
+    return None

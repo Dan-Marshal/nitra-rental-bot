@@ -59,9 +59,11 @@ def passes_filters(l: dict, f: dict) -> bool:
         return False
         
     # 2. Housing type check
-    # If filter is set (not None/all), must match exactly
-    if f.get("housing_type") and l.get("housing_type") != f.get("housing_type"):
-        return False
+    # If filter is set (not None/all), check if listing housing_type is in allowed types
+    if f.get("housing_type"):
+        user_types = [t.strip() for t in f["housing_type"].split(",") if t.strip()]
+        if user_types and l.get("housing_type") not in user_types:
+            return False
         
     # 3. Gender check
     gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
@@ -239,12 +241,9 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
                 logger.info(f"Listing ID {l['id']} successfully published to channel.")
                 
                 # Check total published count to insert promo posts
-                import aiosqlite
                 try:
-                    async with aiosqlite.connect(db_path) as db:
-                        async with db.execute("SELECT COUNT(*) FROM listings WHERE published_channel = 1") as cursor:
-                            row = await cursor.fetchone()
-                            published_count = row[0] if row else 0
+                    async with queries.db_connection(db_path) as conn:
+                        published_count = await conn.fetchval("SELECT COUNT(*) FROM listings WHERE published_channel = 1") or 0
                     
                     if published_count > 0 and published_count % 5 == 0:
                         logger.info("Published count is a multiple of 5. Sending selling promo post to channel...")

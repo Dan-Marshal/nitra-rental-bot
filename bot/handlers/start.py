@@ -67,16 +67,13 @@ async def show_status(message: Message, user_id: int, lang: str):
     is_active = await queries.has_active_subscription(DB_PATH, user_id)
     
     if is_active:
-        conn = await asyncpg.connect(DB_PATH)
-        try:
+        async with queries.db_connection(DB_PATH) as conn:
             row = await conn.fetchrow("""
                 SELECT expires_at FROM subscriptions 
                 WHERE user_id = $1 AND expires_at > $2 AND is_active = 1
                 ORDER BY expires_at DESC LIMIT 1
             """, user_id, datetime.utcnow().isoformat())
             expires_at_str = row["expires_at"] if row else "unknown"
-        finally:
-            await conn.close()
                 
         try:
             dt = datetime.fromisoformat(expires_at_str)
@@ -159,8 +156,7 @@ async def cmd_admin(message: Message):
     if user_id != 484622947:
         return
         
-    conn = await asyncpg.connect(DB_PATH)
-    try:
+    async with queries.db_connection(DB_PATH) as conn:
         # 1. Total users
         total_users = await conn.fetchval("SELECT COUNT(*) FROM users")
             
@@ -178,8 +174,6 @@ async def cmd_admin(message: Message):
             
         # 5. Language breakdown
         lang_rows = await conn.fetch("SELECT language, COUNT(*) FROM users GROUP BY language")
-    finally:
-        await conn.close()
             
     lang_stats = []
     for row in lang_rows:

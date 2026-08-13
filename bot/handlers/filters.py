@@ -99,12 +99,6 @@ async def cmd_filters(message: Message):
     await queries.get_or_create_user(DB_PATH, user_id, message.from_user.username, message.from_user.first_name)
     await send_filters_menu(message, user_id)
 
-# Handle text reply-keyboard clicks as well
-@router.message(F.text.in_(["⚙️ Фильтры", "⚙️ Filtre", "⚙️ Фільтри"]))
-async def menu_filters_click(message: Message):
-    user_id = message.from_user.id
-    await send_filters_menu(message, user_id)
-
 @router.callback_query(F.data == "filter:close")
 async def cb_close_filters(callback: CallbackQuery):
     await callback.message.delete()

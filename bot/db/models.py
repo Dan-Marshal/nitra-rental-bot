@@ -85,6 +85,11 @@ async def init_db(db_path: str):
             )
         """)
 
-        logger.info("PostgreSQL database tables initialized successfully.")
+        # Performance indexes
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_published_channel ON listings(published_channel, first_seen)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")
+
+        logger.info("PostgreSQL database tables and indexes initialized successfully.")
     finally:
         await conn.close()
