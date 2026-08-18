@@ -59,9 +59,36 @@ async def fetch_spolubyvanie() -> list[dict]:
                         else:
                             image_url = src
 
-            # 2. Description
+            # 2. Description & Full Detail
             desc_div = popis_td.find('div', class_='popis_link') if popis_td else None
-            description = desc_div.text.strip() if desc_div else ""
+            short_description = desc_div.text.strip() if desc_div else ""
+
+            gender_tag = popis_td.find('div', class_='detail_link') if popis_td else None
+            gender_text = gender_tag.text.strip() if gender_tag else ""
+
+            description = short_description
+            if gender_text:
+                description = f"{description}\nPožiadavka: {gender_text}"
+
+            # Try to fetch full description and requirement tags from detail page
+            try:
+                detail_res = await client.get(link, headers=HEADERS, timeout=8.0)
+                if detail_res.status_code == 200:
+                    detail_soup = BeautifulSoup(detail_res.text, 'html.parser')
+                    full_desc_el = detail_soup.find('div', class_='detail_n_popis')
+                    if full_desc_el and full_desc_el.text.strip():
+                        full_desc = full_desc_el.text.strip()
+                        
+                        # Extract additional requirement lines (e.g. "Ponuka pre: 1 osobu | žena | 20-29 rokov")
+                        req_lines = []
+                        for radek in detail_soup.find_all('div', class_='detail_radek'):
+                            txt = radek.text.strip()
+                            if any(k in txt for k in ["Ponuka pre:", "Popis izby:", "Popis bytu:"]):
+                                req_lines.append(txt)
+                        req_suffix = ("\n" + " | ".join(req_lines)) if req_lines else ""
+                        description = f"{full_desc}{req_suffix}".strip()
+            except Exception as detail_err:
+                logger.debug(f"Could not fetch detail page for {link}: {detail_err}")
 
             # 3. Title
             info_td = row.find('td', class_='informace')
