@@ -1,47 +1,14 @@
 import asyncio
 import logging
-import html
 from aiogram import Bot
 from bot.db import queries
-from bot.locales import LOCALES
 from bot.parsers.bazos import fetch_bazos
 from bot.parsers.spolubyvanie import fetch_spolubyvanie
 from bot.parsers.nehnutelnosti import fetch_nehnutelnosti
 from bot.utils.ai import analyze_listing_with_ai
+from bot.utils.formatters import send_listing_card
 
 logger = logging.getLogger(__name__)
-
-
-def housing_type_to_ru(ht: str) -> str:
-    mapping = {
-        "room": "Комната 🛏️",
-        "studio": "Гарсонка (студия) 🚪",
-        "apartment": "Квартира 🏠",
-        "shared": "Совместная аренда 👥"
-    }
-    return mapping.get(ht, "Любой тип")
-
-
-def housing_type_to_lang(ht: str, lang: str) -> str:
-    mapping = {
-        "room": LOCALES[lang]["housing_room"],
-        "studio": LOCALES[lang]["housing_studio"],
-        "apartment": LOCALES[lang]["housing_apartment"],
-        "shared": LOCALES[lang]["housing_shared"]
-    }
-    return mapping.get(ht, LOCALES[lang]["housing_all"])
-
-
-def detect_neighborhood(title: str, description: str, location: str) -> str | None:
-    """Scans title, description, and location for known Nitra neighborhoods."""
-    regions = ["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"]
-    from bot.parsers.base import strip_accents
-    text = f"{title} {description} {location}".lower()
-    norm_text = strip_accents(text)
-    for r in regions:
-        if strip_accents(r.lower()) in norm_text:
-            return r
-    return None
 
 
 def passes_filters(l: dict, f: dict) -> bool:
@@ -184,70 +151,15 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
             await queries.mark_published(db_path, l["id"])
             logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Marked published and skipped.")
             continue
-        location = html.escape(l["location"])
-        source = html.escape(l["source"].capitalize())
-        url = l["url"]
 
-        # Use AI translations if available, fallback to Slovak original
-        if l.get("title_ru") and l.get("description_ru"):
-            title = html.escape(l["title_ru"])
-            desc_clean = html.escape(l["description_ru"])
-        else:
-            title = html.escape(l["title"])
-            desc = l["description"] or ""
-            desc_clean = html.escape(" ".join(desc.split()))
-            if len(desc_clean) > 250:
-                desc_clean = desc_clean[:250] + "..."
-
-        ht_ru = housing_type_to_ru(l["housing_type"])
-        price_str = f"{price} € / мес." if price > 0 else "Договорная"
-        
-        region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
-        gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
-        gender_str = "Для всех 🚻" if gender_req == "any" else ("Только девушки 🚺" if gender_req == "female" else "Только парни 🚹")
-
-        msg_text = (
-            f"🏠 <b>{title}</b>\n\n"
-            f"💰 <b>Цена:</b> {price_str}\n"
-            f"📍 <b>Локация:</b> {location}\n"
-        )
-        if region:
-            msg_text += f"📍 <b>Район:</b> {region}\n"
-        msg_text += (
-            f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
-            f"👥 <b>Для кого:</b> {gender_str}\n"
-            f"🌐 <b>Источник:</b> {source}\n\n"
-            f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
-            f"🔗 <a href='{url}'>Открыть объявление</a>\n"
-            f"━━━━━━━━━━━━━━━\n"
-            f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
-        )
-
-        image_url = l.get("image_url")
-        success = False
-        
         try:
-            if image_url:
-                try:
-                    await bot.send_photo(
-                        chat_id=channel_id,
-                        photo=image_url,
-                        caption=msg_text,
-                        parse_mode="HTML"
-                    )
-                    success = True
-                except Exception as img_err:
-                    logger.warning(f"Failed to send image {image_url} to channel, sending text instead: {img_err}")
-            
-            if not success:
-                await bot.send_message(
-                    chat_id=channel_id,
-                    text=msg_text,
-                    parse_mode="HTML",
-                    disable_web_page_preview=False
-                )
-                success = True
-                
+            success = await send_listing_card(
+                bot=bot,
+                chat_id=channel_id,
+                listing=l,
+                lang="ru",
+                is_channel=True
+            )
             if success:
                 await queries.mark_published(db_path, l["id"])
                 logger.info(f"Listing ID {l['id']} successfully published to channel.")
@@ -269,7 +181,6 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
                         await asyncio.sleep(2.0)
                 except Exception as promo_err:
                     logger.error(f"Error sending promo to channel: {promo_err}")
-                
         except Exception as e:
             logger.error(f"Error publishing listing ID {l['id']} to channel: {e}")
             
@@ -319,81 +230,18 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
                     await queries.mark_sent_to_user(db_path, user_id, l["id"])
                     continue
 
-                price = l["price"]
-                location = html.escape(l["location"])
-                source = html.escape(l["source"].capitalize())
-                url = l["url"]
-                
-                # Check for AI translation matching user language
-                if lang == "ru" and l.get("title_ru") and l.get("description_ru"):
-                    title = html.escape(l["title_ru"])
-                    desc_clean = html.escape(l["description_ru"])
-                elif lang == "uk" and l.get("title_uk") and l.get("description_uk"):
-                    title = html.escape(l["title_uk"])
-                    desc_clean = html.escape(l["description_uk"])
-                else:
-                    title = html.escape(l["title"])
-                    desc = l["description"] or ""
-                    desc_clean = html.escape(" ".join(desc.split()))
-                    if len(desc_clean) > 200:
-                        desc_clean = desc_clean[:200] + "..."
-
-                ht_label = housing_type_to_lang(l["housing_type"], lang)
-                
-                # Format price depending on language
-                price_suffix = "мес." if lang == "ru" else ("міс." if lang == "uk" else "mesiac")
-                price_str = f"{price} € / {price_suffix}" if price > 0 else ("Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou"))
-
-                region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
-                gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
-                gender_label_key = f"gender_{gender_req}_label"
-                gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
-
-                msg_text = (
-                    f"⚡ <b>{LOCALES[lang]['alert_new']}</b>\n\n"
-                    f"🏠 <b>{title}</b>\n"
-                    f"💰 <b>{LOCALES[lang]['field_price']}:</b> {price_str}\n"
-                    f"📍 <b>{LOCALES[lang]['field_location']}:</b> {location}\n"
-                )
-                if region:
-                    msg_text += f"📍 <b>{LOCALES[lang]['field_region']}:</b> {region}\n"
-                msg_text += (
-                    f"🏢 <b>{LOCALES[lang]['field_type']}:</b> {ht_label}\n"
-                    f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n"
-                    f"🌐 <b>{LOCALES[lang]['field_source']}:</b> {source}\n\n"
-                    f"📝 <b>{LOCALES[lang]['field_desc']}:</b>\n<i>{desc_clean}</i>\n\n"
-                    f"🔗 <a href='{url}'>{LOCALES[lang]['field_link']}</a>"
-                )
-
-                image_url = l.get("image_url")
-                success = False
-                
                 try:
-                    if image_url:
-                        try:
-                            await bot.send_photo(
-                                chat_id=user_id,
-                                photo=image_url,
-                                caption=msg_text,
-                                parse_mode="HTML"
-                            )
-                            success = True
-                        except Exception as img_err:
-                            logger.warning(f"Failed to send image to user {user_id}, sending text: {img_err}")
-                    
-                    if not success:
-                        await bot.send_message(
-                            chat_id=user_id,
-                            text=msg_text,
-                            parse_mode="HTML",
-                            disable_web_page_preview=False
-                        )
-                        success = True
-                        
+                    success = await send_listing_card(
+                        bot=bot,
+                        chat_id=user_id,
+                        listing=l,
+                        lang=lang,
+                        is_channel=False,
+                        is_alert=True
+                    )
                     if success:
                         await queries.mark_sent_to_user(db_path, user_id, l["id"])
                         sent_to_this_user += 1
-                        
                 except Exception as send_err:
                     logger.error(f"Error sending message to user {user_id}: {send_err}")
                     break

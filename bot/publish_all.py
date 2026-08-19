@@ -1,14 +1,12 @@
 import asyncio
 import logging
 import sys
-import html
-import os
 from aiogram import Bot
-import asyncpg
 from bot import config
 from bot.db.models import init_db
+from bot.db import queries
 from bot.scheduler import jobs
-from bot.scheduler.jobs import housing_type_to_ru
+from bot.utils.formatters import send_listing_card
 
 # Setup logging
 logging.basicConfig(
@@ -36,77 +34,42 @@ async def main():
     await jobs.fetch_all_sources(db_path, bot)
     
     logger.info("Connecting to database to retrieve parsed listings...")
-    conn = await asyncpg.connect(db_path)
-    try:
-        listings = await conn.fetch("SELECT * FROM listings WHERE published_channel = 0")
-        logger.info(f"Found {len(listings)} unpublished listings to post immediately.")
+    async with queries.db_connection(db_path) as conn:
+        listings = await conn.fetch("SELECT * FROM listings WHERE published_channel = 0 ORDER BY first_seen ASC")
+        logger.info(f"Found {len(listings)} unpublished listings to process.")
         
         for idx, l in enumerate(listings):
             # 0. Skip demand listings
             if l.get("is_demanded") == 1 or l.get("classification") == "demand":
-                await conn.execute("UPDATE listings SET published_channel = 1 WHERE id = $1", l["id"])
+                await queries.mark_published(db_path, l["id"])
                 logger.info(f"Listing ID {l['id']} is demand/spam. Skipped.")
                 continue
 
-            price = l["price"]
-            location = html.escape(l["location"])
-            source = html.escape(l["source"].capitalize())
-            url = l["url"]
-            
-            # Use AI translation if available, fallback to Slovak original
-            if l.get("title_ru") and l.get("description_ru"):
-                title = html.escape(l["title_ru"])
-                desc_clean = html.escape(l["description_ru"])
-            else:
-                title = html.escape(l["title"])
-                desc = l["description"] or ""
-                desc_clean = html.escape(" ".join(desc.split()))
-                if len(desc_clean) > 250:
-                    desc_clean = desc_clean[:250] + "..."
+            # Skip commercial and garage
+            if l.get("housing_type") in ["commercial", "garage"]:
+                await queries.mark_published(db_path, l["id"])
+                logger.info(f"Listing ID {l['id']} is commercial/garage. Skipped.")
+                continue
 
-            ht_ru = housing_type_to_ru(l["housing_type"])
-            price_str = f"{price} € / мес." if price > 0 else "Договорная"
+            # Skip expensive listings over 600 EUR for the free public channel
+            price = l.get("price", 0)
+            if price > 600:
+                await queries.mark_published(db_path, l["id"])
+                logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Skipped.")
+                continue
 
-            msg_text = (
-                f"🏠 <b>{title}</b>\n\n"
-                f"💰 <b>Цена:</b> {price_str}\n"
-                f"📍 <b>Локация:</b> {location}\n"
-                f"🏢 <b>Тип жилья:</b> {ht_ru}\n"
-                f"🌐 <b>Источник:</b> {source}\n\n"
-                f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
-                f"🔗 <a href='{url}'>Открыть объявление</a>\n"
-                f"━━━━━━━━━━━━━━━\n"
-                f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
-            )
-
-            image_url = l["image_url"]
-            success = False
-            
             try:
-                logger.info(f"[{idx+1}/{len(listings)}] Publishing listing ID {l['id']} - {title}...")
-                if image_url:
-                    try:
-                        await bot.send_photo(
-                            chat_id=channel_id,
-                            photo=image_url,
-                            caption=msg_text,
-                            parse_mode="HTML"
-                        )
-                        success = True
-                    except Exception as img_err:
-                        logger.warning(f"Failed to send photo, sending text instead: {img_err}")
+                logger.info(f"[{idx+1}/{len(listings)}] Publishing listing ID {l['id']} - {l.get('title')}...")
+                success = await send_listing_card(
+                    bot=bot,
+                    chat_id=channel_id,
+                    listing=l,
+                    lang="ru",
+                    is_channel=True
+                )
                 
-                if not success:
-                    await bot.send_message(
-                        chat_id=channel_id,
-                        text=msg_text,
-                        parse_mode="HTML",
-                        disable_web_page_preview=False
-                    )
-                    success = True
-                    
                 if success:
-                    await conn.execute("UPDATE listings SET published_channel = 1 WHERE id = $1", l["id"])
+                    await queries.mark_published(db_path, l["id"])
                     logger.info(f"Listing ID {l['id']} marked as published.")
                     
                     # Send promo every 5 posts
@@ -119,16 +82,14 @@ async def main():
                             "👉 Подключить @NitraRentalBot (всего 100 ⭐️)"
                         )
                         await bot.send_message(chat_id=channel_id, text=promo_text, parse_mode="HTML")
-                        await asyncio.sleep(3.0)
+                        await asyncio.sleep(2.0)
                     
             except Exception as e:
                 logger.error(f"Error publishing listing ID {l['id']}: {e}")
                 
-            # 3 seconds delay to avoid Telegram flood limits
-            await asyncio.sleep(3.0)
-    finally:
-        await conn.close()
-        
+            # 2.5 seconds delay to avoid Telegram flood limits
+            await asyncio.sleep(2.5)
+            
     await bot.session.close()
     logger.info("Successfully finished publishing all historical listings!")
 
