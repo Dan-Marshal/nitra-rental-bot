@@ -45,12 +45,16 @@ def passes_filters(l: dict, f: dict) -> bool:
     # 4. Minus-words check
     minus_words = f.get("minus_words", [])
     if minus_words:
-        # Match using lowercase combined text
+        # Match against all available language variations (original + translations)
         title = l.get("title", "").lower()
         desc = l.get("description", "").lower()
-        combined = f"{title} {desc}"
+        title_ru = l.get("title_ru", "").lower()
+        desc_ru = l.get("description_ru", "").lower()
+        title_uk = l.get("title_uk", "").lower()
+        desc_uk = l.get("description_uk", "").lower()
+        combined = f"{title} {desc} {title_ru} {desc_ru} {title_uk} {desc_uk}"
         
-        # Simple accent removal for comparison
+        # Accent removal for robust comparison
         from bot.parsers.base import strip_accents
         combined_norm = strip_accents(combined)
         
