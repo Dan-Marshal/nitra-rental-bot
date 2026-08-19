@@ -100,11 +100,11 @@ async def fetch_spolubyvanie() -> list[dict]:
             price_str = cena_div.text.strip() if cena_div else "0"
             price = parse_price(price_str)
 
-            # Determine price limit (300 EUR for room/roommate, 600 EUR if renting whole apartment)
-            price_limit = 300
+            # Determine price limit (450 EUR for room/roommate, 1000 EUR if renting whole apartment)
+            price_limit = 450
             combined_text_low = f"{title.lower()} {description.lower()}"
             if any(k in combined_text_low for k in ['cely byt', 'prenajom bytu', 'celého bytu', 'celý byt']):
-                price_limit = 600
+                price_limit = 1000
 
             if price <= 10 or price > price_limit:
                 continue

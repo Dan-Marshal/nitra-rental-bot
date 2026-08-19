@@ -55,7 +55,8 @@ def passes_filters(l: dict, f: dict) -> bool:
     # 1. Price check
     if price < f.get("price_min", 0):
         return False
-    if price > f.get("price_max", 600):
+    price_max = f.get("price_max")
+    if price_max is not None and price > price_max:
         return False
         
     # 2. Housing type check
