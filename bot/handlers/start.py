@@ -1,8 +1,7 @@
 import logging
 import time
 import html
-import asyncpg
-from datetime import datetime
+from datetime import datetime, timezone
 from aiogram import Router, F
 from aiogram.filters import Command, CommandStart
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
@@ -72,7 +71,7 @@ async def show_status(message: Message, user_id: int, lang: str):
                 SELECT expires_at FROM subscriptions 
                 WHERE user_id = $1 AND expires_at > $2 AND is_active = 1
                 ORDER BY expires_at DESC LIMIT 1
-            """, user_id, datetime.utcnow().isoformat())
+            """, user_id, datetime.now(timezone.utc).isoformat())
             expires_at_str = row["expires_at"] if row else "unknown"
                 
         try:
@@ -161,7 +160,7 @@ async def cmd_admin(message: Message):
         total_users = await conn.fetchval("SELECT COUNT(*) FROM users")
             
         # 2. Active premium subscriptions
-        now_str = datetime.utcnow().isoformat()
+        now_str = datetime.now(timezone.utc).isoformat()
         active_subs = await conn.fetchval("SELECT COUNT(*) FROM subscriptions WHERE is_active = 1 AND expires_at > $1", now_str)
             
         # 3. Total listings
@@ -169,7 +168,7 @@ async def cmd_admin(message: Message):
             
         # 4. Listings in last 24h
         from datetime import timedelta
-        day_ago = (datetime.utcnow() - timedelta(days=1)).isoformat()
+        day_ago = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
         listings_24h = await conn.fetchval("SELECT COUNT(*) FROM listings WHERE first_seen > $1", day_ago)
             
         # 5. Language breakdown

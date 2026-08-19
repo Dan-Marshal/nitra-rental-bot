@@ -1,6 +1,6 @@
 import re
 import unicodedata
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 def is_older_than_days(date_str: str, max_days: int = 7) -> bool:
     """Checks if a Slovak date string represents a listing older than max_days."""
@@ -25,7 +25,7 @@ def is_older_than_days(date_str: str, max_days: int = 7) -> bool:
             year = int(parts[2])
             listing_date = datetime(year, month, day)
             
-            age = datetime.utcnow() - listing_date
+            age = datetime.now(timezone.utc) - listing_date.replace(tzinfo=timezone.utc)
             if age.days > max_days:
                 return True
     except Exception:

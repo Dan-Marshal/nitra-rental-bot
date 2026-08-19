@@ -1,6 +1,7 @@
+import re
 import httpx
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
 from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents, is_older_than_days, is_demand_listing
@@ -154,7 +155,6 @@ async def fetch_spolubyvanie() -> list[dict]:
             housing_type = "shared"
 
             # In-memory deduplication check
-            import re
             desc_fingerprint = re.sub(r'\W+', '', strip_accents((description or "").lower()))[:80]
             title_fingerprint = re.sub(r'\W+', '', strip_accents((title or "").lower()))
             fingerprint = (price, title_fingerprint, desc_fingerprint)
@@ -173,7 +173,7 @@ async def fetch_spolubyvanie() -> list[dict]:
                 'image_url': image_url,
                 'housing_type': housing_type,
                 'girls_only': girls_only,
-                'first_seen': datetime.utcnow().isoformat()
+                'first_seen': datetime.now(timezone.utc).isoformat()
             })
 
         except Exception as e:
