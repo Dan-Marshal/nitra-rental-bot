@@ -28,6 +28,7 @@ async def fetch_spolubyvanie() -> list[dict]:
 
     rows = table.find_all('tr')
     listings = []
+    seen_fingerprints = set()
 
     for idx, row in enumerate(rows):
         tds = row.find_all('td')
@@ -151,6 +152,16 @@ async def fetch_spolubyvanie() -> list[dict]:
             
             # Spolubyvanie listings are always shared housing type
             housing_type = "shared"
+
+            # In-memory deduplication check
+            import re
+            desc_fingerprint = re.sub(r'\W+', '', strip_accents((description or "").lower()))[:80]
+            title_fingerprint = re.sub(r'\W+', '', strip_accents((title or "").lower()))
+            fingerprint = (price, title_fingerprint, desc_fingerprint)
+            if fingerprint in seen_fingerprints:
+                logger.info(f"Skipping in-memory duplicate Spolubývanie listing: {title} ({link})")
+                continue
+            seen_fingerprints.add(fingerprint)
 
             listings.append({
                 'url': link,

@@ -122,6 +122,11 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
 
     new_count = 0
     for l in all_listings:
+        # Check for reposts / duplicates with same content/price in recent history
+        if await queries.is_duplicate_listing(db_path, l.get("source", ""), l.get("title", ""), l.get("description", ""), l.get("price", 0)):
+            logger.info(f"Skipping repost/duplicate listing: {l.get('title')} ({l.get('url')})")
+            continue
+
         # returns True if inserted, False if duplicate
         inserted = await queries.add_listing(db_path, l)
         if inserted:
@@ -173,6 +178,12 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
             continue
 
         price = l["price"]
+
+        # Skip expensive listings over 600 EUR for the free public channel
+        if price > 600:
+            await queries.mark_published(db_path, l["id"])
+            logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Marked published and skipped.")
+            continue
         location = html.escape(l["location"])
         source = html.escape(l["source"].capitalize())
         url = l["url"]
