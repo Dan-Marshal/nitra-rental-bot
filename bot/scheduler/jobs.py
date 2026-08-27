@@ -70,26 +70,26 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
     """Orchestrator job: fetches all listings, inserts new ones, then forwards to users."""
     logger.info("Starting scraper job for all sources...")
     
-    # Fetch from all parsers in parallel
-    try:
-        results = await asyncio.gather(
-            fetch_bazos(),
-            fetch_spolubyvanie(),
-            fetch_nehnutelnosti(),
-            return_exceptions=True
-        )
-    except Exception as e:
-        logger.error(f"Critical error gathering parser runs: {e}")
-        return
-
+    import gc
     all_listings = []
-    for idx, res in enumerate(results):
-        source_name = ["Bazos", "Spolubyvanie", "Nehnutelnosti"][idx]
-        if isinstance(res, Exception):
-            logger.error(f"Parser {source_name} failed with exception: {res}")
-        elif isinstance(res, list):
-            logger.info(f"Parser {source_name} returned {len(res)} listings.")
-            all_listings.extend(res)
+    
+    parsers = [
+        ("Bazos", fetch_bazos),
+        ("Spolubyvanie", fetch_spolubyvanie),
+        ("Nehnutelnosti", fetch_nehnutelnosti)
+    ]
+    
+    for source_name, parser_fn in parsers:
+        try:
+            logger.info(f"Running parser {source_name}...")
+            res = await parser_fn()
+            if isinstance(res, list):
+                logger.info(f"Parser {source_name} returned {len(res)} listings.")
+                all_listings.extend(res)
+        except Exception as e:
+            logger.error(f"Parser {source_name} failed with exception: {e}")
+        finally:
+            gc.collect()
 
     new_count = 0
     for l in all_listings:
@@ -122,6 +122,10 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
     # If bot instance is provided, immediately trigger push notifications for paid users
     if bot and new_count > 0:
         await forward_to_subscribers(bot, db_path)
+
+    # Free memory
+    del all_listings
+    gc.collect()
 
 
 async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minutes: int = 45):

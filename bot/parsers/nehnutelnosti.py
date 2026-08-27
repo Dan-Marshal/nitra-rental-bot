@@ -3,7 +3,7 @@ import json
 import httpx
 import logging
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, DB_PATH
 from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents
@@ -210,7 +210,7 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                         'image_url': image,
                         'housing_type': housing_type,
                         'girls_only': girls_only,
-                        'first_seen': datetime.utcnow().isoformat()
+                        'first_seen': datetime.now(timezone.utc).isoformat()
                     }
                 except Exception as parse_err:
                     logger.error(f"Error parsing Nehnutelnosti item: {parse_err}")

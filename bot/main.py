@@ -271,8 +271,8 @@ async def on_startup(bot: Bot):
     logger.info("Initializing asyncpg connection pool...")
     queries.db_pool = await asyncpg.create_pool(
         config.DB_PATH,
-        min_size=2,
-        max_size=10
+        min_size=1,
+        max_size=4
     )
     logger.info("Connection pool initialized successfully.")
     
@@ -309,7 +309,9 @@ async def main():
         "interval",
         minutes=config.FETCH_INTERVAL,
         args=[config.DB_PATH, bot],
-        id="fetch_all_sources_job"
+        id="fetch_all_sources_job",
+        max_instances=1,
+        coalesce=True
     )
     
     # Job 2: Check for channel publications every 5 minutes
@@ -318,7 +320,9 @@ async def main():
         "interval",
         minutes=5,
         args=[bot, config.DB_PATH, config.CHANNEL_ID, config.PUBLISH_DELAY],
-        id="publish_to_channel_job"
+        id="publish_to_channel_job",
+        max_instances=1,
+        coalesce=True
     )
 
     logger.info("Starting scheduler...")
