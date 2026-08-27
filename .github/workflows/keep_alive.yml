@@ -1,0 +1,17 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    # Run every 10 minutes
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Service
+        run: |
+          echo "Pinging Nitra Rental Bot on Render..."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://nitra-rental-bot.onrender.com/ping)
+          echo "Render response status: $STATUS"
