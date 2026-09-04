@@ -147,3 +147,52 @@ def is_demand_listing(title: str, description: str) -> bool:
         return True
         
     return False
+
+def is_spam_listing(title: str, description: str) -> bool:
+    """Detects if a listing is spam, a troll/test ad, Telegram channel promo, or illegal content."""
+    title_str = (title or "").lower()
+    desc_str = (description or "").lower()
+    combined_raw = f"{title_str} {desc_str}"
+    combined_norm = strip_accents(combined_raw)
+    
+    # 1. Test / Troll keywords
+    test_keywords = [
+        "test", "skuska", "pokus", "testing", "asdf", "qwerty", 
+        "lorem ipsum", "iba skuska", "len test"
+    ]
+    words = re.findall(r'\b\w+\b', combined_norm)
+    for kw in test_keywords:
+        if kw in words or f" {kw} " in f" {combined_norm} ":
+            # If the entire description is just "test" or test + emojis
+            if len(words) <= 8:
+                return True
+                
+    # 2. Telegram promotion / external links spam
+    promo_signals = [
+        "t.me/", "telegram.me", "telegram.dog", "teleg.run", 
+        "t.me/+", "joinchat", "bit.ly/", "tinyurl.com", "t.me/joinchat"
+    ]
+    if any(sig in combined_raw for sig in promo_signals):
+        return True
+        
+    # Check for unsolicited @channel / @bot promotions
+    if re.search(r'@\w{4,}(channel|bot|group|chat|vip|trade|money|sub)\b', combined_raw):
+        return True
+
+    # 3. Scam, Crypto, Illegal, Drugs, Escort keywords
+    illegal_keywords = [
+        "krypto", "crypto", "bitcoin", "usdt", "rychly zarobok", 
+        "pasivny prijem", "piko", "pervitin", "marihuan", "travka", 
+        "escort", "erotik", "intimy", "erotika", "privat sex"
+    ]
+    for ik in illegal_keywords:
+        if ik in combined_norm:
+            return True
+
+    # 4. Empty / non-informative garbage (only emojis/symbols, almost no real letters)
+    alpha_chars = [c for c in combined_raw if c.isalpha()]
+    if len(alpha_chars) < 12 and len(combined_raw) > 5:
+        # e.g. "test 🙂👍🫶😊❤️✨ 🐕‍🍹🍺🥗🍝👉🏡🚗🤖" has only 4 letters ("test")
+        return True
+
+    return False

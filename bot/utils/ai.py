@@ -25,7 +25,7 @@ async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
     system_prompt = (
         "You are a real estate parser assistant. Analyze the Slovak rental listing title and description. "
         "Return STRICTLY a JSON object with the following keys:\n"
-        "- classification: 'offer' (if renting out a property) or 'demand' (if a person is looking for room/flat to rent)\n"
+        "- classification: 'offer' (if renting out a real property), 'demand' (if a person is looking for room/flat to rent), or 'spam' (if it is a test ad, troll/fake ad, joke, advertising a Telegram channel/group/bot/service, crypto scheme, escort, drugs, placeholder text, or nonsensical emojis)\n"
         "- housing_type: 'room' (if renting a single room/bed), 'studio' (if renting a studio, garzonka, or 1-room apartment), 'apartment' (if renting a 2-room, 3-room, or larger whole apartment/house), 'shared' (if searching for a roommate/co-living share), 'commercial' (if renting office, commercial space, warehouse, salon, shop, or any business premises), or 'garage' (if renting a garage or parking space)\n"
         "- gender_requirement: 'female' (if the listing explicitly specifies only for females/girls/women, e.g. 'len pre zenu/dievca', 'studentku', 'spolubyvajucu', 'pre zenu', 'pre zena', 'iba dievcata', 'urcena pre zenu', 'iba zeny'), 'male' (if only for males/guys/men, e.g. 'len pre muza/chlapca', 'studenta', 'spolubyvajuceho', 'pre muza', 'pre muz', 'iba chlapci', 'urcena pre muza', 'iba muzi'), or 'any' (if no specific gender requirement is mentioned)\n"
         "- title_ru: Clean translated title in Russian (e.g. '1-комнатная квартира на Chrenova')\n"
