@@ -4,6 +4,7 @@ from aiogram.types import Message, PreCheckoutQuery, LabeledPrice
 from bot.config import DB_PATH, SUBSCRIPTION_PRICE_STARS
 from bot.db import queries
 from bot.locales import LOCALES
+from bot.handlers.start import get_main_keyboard
 
 router = Router()
 
@@ -20,6 +21,7 @@ async def cmd_subscribe(message: Message):
     if is_active:
         await message.answer(
             LOCALES[lang]["subscribe_active"],
+            reply_markup=get_main_keyboard(lang),
             parse_mode="HTML"
         )
     
@@ -54,4 +56,4 @@ async def process_successful_payment(message: Message):
         duration_days=30
     )
     
-    await message.answer(LOCALES[lang]["pay_success"], parse_mode="HTML")
+    await message.answer(LOCALES[lang]["pay_success"], reply_markup=get_main_keyboard(lang), parse_mode="HTML")

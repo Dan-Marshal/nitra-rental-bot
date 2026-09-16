@@ -33,7 +33,7 @@ def get_main_keyboard(lang: str) -> ReplyKeyboardMarkup:
             ]
         ],
         resize_keyboard=True,
-        persistent=True
+        is_persistent=True
     )
     return kb
 
@@ -337,3 +337,14 @@ async def text_trigger_last_listings(message: Message):
             await status_msg.edit_text(error_msg, parse_mode="HTML")
         except Exception:
             await message.answer(error_msg, parse_mode="HTML")
+
+@router.message()
+async def handle_unknown_message(message: Message):
+    """Fallback handler: restores persistent reply keyboard when any unknown text/command is sent."""
+    user_id = message.from_user.id
+    lang = await get_lang(user_id)
+    await message.answer(
+        LOCALES[lang]["welcome"],
+        reply_markup=get_main_keyboard(lang),
+        parse_mode="HTML"
+    )

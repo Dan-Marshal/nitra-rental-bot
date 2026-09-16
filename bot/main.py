@@ -328,6 +328,22 @@ async def on_startup(bot: Bot):
     )
     logger.info("Connection pool initialized successfully.")
     
+    # Register bot commands for the persistent Telegram Menu button
+    from aiogram.types import BotCommand, BotCommandScopeDefault
+    commands = [
+        BotCommand(command="start", description="Главное меню / Меню"),
+        BotCommand(command="filters", description="Настройки фильтров"),
+        BotCommand(command="status", description="Статус подписки"),
+        BotCommand(command="subscribe", description="Оформить Premium"),
+        BotCommand(command="language", description="Сменить язык"),
+        BotCommand(command="help", description="Помощь"),
+    ]
+    try:
+        await bot.set_my_commands(commands, scope=BotCommandScopeDefault())
+        logger.info("Bot commands successfully registered.")
+    except Exception as cmd_err:
+        logger.warning(f"Failed to set bot commands: {cmd_err}")
+
     # Start web server for Render keep-alive
     await start_web_server(bot)
     
