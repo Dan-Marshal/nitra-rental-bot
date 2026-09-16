@@ -31,18 +31,25 @@ def housing_type_to_lang(ht: str, lang: str) -> str:
     return mapping.get(ht, LOCALES[lang]["housing_all"])
 
 def format_structured_bullets(desc: str) -> str:
-    """Bolds parameter names and strips any bullet dots cleanly."""
+    """Bolds parameter names, strips bullet dots, and removes 'not specified' or redundant lines."""
     lines = []
+    ignored_patterns = ["не указан", "не вказан", "nie je uveden", "neuveden", "n/a"]
     for line in desc.splitlines():
         line = line.strip().replace("**", "")
         while line and line[0] in ("•", "-", "*", "·"):
             line = line[1:].strip()
-        if not line:
+        if not line or line.startswith("💡"):
             continue
         if ":" in line:
             parts = line.split(":", 1)
             raw_key = parts[0].strip()
             val = parts[1].strip()
+
+            # Skip lines where value indicates not specified or empty
+            val_lower = val.lower()
+            if any(p in val_lower for p in ignored_patterns) or not val:
+                continue
+
             tokens = raw_key.split(" ")
             prefix_tokens, label_tokens = [], []
             found_word = False
@@ -107,8 +114,9 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
         desc_body = format_structured_bullets(desc_clean)
         desc_section = f"{desc_body}\n\n" if desc_body else ""
 
-    gender_line_channel = f"👥 <b>Для кого:</b> {gender_str}\n" if not has_structured_desc else ""
-    gender_line_alert = f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n" if not has_structured_desc else ""
+    show_gender = (gender_req in ("female", "male")) or (not has_structured_desc)
+    gender_line_channel = f"👥 <b>Для кого:</b> {gender_str}\n" if show_gender else ""
+    gender_line_alert = f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n" if show_gender else ""
 
     if is_channel:
         msg = (

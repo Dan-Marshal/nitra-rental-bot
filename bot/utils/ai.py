@@ -33,15 +33,14 @@ async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
         "- has_balcony: boolean, true if there is a balcony, loggia, or terrace, false otherwise\n"
         "- title_ru: Clean, natural translated title in Russian (e.g. '1-комнатная квартира на Chrenovej')\n"
         "- title_uk: Clean, natural translated title in Ukrainian (e.g. '1-кімнатна квартира на Chrenovej')\n"
-        "- description_ru: Standardized structured parameters in Russian. You MUST follow these EXACT formats and use these standardized tags (omit a line only if no information exists in text, do NOT use bullet points or dots like •):\n"
-        "  ⚡ Коммуналка: [Включена в стоимость | Дополнительно (+X €) | Не указано]\n"
-        "  🔒 Залог (депозит): [1 месяц (X €) | X € | Без залога | Не указан]\n"
+        "- description_ru: Standardized structured parameters in Russian. Include ONLY parameters that are explicitly mentioned in the text (CRITICAL: NEVER output 'Не указано' or 'Не указан', omit the line completely if not stated in text). Do NOT use bullet points like •. Format lines as:\n"
+        "  ⚡ Коммуналка: [Включена в стоимость | Дополнительно (+X €)]\n"
+        "  🔒 Залог (депозит): [1 месяц (X €) | X € | Без залога]\n"
         "  📅 Заселение: [Свободна сразу | с DD.MM.YYYY | По договоренности]\n"
-        "  🛋️ Мебель: [Полностью меблирована | Частично | Без мебели | Не указано]\n"
-        "  ✨ Удобства: [Comma-separated standardized tags only from this list: Балкон, Лоджия, Терраса, Парковка, Кондиционер, Стиральная машина, Посудомоечная машина, Wi-Fi, Лифт, Подвал/Кладовка (only list what is explicitly mentioned)]\n"
-        "  👥 Подходит для: [Comma-separated tags: Студенты, Для одного, Для пары, Для семьи, Некурящие, Без животных (only list what is mentioned)]\n"
-        "  💡 Локация: [1 brief concise sentence naming the neighborhood/street and closest landmark/store, max 90 chars]\n"
-        "- description_uk: The exact same standardized parameters naturally translated into Ukrainian (using ⚡ Комуналка: [Включена у вартість | Додатково (+X €) | Не вказано], 🔒 Застава: [1 місяць (X €) | X € | Без застави | Не вказано], 📅 Заселення: [Вільна одразу | з DD.MM.YYYY | За домовленістю], 🛋️ Меблі: [Повністю мебльована | Частково | Без меблів | Не вказано], ✨ Зручності: [теги через кому], 👥 Підходить для: [теги через кому], 💡 Локація: [короткий опис], do NOT use bullet points or dots like •)\n"
+        "  🛋️ Мебель: [Полностью меблирована | Частично | Без мебели]\n"
+        "  ✨ Удобства: [Comma-separated standardized tags only from this list: Балкон, Лоджия, Терраса, Парковка, Кондиционер, Стиральная машина, Посудомоечная машина, Wi-Fi, Лифт, Подвал/Кладовка]\n"
+        "  👥 Подходит для: [Comma-separated tags: Студенты, Для одного, Для пары, Для семьи, Некурящие, Без животных, Только для девушек, Только для парней]\n"
+        "- description_uk: The exact same standardized parameters naturally translated into Ukrainian (using ⚡ Комуналка: [Включена у вартість | Додатково (+X €)], 🔒 Застава: [1 місяць (X €) | X € | Без застави], 📅 Заселення: [Вільна одразу | з DD.MM.YYYY | За домовленістю], 🛋️ Меблі: [Повністю мебльована | Частково | Без меблів], ✨ Зручності: [теги через кому], 👥 Підходить для: [теги через кому]). NEVER output 'Не вказано', completely omit missing lines. Do NOT use bullet points like •.\n"
     )
     
     clean_desc = (description or "").strip()[:2200]
