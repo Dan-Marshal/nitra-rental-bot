@@ -71,19 +71,12 @@ async def handle_debug_scrape(request):
         bazos_result["error"] = str(e)
         bazos_result["trace"] = traceback.format_exc()
 
-    # 2. Trigger fetch_all_sources
-    scrape_result = {}
-    try:
-        await jobs.fetch_all_sources(config.DB_PATH, bot)
-        scrape_result["status"] = "ok"
-    except Exception as e:
-        scrape_result["status"] = "error"
-        scrape_result["error"] = str(e)
-        scrape_result["trace"] = traceback.format_exc()
+    # 2. Trigger fetch_all_sources in background
+    asyncio.create_task(jobs.fetch_all_sources(config.DB_PATH, bot))
 
     return web.json_response({
         "bazos_test": bazos_result,
-        "scrape_job": scrape_result
+        "scrape_job_started": True
     })
 
 async def handle_get_filters(request):

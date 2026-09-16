@@ -14,7 +14,15 @@ async def fetch_bazos() -> list[dict]:
     queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy']
     listings_dict = {}
 
-    async with httpx.AsyncClient(timeout=15.0) as client:
+    async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers=HEADERS) as client:
+        # Warm up session with the main site to establish session cookies
+        try:
+            r_warm = await client.get("https://reality.bazos.sk/")
+            logger.info(f"Bazoš session warm-up status: {r_warm.status_code}")
+            await asyncio.sleep(1.0)
+        except Exception as warm_err:
+            logger.warning(f"Bazoš warm-up failed: {warm_err}")
+
         for q in queries:
             limit = 450 if q == 'izba' else 1000
             # Target reality.bazos.sk directly with Nitra zip 94901 and radius 5 km
@@ -22,8 +30,10 @@ async def fetch_bazos() -> list[dict]:
             logger.info(f"Fetching Bazoš listings for '{q}' from: {url}")
             
             try:
-                response = await client.get(url, headers=HEADERS)
-                response.raise_for_status()
+                response = await client.get(url)
+                if response.status_code != 200:
+                    logger.error(f"Bazoš query '{q}' returned status {response.status_code}")
+                    continue
                 # Respectful delay between requests
                 await asyncio.sleep(1.5)
             except Exception as e:
