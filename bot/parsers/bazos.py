@@ -2,106 +2,112 @@ import re
 import httpx
 import logging
 import asyncio
-from datetime import datetime, timezone
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
-from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, is_older_than_days, is_demand_listing
+from bot.parsers.base import detect_housing_type, is_excluded, is_girls_only, is_demand_listing
 
 logger = logging.getLogger(__name__)
 
 async def fetch_bazos() -> list[dict]:
-    """Fetches Nitra rental listings from reality.bazos.sk."""
+    """Fetches Nitra rental listings from official Bazoš RSS feeds (bypasses cloud IP 403 blocks)."""
     queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy']
     listings_dict = {}
 
     async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers=HEADERS) as client:
-        # Warm up session with the main site to establish session cookies
-        try:
-            r_warm = await client.get("https://reality.bazos.sk/")
-            logger.info(f"Bazoš session warm-up status: {r_warm.status_code}")
-            await asyncio.sleep(1.0)
-        except Exception as warm_err:
-            logger.warning(f"Bazoš warm-up failed: {warm_err}")
-
         for q in queries:
             limit = 450 if q == 'izba' else 1000
-            # Target reality.bazos.sk directly with Nitra zip 94901 and radius 5 km
-            url = f"https://reality.bazos.sk/?hledat={q}&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
-            logger.info(f"Fetching Bazoš listings for '{q}' from: {url}")
+            # Target official Bazoš RSS with Nitra zip 94901 and radius 5 km
+            url = f"https://www.bazos.sk/rss.php?hledat={q}&rubriky=reality&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
+            logger.info(f"Fetching Bazoš RSS listings for '{q}' from: {url}")
             
-            try:
-                response = await client.get(url)
-                if response.status_code != 200:
-                    logger.error(f"Bazoš query '{q}' returned status {response.status_code}")
-                    continue
-                # Respectful delay between requests
-                await asyncio.sleep(1.5)
-            except Exception as e:
-                logger.error(f"Error fetching Bazoš query '{q}': {e}")
+            response = None
+            for attempt in range(2):
+                try:
+                    response = await client.get(url)
+                    if response.status_code == 429:
+                        logger.warning(f"Bazoš RSS query '{q}' returned 429, waiting 3s before retry...")
+                        await asyncio.sleep(3.0)
+                        continue
+                    if response.status_code != 200:
+                        logger.error(f"Bazoš RSS query '{q}' returned status {response.status_code}")
+                        break
+                    break
+                except Exception as e:
+                    logger.error(f"Error fetching Bazoš RSS query '{q}': {e}")
+                    break
+
+            if not response or response.status_code != 200:
                 continue
 
-            soup = BeautifulSoup(response.text, 'html.parser')
-            raw_items = soup.find_all('div', class_='inzeraty')
+            await asyncio.sleep(2.0)
 
-            for idx, item in enumerate(raw_items):
+            try:
+                root = ET.fromstring(response.text)
+            except Exception as parse_err:
+                logger.error(f"Error parsing Bazoš RSS XML for query '{q}': {parse_err}")
+                continue
+
+            for item in root.findall(".//item"):
                 try:
-                    # 1. Link & Title
-                    title_tag = item.find('h2', class_='nadpis')
-                    if not title_tag or not title_tag.find('a'):
+                    # 1. Link
+                    link_tag = item.find("link")
+                    if link_tag is None or not link_tag.text:
                         continue
-                    
-                    link = title_tag.find('a')['href']
-                    # Ensure we are matching absolute links on reality.bazos.sk
-                    if not link.startswith('https://reality.bazos.sk'):
-                        # If relative link, convert to absolute
-                        if link.startswith('/'):
-                            link = f"https://reality.bazos.sk{link}"
-                        else:
-                            continue
-
+                    link = link_tag.text.strip()
                     if link in listings_dict:
                         continue
 
-                    title = title_tag.find('a').text.strip()
+                    # 2. Date check (skip older than 7 days)
+                    pub_date_tag = item.find("pubDate")
+                    if pub_date_tag is not None and pub_date_tag.text:
+                        try:
+                            pub_dt = parsedate_to_datetime(pub_date_tag.text.strip())
+                            if datetime.now(timezone.utc) - pub_dt > timedelta(days=7):
+                                continue
+                        except Exception:
+                            pass
 
-                    # 2. Description
-                    desc_tag = item.find('div', class_='popis')
-                    description = desc_tag.text.strip() if desc_tag else ""
+                    # 3. Title & Price from RSS title (Format: "Title: Price")
+                    raw_title = item.find("title").text.strip() if item.find("title") is not None and item.find("title").text else ""
+                    if not raw_title:
+                        continue
 
-                    # 3. Price
-                    price_tag = item.find('div', class_='inzeratycena')
-                    price_str = price_tag.text.strip() if price_tag else "0"
-                    price = parse_price(price_str)
+                    price = 0
+                    title = raw_title
+                    if ":" in raw_title:
+                        parts = raw_title.rsplit(":", 1)
+                        possible_price = re.sub(r"[^\d]", "", parts[1])
+                        if possible_price:
+                            price = int(possible_price)
+                            title = parts[0].strip()
 
                     # Filter out placeholders & price limits
                     if price <= 10 or price > limit:
                         continue
 
-                    # 4. Location
-                    loc_tag = item.find('div', class_='inzeratylok')
-                    location = loc_tag.text.strip().replace('\n', ' ') if loc_tag else "Nitra"
-
-                    # 5. Image URL
-                    img_tag = item.find('img', class_='obrazek')
-                    image_url = img_tag['src'] if img_tag and img_tag.get('src') else ""
+                    # 4. Description and Image from HTML in <description>
+                    desc_html = item.find("description").text if item.find("description") is not None and item.find("description").text else ""
+                    soup = BeautifulSoup(desc_html, "html.parser")
+                    
+                    img_tag = soup.find("img")
+                    image_url = img_tag["src"] if img_tag and img_tag.get("src") else ""
                     if image_url and ('empty.gif' in image_url or 'obrazek.gif' in image_url):
                         image_url = ""
 
-                    # 6. Date
-                    date_tag = item.find('span', class_='velikost10')
-                    date_str = ""
-                    if date_tag:
-                        match = re.search(r'\[(.*?)\]', date_tag.text)
-                        if match:
-                            date_str = match.group(1)
+                    if img_tag:
+                        img_tag.decompose()
+                    description = soup.get_text().strip()
 
-                    if is_older_than_days(date_str, 7):
-                        continue
-
+                    # 5. Skip demand listings
                     if is_demand_listing(title, description):
                         continue
 
-                    # Exclusions check
+                    location = "Nitra"
+
+                    # 6. Exclusions check
                     combined_text = f"{title} {description} {location}"
                     if is_excluded(combined_text, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
                         continue
@@ -113,7 +119,6 @@ async def fetch_bazos() -> list[dict]:
 
                     # Girls-only check
                     girls_only, matched_word = is_girls_only(combined_text, GIRLS_KEYWORDS)
-
                     housing_type = detect_housing_type(title, description)
 
                     listings_dict[link] = {
@@ -130,7 +135,7 @@ async def fetch_bazos() -> list[dict]:
                     }
 
                 except Exception as e:
-                    logger.error(f"Error parsing Bazoš item {idx} on query '{q}': {e}")
+                    logger.error(f"Error parsing Bazoš RSS item on query '{q}': {e}")
                     continue
 
     return list(listings_dict.values())
