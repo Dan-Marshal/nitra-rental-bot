@@ -119,30 +119,31 @@ async def listing_exists(db_path: str, url: str) -> bool:
 async def is_duplicate_listing(
     db_path: str, source: str, title: str, description: str, price: int, days: int = 14
 ) -> bool:
-    """Checks if a functionally duplicate listing (repost) already exists in recent history."""
+    """Checks if a functionally duplicate listing (repost) already exists in recent history based on description."""
     import re
     from bot.parsers.base import strip_accents
-    
+
+    clean_desc = re.sub(r'\W+', '', strip_accents((description or "").lower()))
+    if len(clean_desc) < 30:
+        return False
+
+    desc_sample = clean_desc[:120]
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    clean_desc = re.sub(r'\W+', '', strip_accents((description or "").lower()))[:80]
-    clean_title = re.sub(r'\W+', '', strip_accents((title or "").lower()))
-    
+
     sql = """
-        SELECT title, description FROM listings
+        SELECT description FROM listings
         WHERE source = $1 AND price = $2 AND first_seen > $3
     """
     async with db_connection(db_path) as conn:
         rows = await conn.fetch(sql, source, price or 0, cutoff)
         for r in rows:
-            exist_title = re.sub(r'\W+', '', strip_accents((r["title"] or "").lower()))
-            exist_desc = re.sub(r'\W+', '', strip_accents((r["description"] or "").lower()))[:80]
-            
-            # Check title match or description prefix match
-            if clean_title and exist_title and clean_title == exist_title:
+            exist_desc = re.sub(r'\W+', '', strip_accents((r["description"] or "").lower()))
+            if len(exist_desc) < 30:
+                continue
+            exist_sample = exist_desc[:120]
+            if desc_sample in exist_desc or exist_sample in clean_desc:
                 return True
-            if clean_desc and exist_desc and (clean_desc in exist_desc or exist_desc in clean_desc):
-                return True
-                
+
     return False
 
 
