@@ -25,7 +25,8 @@ def passes_filters(l: dict, f: dict) -> bool:
     price = l.get("price", 0)
     
     # 1. Price check
-    if price < f.get("price_min", 0):
+    price_min = f.get("price_min")
+    if price_min is not None and price < price_min:
         return False
     price_max = f.get("price_max")
     if price_max is not None and price > price_max:
@@ -70,67 +71,73 @@ def passes_filters(l: dict, f: dict) -> bool:
                 
     return True
 
+_scraper_lock = asyncio.Lock()
 
 async def fetch_all_sources(db_path: str, bot: Bot = None):
     """Orchestrator job: fetches all listings, inserts new ones, then forwards to users."""
-    logger.info("Starting scraper job for all sources...")
-    
-    import gc
-    all_listings = []
-    
-    parsers = [
-        ("Bazos", lambda: fetch_bazos()),
-        ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path)),
-        ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path))
-    ]
-    
-    for source_name, parser_fn in parsers:
-        try:
-            logger.info(f"Running parser {source_name}...")
-            res = await parser_fn()
-            if isinstance(res, list):
-                logger.info(f"Parser {source_name} returned {len(res)} listings.")
-                all_listings.extend(res)
-        except Exception as e:
-            logger.error(f"Parser {source_name} failed with exception: {e}")
-        finally:
-            gc.collect()
+    if _scraper_lock.locked():
+        logger.info("Scraper job is already running, skipping concurrent execution.")
+        return
 
-    new_count = 0
-    for l in all_listings:
-        # Check for reposts / duplicates with same content/price in recent history
-        if await queries.is_duplicate_listing(db_path, l.get("source", ""), l.get("title", ""), l.get("description", ""), l.get("price", 0)):
-            logger.info(f"Skipping repost/duplicate listing: {l.get('title')} ({l.get('url')})")
-            continue
-
-        # returns True if inserted, False if duplicate
-        inserted = await queries.add_listing(db_path, l)
-        if inserted:
-            new_count += 1
-            # Run DeepSeek AI to analyze listing
+    async with _scraper_lock:
+        logger.info("Starting scraper job for all sources...")
+        
+        import gc
+        all_listings = []
+        
+        parsers = [
+            ("Bazos", lambda: fetch_bazos()),
+            ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path)),
+            ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path))
+        ]
+        
+        for source_name, parser_fn in parsers:
             try:
-                ai_data = await analyze_listing_with_ai(l["title"], l["description"])
-                if ai_data:
-                    await queries.update_listing_ai_data(db_path, l["url"], ai_data)
-                    # Update local item dict so notifications sent right after this use translated fields
-                    l.update(ai_data)
-                    l["is_pets_allowed"] = 1 if ai_data.get("pets_allowed") else 0
-                    l["is_balcony"] = 1 if ai_data.get("has_balcony") else 0
-                    l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
-                    if "housing_type" in ai_data:
-                        l["housing_type"] = ai_data["housing_type"]
-            except Exception as ai_err:
-                logger.error(f"Failed to process listing {l.get('url')} with DeepSeek: {ai_err}")
-            
-    logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
-    
-    # If bot instance is provided, immediately trigger push notifications for paid users
-    if bot and new_count > 0:
-        await forward_to_subscribers(bot, db_path)
+                logger.info(f"Running parser {source_name}...")
+                res = await parser_fn()
+                if isinstance(res, list):
+                    logger.info(f"Parser {source_name} returned {len(res)} listings.")
+                    all_listings.extend(res)
+            except Exception as e:
+                logger.error(f"Parser {source_name} failed with exception: {e}")
+            finally:
+                gc.collect()
 
-    # Free memory
-    del all_listings
-    gc.collect()
+        new_count = 0
+        for l in all_listings:
+            # Check for reposts / duplicates with same content/price in recent history
+            if await queries.is_duplicate_listing(db_path, l.get("source", ""), l.get("title", ""), l.get("description", ""), l.get("price", 0)):
+                logger.info(f"Skipping repost/duplicate listing: {l.get('title')} ({l.get('url')})")
+                continue
+
+            # returns True if inserted, False if duplicate
+            inserted = await queries.add_listing(db_path, l)
+            if inserted:
+                new_count += 1
+                # Run DeepSeek AI to analyze listing
+                try:
+                    ai_data = await analyze_listing_with_ai(l["title"], l["description"])
+                    if ai_data:
+                        await queries.update_listing_ai_data(db_path, l["url"], ai_data)
+                        # Update local item dict so notifications sent right after this use translated fields
+                        l.update(ai_data)
+                        l["is_pets_allowed"] = 1 if ai_data.get("pets_allowed") else 0
+                        l["is_balcony"] = 1 if ai_data.get("has_balcony") else 0
+                        l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
+                        if "housing_type" in ai_data:
+                            l["housing_type"] = ai_data["housing_type"]
+                except Exception as ai_err:
+                    logger.error(f"Failed to process listing {l.get('url')} with DeepSeek: {ai_err}")
+                
+        logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
+        
+        # If bot instance is provided, immediately trigger push notifications for paid users
+        if bot and new_count > 0:
+            await forward_to_subscribers(bot, db_path)
+
+        # Free memory
+        del all_listings
+        gc.collect()
 
 
 async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minutes: int = 45):
