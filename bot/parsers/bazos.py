@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from bs4 import BeautifulSoup
-from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
+from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, BAZOS_PROXY
 from bot.parsers.base import detect_housing_type, is_excluded, is_girls_only, is_demand_listing
 
 logger = logging.getLogger(__name__)
@@ -16,7 +16,15 @@ async def fetch_bazos() -> list[dict]:
     queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy']
     listings_dict = {}
 
-    async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers=HEADERS) as client:
+    client_kwargs = {
+        "timeout": 20.0,
+        "follow_redirects": True,
+        "headers": HEADERS,
+    }
+    if BAZOS_PROXY and BAZOS_PROXY.strip():
+        client_kwargs["proxy"] = BAZOS_PROXY.strip()
+
+    async with httpx.AsyncClient(**client_kwargs) as client:
         for q in queries:
             limit = 450 if q == 'izba' else 1000
             # Target official Bazoš RSS with Nitra zip 94901 and radius 5 km

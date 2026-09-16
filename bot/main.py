@@ -63,7 +63,14 @@ async def handle_debug_scrape(request):
     # 1. Direct connectivity test from Render IP
     diag = {}
     try:
-        async with httpx.AsyncClient(timeout=10.0, headers=config.HEADERS) as test_client:
+        test_kwargs = {"timeout": 10.0, "headers": config.HEADERS}
+        if config.BAZOS_PROXY and config.BAZOS_PROXY.strip():
+            test_kwargs["proxy"] = config.BAZOS_PROXY.strip()
+            diag["using_proxy"] = True
+        else:
+            diag["using_proxy"] = False
+
+        async with httpx.AsyncClient(**test_kwargs) as test_client:
             rss_url = "https://www.bazos.sk/rss.php?hledat=garsonka&rubriky=reality&hlokalita=94901&humkreis=5"
             r_rss = await test_client.get(rss_url)
             diag["rss_status"] = r_rss.status_code
