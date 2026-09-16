@@ -63,19 +63,20 @@ async def handle_debug_scrape(request):
     # 1. Direct connectivity test from Render IP
     diag = {}
     try:
-        test_kwargs = {"timeout": 10.0, "headers": config.HEADERS}
-        if config.BAZOS_PROXY and config.BAZOS_PROXY.strip():
-            test_kwargs["proxy"] = config.BAZOS_PROXY.strip()
-            diag["using_proxy"] = True
-        else:
-            diag["using_proxy"] = False
+        from bot.parsers.bazos import get_bazos_proxies, fetch_rss_with_failover
+        proxies = get_bazos_proxies()
+        diag["proxies_configured"] = len(proxies)
+        diag["proxy_endpoints"] = [p.split("@")[-1] if "@" in p else p for p in proxies]
 
-        async with httpx.AsyncClient(**test_kwargs) as test_client:
-            rss_url = "https://www.bazos.sk/rss.php?hledat=garsonka&rubriky=reality&hlokalita=94901&humkreis=5"
-            r_rss = await test_client.get(rss_url)
+        rss_url = "https://www.bazos.sk/rss.php?hledat=garsonka&rubriky=reality&hlokalita=94901&humkreis=5"
+        r_rss, active_idx = await fetch_rss_with_failover(rss_url, proxies, 0)
+        if r_rss:
             diag["rss_status"] = r_rss.status_code
             diag["rss_len"] = len(r_rss.text)
+            diag["active_proxy_endpoint"] = proxies[active_idx % len(proxies)].split("@")[-1] if proxies else "direct"
             diag["rss_preview"] = r_rss.text[:150]
+        else:
+            diag["rss_status"] = "all_attempts_failed"
     except Exception as d_err:
         diag["rss_error"] = str(d_err)
 
