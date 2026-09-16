@@ -55,11 +55,24 @@ async def handle_debug_scrape(request):
     """Diagnoses Bazos connection and triggers scraping cycle on Render."""
     from bot.parsers.bazos import fetch_bazos
     import traceback
+    import httpx
 
     app = request.app
     bot = app.get("bot")
 
-    # 1. Test Bazos fetch
+    # 1. Direct connectivity test from Render IP
+    diag = {}
+    try:
+        async with httpx.AsyncClient(timeout=10.0, headers=config.HEADERS) as test_client:
+            rss_url = "https://www.bazos.sk/rss.php?hledat=garsonka&rubriky=reality&hlokalita=94901&humkreis=5"
+            r_rss = await test_client.get(rss_url)
+            diag["rss_status"] = r_rss.status_code
+            diag["rss_len"] = len(r_rss.text)
+            diag["rss_preview"] = r_rss.text[:150]
+    except Exception as d_err:
+        diag["rss_error"] = str(d_err)
+
+    # 2. Test Bazos fetch
     bazos_result = {}
     try:
         b_items = await fetch_bazos()
@@ -71,10 +84,12 @@ async def handle_debug_scrape(request):
         bazos_result["error"] = str(e)
         bazos_result["trace"] = traceback.format_exc()
 
-    # 2. Trigger fetch_all_sources in background
+    # 3. Trigger fetch_all_sources in background
     asyncio.create_task(jobs.fetch_all_sources(config.DB_PATH, bot))
 
     return web.json_response({
+        "version": "bazos-rss-v1",
+        "direct_diag": diag,
         "bazos_test": bazos_result,
         "scrape_job_started": True
     })
