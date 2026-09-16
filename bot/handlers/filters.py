@@ -131,7 +131,6 @@ async def process_filter_lang_choice(callback: CallbackQuery):
     
     await queries.update_user_language(DB_PATH, user_id, choice)
     await callback.answer()
-    await callback.message.delete()
     
-    # Return to filters menu with the new language
+    # Return to filters menu with the new language by editing message in-place
     await send_filters_menu(callback.message, user_id)

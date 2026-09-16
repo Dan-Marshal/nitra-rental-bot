@@ -101,7 +101,7 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             ai_data.get("description_uk", ""),
             1 if ai_data.get("pets_allowed") else 0,
             1 if ai_data.get("has_balcony") else 0,
-            1 if ai_data.get("classification") == "demand" else 0,
+            1 if ai_data.get("classification") in ("demand", "spam") else 0,
             ai_data.get("housing_type", "unknown"),
             1 if ai_data.get("gender_requirement") == "female" else 0,
             ai_data.get("gender_requirement", "any"),
@@ -275,7 +275,7 @@ async def add_subscription(
 # ── User filters ───────────────────────────────────────────────────
 
 async def get_user_filters(db_path: str, user_id: int) -> dict:
-    """Return the user's filter row, or a dict of None values."""
+    """Return the user's filter row, or a safe dict of default values."""
     async with db_connection(db_path) as conn:
         row = await conn.fetchrow("SELECT * FROM user_filters WHERE user_id = $1", user_id)
         if row:
@@ -286,15 +286,20 @@ async def get_user_filters(db_path: str, user_id: int) -> dict:
                 res["minus_words"] = [w.strip() for w in mw.split(",") if w.strip()]
             else:
                 res["minus_words"] = []
+
+            # Normalize NULLs to safe consistent defaults
+            res["price_min"] = 0 if res.get("price_min") is None else res["price_min"]
+            res["price_max"] = 600 if res.get("price_max") is None else res["price_max"]
+            res["gender_filter"] = "any" if not res.get("gender_filter") else res["gender_filter"]
             return res
         
     return {
         "user_id": user_id,
-        "price_min": None,
-        "price_max": None,
+        "price_min": 0,
+        "price_max": 600,
         "housing_type": None,
         "minus_words": [],
-        "gender_filter": None,
+        "gender_filter": "any",
     }
 
 

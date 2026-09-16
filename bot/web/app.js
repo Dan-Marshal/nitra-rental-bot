@@ -268,8 +268,8 @@ async function loadData() {
         // 2. Set Price Sliders
         priceMinSlider.max = 2000;
         priceMaxSlider.max = 2000;
-        priceMinSlider.value = data.price_min || 0;
-        priceMaxSlider.value = data.price_max || 600;
+        priceMinSlider.value = (data.price_min !== undefined && data.price_min !== null) ? data.price_min : 0;
+        priceMaxSlider.value = (data.price_max !== undefined && data.price_max !== null) ? data.price_max : 600;
         valMinDisplay.innerText = priceMinSlider.value;
         valMaxDisplay.innerText = priceMaxSlider.value;
         

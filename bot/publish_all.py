@@ -39,8 +39,8 @@ async def main():
         logger.info(f"Found {len(listings)} unpublished listings to process.")
         
         for idx, l in enumerate(listings):
-            # 0. Skip demand listings
-            if l.get("is_demanded") == 1 or l.get("classification") == "demand":
+            # 0. Skip demand and spam listings
+            if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam"]:
                 await queries.mark_published(db_path, l["id"])
                 logger.info(f"Listing ID {l['id']} is demand/spam. Skipped.")
                 continue
