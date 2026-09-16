@@ -11,7 +11,7 @@ from aiohttp import web
 from bot import config
 from bot.db.models import init_db
 from bot.db import queries
-from bot.handlers import start, subscription, filters
+from bot.handlers import start, subscription, filters, fallback
 from bot.scheduler import jobs
 
 # Setup logging to console
@@ -50,57 +50,6 @@ def verify_telegram_init_data(init_data: str, token: str) -> dict | None:
 async def handle_ping(request):
     """Simple ping handler for Render health checks."""
     return web.Response(text="OK")
-
-async def handle_debug_scrape(request):
-    """Diagnoses Bazos connection and triggers scraping cycle on Render."""
-    from bot.parsers.bazos import fetch_bazos
-    import traceback
-    import httpx
-
-    app = request.app
-    bot = app.get("bot")
-
-    # 1. Direct connectivity test from Render IP
-    diag = {}
-    try:
-        from bot.parsers.bazos import get_bazos_proxies, fetch_rss_with_failover
-        proxies = get_bazos_proxies()
-        diag["proxies_configured"] = len(proxies)
-        diag["proxy_endpoints"] = [p.split("@")[-1] if "@" in p else p for p in proxies]
-
-        rss_url = "https://www.bazos.sk/rss.php?hledat=garsonka&rubriky=reality&hlokalita=94901&humkreis=5"
-        r_rss, active_idx = await fetch_rss_with_failover(rss_url, proxies, 0)
-        if r_rss:
-            diag["rss_status"] = r_rss.status_code
-            diag["rss_len"] = len(r_rss.text)
-            diag["active_proxy_endpoint"] = proxies[active_idx % len(proxies)].split("@")[-1] if proxies else "direct"
-            diag["rss_preview"] = r_rss.text[:150]
-        else:
-            diag["rss_status"] = "all_attempts_failed"
-    except Exception as d_err:
-        diag["rss_error"] = str(d_err)
-
-    # 2. Test Bazos fetch
-    bazos_result = {}
-    try:
-        b_items = await fetch_bazos()
-        bazos_result["status"] = "ok"
-        bazos_result["count"] = len(b_items)
-        bazos_result["sample"] = [x.get("title") for x in b_items[:3]]
-    except Exception as e:
-        bazos_result["status"] = "error"
-        bazos_result["error"] = str(e)
-        bazos_result["trace"] = traceback.format_exc()
-
-    # 3. Trigger fetch_all_sources in background
-    asyncio.create_task(jobs.fetch_all_sources(config.DB_PATH, bot))
-
-    return web.json_response({
-        "version": "bazos-rss-v1",
-        "direct_diag": diag,
-        "bazos_test": bazos_result,
-        "scrape_job_started": True
-    })
 
 async def handle_get_filters(request):
     """API endpoint to get user filters."""
@@ -196,11 +145,32 @@ async def handle_post_filters(request):
     
     # Save each field
     try:
-        # Save price
+        # Validate and save prices
+        p_min = None
+        p_max = None
         if "price_min" in data:
-            await queries.update_user_filter(config.DB_PATH, user_id, "price_min", int(data["price_min"]))
+            try:
+                p_min = int(data["price_min"])
+                if p_min < 0 or p_min > 5000:
+                    return web.json_response({"error": "price_min must be between 0 and 5000"}, status=400)
+            except (ValueError, TypeError):
+                return web.json_response({"error": "Invalid price_min format"}, status=400)
+
         if "price_max" in data:
-            await queries.update_user_filter(config.DB_PATH, user_id, "price_max", int(data["price_max"]))
+            try:
+                p_max = int(data["price_max"])
+                if p_max < 0 or p_max > 5000:
+                    return web.json_response({"error": "price_max must be between 0 and 5000"}, status=400)
+            except (ValueError, TypeError):
+                return web.json_response({"error": "Invalid price_max format"}, status=400)
+
+        if p_min is not None and p_max is not None and p_min > p_max:
+            return web.json_response({"error": "price_min cannot be greater than price_max"}, status=400)
+
+        if p_min is not None:
+            await queries.update_user_filter(config.DB_PATH, user_id, "price_min", p_min)
+        if p_max is not None:
+            await queries.update_user_filter(config.DB_PATH, user_id, "price_max", p_max)
             
         # Save housing type
         if "housing_type" in data:
@@ -291,7 +261,6 @@ async def start_web_server(bot: Bot):
     # API endpoints
     app.router.add_get("/api/filters", handle_get_filters)
     app.router.add_post("/api/filters", handle_post_filters)
-    app.router.add_get("/api/debug_scrape", handle_debug_scrape)
     
     # Serve static WebApp files under /webapp
     static_path = os.path.join(os.path.dirname(__file__), "web")
@@ -360,10 +329,15 @@ async def main():
     bot = Bot(token=config.BOT_TOKEN)
     dp = Dispatcher()
 
-    # Include routing tables
-    dp.include_router(start.router)
+    # Include routing tables in strict priority order:
+    # 1. subscription (invoices, payments, /subscribe)
+    # 2. filters (/filters, language callbacks)
+    # 3. start (commands, menu button text triggers)
+    # 4. fallback (catches unhandled plain text and restores persistent keyboard)
     dp.include_router(subscription.router)
     dp.include_router(filters.router)
+    dp.include_router(start.router)
+    dp.include_router(fallback.router)
 
     # Setup startup events
     dp.startup.register(on_startup)
