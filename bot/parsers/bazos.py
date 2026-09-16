@@ -17,8 +17,8 @@ async def fetch_bazos() -> list[dict]:
     async with httpx.AsyncClient(timeout=15.0) as client:
         for q in queries:
             limit = 450 if q == 'izba' else 1000
-            # Nitra zip 94901, radius 5 km, max price limit
-            url = f"https://www.bazos.sk/search.php?hledat={q}&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
+            # Target reality.bazos.sk directly with Nitra zip 94901 and radius 5 km
+            url = f"https://reality.bazos.sk/?hledat={q}&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
             logger.info(f"Fetching Bazoš listings for '{q}' from: {url}")
             
             try:
