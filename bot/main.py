@@ -51,6 +51,41 @@ async def handle_ping(request):
     """Simple ping handler for Render health checks."""
     return web.Response(text="OK")
 
+async def handle_debug_scrape(request):
+    """Diagnoses Bazos connection and triggers scraping cycle on Render."""
+    from bot.parsers.bazos import fetch_bazos
+    import traceback
+
+    app = request.app
+    bot = app.get("bot")
+
+    # 1. Test Bazos fetch
+    bazos_result = {}
+    try:
+        b_items = await fetch_bazos()
+        bazos_result["status"] = "ok"
+        bazos_result["count"] = len(b_items)
+        bazos_result["sample"] = [x.get("title") for x in b_items[:3]]
+    except Exception as e:
+        bazos_result["status"] = "error"
+        bazos_result["error"] = str(e)
+        bazos_result["trace"] = traceback.format_exc()
+
+    # 2. Trigger fetch_all_sources
+    scrape_result = {}
+    try:
+        await jobs.fetch_all_sources(config.DB_PATH, bot)
+        scrape_result["status"] = "ok"
+    except Exception as e:
+        scrape_result["status"] = "error"
+        scrape_result["error"] = str(e)
+        scrape_result["trace"] = traceback.format_exc()
+
+    return web.json_response({
+        "bazos_test": bazos_result,
+        "scrape_job": scrape_result
+    })
+
 async def handle_get_filters(request):
     """API endpoint to get user filters."""
     init_data = request.query.get("init_data", "")
@@ -240,6 +275,7 @@ async def start_web_server(bot: Bot):
     # API endpoints
     app.router.add_get("/api/filters", handle_get_filters)
     app.router.add_post("/api/filters", handle_post_filters)
+    app.router.add_get("/api/debug_scrape", handle_debug_scrape)
     
     # Serve static WebApp files under /webapp
     static_path = os.path.join(os.path.dirname(__file__), "web")
