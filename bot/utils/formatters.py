@@ -30,6 +30,37 @@ def housing_type_to_lang(ht: str, lang: str) -> str:
     }
     return mapping.get(ht, LOCALES[lang]["housing_all"])
 
+def format_structured_bullets(desc: str) -> str:
+    """Bolds parameter names in bullet-point descriptions cleanly."""
+    lines = []
+    for line in desc.splitlines():
+        line = line.strip().replace("**", "")
+        if not line:
+            continue
+        if ":" in line and line.startswith("•"):
+            parts = line.split(":", 1)
+            raw_key = parts[0].strip()
+            val = parts[1].strip()
+            tokens = raw_key.split(" ")
+            prefix_tokens, label_tokens = [], []
+            found_word = False
+            for t in tokens:
+                if not found_word and not any(c.isalnum() for c in t):
+                    prefix_tokens.append(t)
+                else:
+                    found_word = True
+                    label_tokens.append(t)
+            prefix_str = (" ".join(prefix_tokens) + " ") if prefix_tokens else ""
+            label_str = " ".join(label_tokens)
+            if label_str:
+                lines.append(f"{prefix_str}<b>{label_str}:</b> {val}")
+            else:
+                lines.append(f"<b>{raw_key}:</b> {val}")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
 def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, is_alert: bool = False) -> str:
     """Generates a localized, HTML-escaped message for a rental listing."""
     if lang not in LOCALES:
@@ -67,6 +98,17 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
     gender_label_key = f"gender_{gender_req}_label"
     gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
 
+    has_structured_desc = "•" in desc_clean
+    desc_label = "📋 <b>Условия и детали:</b>" if lang == "ru" else ("📋 <b>Умови та деталі:</b>" if lang == "uk" else "📋 <b>Podmienky a detaily:</b>")
+    if not has_structured_desc:
+        desc_label = f"📝 <b>{LOCALES[lang]['field_desc']}:</b>"
+        desc_body = f"<i>{desc_clean}</i>"
+    else:
+        desc_body = format_structured_bullets(desc_clean)
+
+    gender_line_channel = f"👥 <b>Для кого:</b> {gender_str}\n" if not has_structured_desc else ""
+    gender_line_alert = f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n" if not has_structured_desc else ""
+
     if is_channel:
         msg = (
             f"🏠 <b>{title}</b>\n\n"
@@ -77,16 +119,16 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
             msg += f"📍 <b>Район:</b> {region}\n"
         msg += (
             f"🏢 <b>Тип жилья:</b> {ht_label}\n"
-            f"👥 <b>Для кого:</b> {gender_str}\n"
+            f"{gender_line_channel}"
             f"🌐 <b>Источник:</b> {source}\n\n"
-            f"📝 <b>Описание:</b>\n<i>{desc_clean}</i>\n\n"
+            f"{desc_label}\n{desc_body}\n\n"
             f"🔗 <a href='{url}'>Открыть объявление</a>\n"
             f"━━━━━━━━━━━━━━━\n"
             f"👉 <b>Опереди конкурентов:</b> @NitraRentalBot (настройка цен и моментальные пуши)"
         )
         return msg
 
-    header = f"⚡ <b>{LOCALES[lang]['alert_new']}</b>\n\n" if is_alert else ""
+    header = f"{LOCALES[lang]['alert_new']}\n\n" if is_alert else ""
     msg = (
         f"{header}"
         f"🏠 <b>{title}</b>\n"
@@ -97,9 +139,9 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
         msg += f"📍 <b>{LOCALES[lang]['field_region']}:</b> {region}\n"
     msg += (
         f"🏢 <b>{LOCALES[lang]['field_type']}:</b> {ht_label}\n"
-        f"👥 <b>{LOCALES[lang]['field_gender']}:</b> {gender_str}\n"
+        f"{gender_line_alert}"
         f"🌐 <b>{LOCALES[lang]['field_source']}:</b> {source}\n\n"
-        f"📝 <b>{LOCALES[lang]['field_desc']}:</b>\n<i>{desc_clean}</i>\n\n"
+        f"{desc_label}\n{desc_body}\n\n"
         f"🔗 <a href='{url}'>{LOCALES[lang]['field_link']}</a>"
     )
     return msg

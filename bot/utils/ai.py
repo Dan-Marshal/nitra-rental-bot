@@ -23,20 +23,29 @@ async def analyze_listing_with_ai(title: str, description: str) -> dict | None:
     }
     
     system_prompt = (
-        "You are a real estate parser assistant. Analyze the Slovak rental listing title and description. "
+        "You are an expert real estate data parser for rental listings in Nitra, Slovakia. "
+        "Analyze the provided Slovak title and description.\n\n"
         "Return STRICTLY a JSON object with the following keys:\n"
         "- classification: 'offer' (if renting out a real property), 'demand' (if a person is looking for room/flat to rent), or 'spam' (if it is a test ad, troll/fake ad, joke, advertising a Telegram channel/group/bot/service, crypto scheme, escort, drugs, placeholder text, or nonsensical emojis)\n"
         "- housing_type: 'room' (if renting a single room/bed), 'studio' (if renting a studio, garzonka, or 1-room apartment), 'apartment' (if renting a 2-room, 3-room, or larger whole apartment/house), 'shared' (if searching for a roommate/co-living share), 'commercial' (if renting office, commercial space, warehouse, salon, shop, or any business premises), or 'garage' (if renting a garage or parking space)\n"
         "- gender_requirement: 'female' (if the listing explicitly specifies only for females/girls/women, e.g. 'len pre zenu/dievca', 'studentku', 'spolubyvajucu', 'pre zenu', 'pre zena', 'iba dievcata', 'urcena pre zenu', 'iba zeny'), 'male' (if only for males/guys/men, e.g. 'len pre muza/chlapca', 'studenta', 'spolubyvajuceho', 'pre muza', 'pre muz', 'iba chlapci', 'urcena pre muza', 'iba muzi'), or 'any' (if no specific gender requirement is mentioned)\n"
-        "- title_ru: Clean translated title in Russian (e.g. '1-комнатная квартира на Chrenova')\n"
-        "- description_ru: Structured, concise Russian summary of key features (max 250 chars) using bullet points\n"
-        "- title_uk: Clean translated title in Ukrainian\n"
-        "- description_uk: Structured, concise Ukrainian summary of key features (max 250 chars) using bullet points\n"
         "- pets_allowed: boolean, true if pets are allowed or welcome, false if strictly forbidden (e.g. 'bez zvierat')\n"
         "- has_balcony: boolean, true if there is a balcony, loggia, or terrace, false otherwise\n"
+        "- title_ru: Clean, natural translated title in Russian (e.g. '1-комнатная квартира на Chrenovej')\n"
+        "- title_uk: Clean, natural translated title in Ukrainian (e.g. '1-кімнатна квартира на Chrenovej')\n"
+        "- description_ru: Standardized structured parameters in Russian. You MUST follow these EXACT formats and use these standardized tags (omit a line only if no information exists in text):\n"
+        "  • ⚡ Коммуналка: [Включена в стоимость | Дополнительно (+X €) | Не указано]\n"
+        "  • 🔒 Залог (депозит): [1 месяц (X €) | X € | Без залога | Не указан]\n"
+        "  • 📅 Заселение: [Свободна сразу | с DD.MM.YYYY | По договоренности]\n"
+        "  • 🛋️ Мебель: [Полностью меблирована | Частично | Без мебели | Не указано]\n"
+        "  • ✨ Удобства: [Comma-separated standardized tags only from this list: Балкон, Лоджия, Терраса, Парковка, Кондиционер, Стиральная машина, Посудомоечная машина, Wi-Fi, Лифт, Подвал/Кладовка (only list what is explicitly mentioned)]\n"
+        "  • 👥 Подходит для: [Comma-separated tags: Студенты, Для одного, Для пары, Для семьи, Некурящие, Без животных (only list what is mentioned)]\n"
+        "  • 💡 Локация: [1 brief concise sentence naming the neighborhood/street and closest landmark/store, max 90 chars]\n"
+        "- description_uk: The exact same standardized bullet points naturally translated into Ukrainian (using • ⚡ Комуналка: [Включена у вартість | Додатково (+X €) | Не вказано], • 🔒 Застава: [1 місяць (X €) | X € | Без застави | Не вказано], • 📅 Заселення: [Вільна одразу | з DD.MM.YYYY | За домовленістю], • 🛋️ Меблі: [Повністю мебльована | Частково | Без меблів | Не вказано], • ✨ Зручності: [теги через кому], • 👥 Підходить для: [теги через кому], • 💡 Локація: [короткий опис])\n"
     )
     
-    user_content = f"Title: {title}\nDescription: {description or ''}"
+    clean_desc = (description or "").strip()[:2200]
+    user_content = f"Title: {title}\nDescription: {clean_desc}"
     
     payload = {
         "model": "deepseek-chat",
