@@ -248,7 +248,7 @@ async def text_trigger_last_listings(message: Message):
         error_msg = {
             "ru": "⭐ <b>Эта функция доступна только для подписчиков с активной Premium-подпиской.</b>\n\nАктивировать её можно по кнопке «Подписка» или командой /subscribe.",
             "uk": "⭐ <b>Ця функція доступна лише для підписників з активною Premium-підпискою.</b>\n\nАктивувати її можна кнопкою «Підписка» або командою /subscribe.",
-            "sk": "⭐ <b>Táto funkcia je dostupná iba pre predplatiteľov s aktívnym Premium predplatným.</b>\n\nAktivovať si ho можете tlačidlom „Predplatné“ alebo príkazom /subscribe."
+            "sk": "⭐ <b>Táto funkcia je dostupná iba pre predplatiteľov s aktívnym Premium predplatným.</b>\n\nAktivovať si ho môžete tlačidlom „Predplatné“ alebo príkazom /subscribe."
         }.get(lang, "⭐ <b>Эта функция доступна только для Premium-подписчиков.</b>")
         await message.answer(error_msg, parse_mode="HTML")
         return

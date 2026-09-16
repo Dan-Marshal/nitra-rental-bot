@@ -234,21 +234,39 @@ async def add_subscription(
     payload: str,
     duration_days: int = 30,
 ) -> None:
-    """Record a new Stars subscription for the user."""
+    """Record a new Stars subscription for the user, extending existing active subscription if present."""
     now = datetime.now(timezone.utc)
-    expires = now + timedelta(days=duration_days)
-    sql = """
-        INSERT INTO subscriptions
-            (user_id, started_at, expires_at, stars_paid, payload, is_active)
-        VALUES ($1, $2, $3, $4, $5, 1)
-    """
+    
     async with db_connection(db_path) as conn:
+        # Check if user already has an active subscription
+        latest_sub = await conn.fetchrow("""
+            SELECT expires_at FROM subscriptions
+            WHERE user_id = $1 AND is_active = 1 AND expires_at > $2
+            ORDER BY expires_at DESC LIMIT 1
+        """, user_id, now.isoformat())
+        
+        if latest_sub and latest_sub["expires_at"]:
+            try:
+                current_expires = datetime.fromisoformat(latest_sub["expires_at"])
+                # Extend from current expiration so remaining days are never lost!
+                start_base = max(current_expires, now)
+            except Exception:
+                start_base = now
+        else:
+            start_base = now
+            
+        expires = start_base + timedelta(days=duration_days)
+        sql = """
+            INSERT INTO subscriptions
+                (user_id, started_at, expires_at, stars_paid, payload, is_active)
+            VALUES ($1, $2, $3, $4, $5, 1)
+        """
         await conn.execute(
             sql,
             user_id, now.isoformat(), expires.isoformat(), stars_paid, payload
         )
     logger.info(
-        "Predplatné vytvorené: user=%s, stars=%s, do=%s",
+        "Predplatné vytvorené/predĺžené: user=%s, stars=%s, do=%s",
         user_id, stars_paid, expires.isoformat(),
     )
 

@@ -79,9 +79,9 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
     all_listings = []
     
     parsers = [
-        ("Bazos", fetch_bazos),
-        ("Spolubyvanie", fetch_spolubyvanie),
-        ("Nehnutelnosti", fetch_nehnutelnosti)
+        ("Bazos", lambda: fetch_bazos()),
+        ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path)),
+        ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path))
     ]
     
     for source_name, parser_fn in parsers:
