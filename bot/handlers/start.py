@@ -33,7 +33,8 @@ def get_main_keyboard(lang: str) -> ReplyKeyboardMarkup:
             ]
         ],
         resize_keyboard=True,
-        is_persistent=True
+        is_persistent=True,
+        one_time_keyboard=False
     )
     return kb
 
