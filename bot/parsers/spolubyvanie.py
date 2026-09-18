@@ -1,6 +1,7 @@
 import re
 import httpx
 import logging
+import asyncio
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
@@ -81,6 +82,8 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                         should_fetch_detail = False
 
                 if should_fetch_detail:
+                    # Respect Spolubyvanie robots.txt Crawl-delay: 5
+                    await asyncio.sleep(5.0)
                     try:
                         detail_res = await client.get(link, headers=HEADERS, timeout=8.0)
                         if detail_res.status_code == 200:
