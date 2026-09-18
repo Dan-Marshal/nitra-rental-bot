@@ -1,5 +1,9 @@
 # Nitra Rental Bot 🏠🤖
 
+## Rental data analysis portfolio
+
+[Read the reproducible rental analysis](portfolio/rental_analysis/README.md): a 299-record snapshot, documented quality exclusions, SQL calculations, three charts and explicit limitations. The analysis runs locally without production credentials.
+
 Премиальный Telegram-бот для поиска и мониторинга долгосрочной аренды жилья в городе **Нитра (Словакия)**. Бот парсит крупнейшие словацкие порталы недвижимости, пропускает новые объявления через **ИИ DeepSeek V3** для автоперевода, фильтрации спама и определения параметров, а также предоставляет интерактивное **Web App приложение** для настройки персональных фильтров.
 
 ---

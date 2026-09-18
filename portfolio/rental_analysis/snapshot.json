@@ -1,0 +1,2992 @@
+[
+  {
+    "record_id": 1,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "2be877d978d2769d"
+  },
+  {
+    "record_id": 2,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 190,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "d8df3a7982d2838f"
+  },
+  {
+    "record_id": 3,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 175,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "cc6956675776dd14"
+  },
+  {
+    "record_id": 4,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "29ef1e9b69c1a4f8"
+  },
+  {
+    "record_id": 5,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ee698ad967d2ddf1"
+  },
+  {
+    "record_id": 6,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ea49ad2e77914b10"
+  },
+  {
+    "record_id": 7,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 430,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "86f060745c876bb9"
+  },
+  {
+    "record_id": 8,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "73730b402e28ca88"
+  },
+  {
+    "record_id": 9,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c174c101b4c39f44"
+  },
+  {
+    "record_id": 10,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e62ce349e69661b9"
+  },
+  {
+    "record_id": 11,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "844bbc409b0730d3"
+  },
+  {
+    "record_id": 12,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b5c681b41441520a"
+  },
+  {
+    "record_id": 13,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 310,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "6843a18c54805f88"
+  },
+  {
+    "record_id": 14,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "328ff94286ebeacc"
+  },
+  {
+    "record_id": 15,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "953a5a8928e919b4"
+  },
+  {
+    "record_id": 16,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ed503623a905d1d0"
+  },
+  {
+    "record_id": 17,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d655f3024090a9ff"
+  },
+  {
+    "record_id": 18,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d7801aaf8c017258"
+  },
+  {
+    "record_id": 19,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 630,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "33bc0ab071966cc3"
+  },
+  {
+    "record_id": 20,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a855ba7dbe34fbe0"
+  },
+  {
+    "record_id": 21,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 730,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bb4c0d073950de19"
+  },
+  {
+    "record_id": 22,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "1481bb602ada3761"
+  },
+  {
+    "record_id": 23,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "5f4f45836b4d75c7"
+  },
+  {
+    "record_id": 24,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 880,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b185c8a47584a14"
+  },
+  {
+    "record_id": 25,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "38e2af8346fdd1ea"
+  },
+  {
+    "record_id": 26,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9776494f8df3d2f7"
+  },
+  {
+    "record_id": 27,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "719302a2e40cd390"
+  },
+  {
+    "record_id": 28,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ae6172df401d1fc8"
+  },
+  {
+    "record_id": 29,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b4c31f17a24249e"
+  },
+  {
+    "record_id": 30,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a877652212b2c26d"
+  },
+  {
+    "record_id": 31,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "3076acfcafd6fe69"
+  },
+  {
+    "record_id": 32,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4973d63d3144e0f6"
+  },
+  {
+    "record_id": 33,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6fc72973bb505241"
+  },
+  {
+    "record_id": 34,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "3d18e6556777b766"
+  },
+  {
+    "record_id": 35,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 870,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8cbb64de93ef2258"
+  },
+  {
+    "record_id": 36,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8a392cc880d034a4"
+  },
+  {
+    "record_id": 37,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4ff6ed01f85b04bf"
+  },
+  {
+    "record_id": 38,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 730,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "decca688241c4248"
+  },
+  {
+    "record_id": 39,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 870,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4f5f5427a23739a3"
+  },
+  {
+    "record_id": 40,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 770,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c59868927fac5bfd"
+  },
+  {
+    "record_id": 41,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e636c4be4e83c884"
+  },
+  {
+    "record_id": 42,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-19",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2f7f5d52e5a30f6b"
+  },
+  {
+    "record_id": 43,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-20",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c3d7db507861c707"
+  },
+  {
+    "record_id": 44,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-20",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d713404f1d977785"
+  },
+  {
+    "record_id": 45,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-20",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0d8d144ac6464938"
+  },
+  {
+    "record_id": 46,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 530,
+    "first_seen_date": "2026-08-20",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "282570e0c93acdd8"
+  },
+  {
+    "record_id": 47,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ba4caab30f77f510"
+  },
+  {
+    "record_id": 48,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "05615f2e82a48cac"
+  },
+  {
+    "record_id": 49,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4bffa77704da5b26"
+  },
+  {
+    "record_id": 50,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 725,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bf973c68e654c861"
+  },
+  {
+    "record_id": 51,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a3d152c87b0a13ff"
+  },
+  {
+    "record_id": 52,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 200,
+    "first_seen_date": "2026-08-21",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "b7be882612a599d3"
+  },
+  {
+    "record_id": 53,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 640,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7bc7401df507976b"
+  },
+  {
+    "record_id": 54,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 170,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "c07a3749d3531f27"
+  },
+  {
+    "record_id": 55,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 670,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4fff3a01b57bba05"
+  },
+  {
+    "record_id": 56,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e3d9efa9efeccace"
+  },
+  {
+    "record_id": 57,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "99c053add0c6042b"
+  },
+  {
+    "record_id": 58,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2be80db755ad0f09"
+  },
+  {
+    "record_id": 59,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 1000,
+    "first_seen_date": "2026-08-22",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "96b85def4c7cee4a"
+  },
+  {
+    "record_id": 60,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 630,
+    "first_seen_date": "2026-08-23",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f036417c4f31b72a"
+  },
+  {
+    "record_id": 61,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-08-23",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "a1209020bb6d428d"
+  },
+  {
+    "record_id": 62,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 910,
+    "first_seen_date": "2026-08-24",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8a6b7d46583a8f51"
+  },
+  {
+    "record_id": 63,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 670,
+    "first_seen_date": "2026-08-24",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "255778356225a4aa"
+  },
+  {
+    "record_id": 64,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-24",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "39d5d65449f474e7"
+  },
+  {
+    "record_id": 65,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-08-24",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "babca03e309772d9"
+  },
+  {
+    "record_id": 66,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 1000,
+    "first_seen_date": "2026-08-24",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "76243ea91792f883"
+  },
+  {
+    "record_id": 67,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 400,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "58de70991210146a"
+  },
+  {
+    "record_id": 68,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 140,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "49a8313a1f7c9875"
+  },
+  {
+    "record_id": 69,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 725,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2c5b859be3bbd3e2"
+  },
+  {
+    "record_id": 70,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0a0674de4d6be988"
+  },
+  {
+    "record_id": 71,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6d231412682ea16a"
+  },
+  {
+    "record_id": 72,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0e0dd8cb0b2c681f"
+  },
+  {
+    "record_id": 73,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 740,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e0e09ce0fd820aa8"
+  },
+  {
+    "record_id": 74,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d5fce484c8200b3c"
+  },
+  {
+    "record_id": 75,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f4a5f3f3863161c6"
+  },
+  {
+    "record_id": 76,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-08-26",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "dfe7f06d83c7bc86"
+  },
+  {
+    "record_id": 77,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 390,
+    "first_seen_date": "2026-08-27",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "4eb44032df18a57b"
+  },
+  {
+    "record_id": 78,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 540,
+    "first_seen_date": "2026-08-27",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0c010fb95df93c70"
+  },
+  {
+    "record_id": 79,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-08-27",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e74d7483bc8c09e8"
+  },
+  {
+    "record_id": 80,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 200,
+    "first_seen_date": "2026-08-27",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "726ca5715e419ede"
+  },
+  {
+    "record_id": 81,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-28",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2662af314e520324"
+  },
+  {
+    "record_id": 82,
+    "source": "spolubyvanie",
+    "housing_type": "shared",
+    "advertised_price_eur": 180,
+    "first_seen_date": "2026-08-28",
+    "restored_archive": false,
+    "exclusion_reason": "housing_wanted",
+    "possible_duplicate_group": "3e4b7246c4b8a49f"
+  },
+  {
+    "record_id": 83,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 780,
+    "first_seen_date": "2026-08-28",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b1c06551e4d4822"
+  },
+  {
+    "record_id": 84,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-08-28",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9c5c3e4e5ad2b671"
+  },
+  {
+    "record_id": 85,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-29",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a8a2301770bf3a5f"
+  },
+  {
+    "record_id": 86,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 250,
+    "first_seen_date": "2026-08-30",
+    "restored_archive": false,
+    "exclusion_reason": "insufficient_description_price_basis_unclear",
+    "possible_duplicate_group": "64b04df76621e1c8"
+  },
+  {
+    "record_id": 87,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "57a63c82ae9eb1c4"
+  },
+  {
+    "record_id": 88,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7db5486e4dcff68e"
+  },
+  {
+    "record_id": 89,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 630,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "621e05f9022b1dea"
+  },
+  {
+    "record_id": 90,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a79f6c6872f2e78a"
+  },
+  {
+    "record_id": 91,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d2d9c1f2bf82b07a"
+  },
+  {
+    "record_id": 92,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "046745260bc9eb3b"
+  },
+  {
+    "record_id": 93,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a898ab4efb136bba"
+  },
+  {
+    "record_id": 94,
+    "source": "spolubyvanie",
+    "housing_type": "apartment",
+    "advertised_price_eur": 200,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "shared_or_per_person_price",
+    "possible_duplicate_group": "e18c4c7ae44a253a"
+  },
+  {
+    "record_id": 95,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 149,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "22271a263db00708"
+  },
+  {
+    "record_id": 96,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2ed03ab69425b2cf"
+  },
+  {
+    "record_id": 97,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-08-31",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "581a8d326fdedefd"
+  },
+  {
+    "record_id": 98,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-01",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "12397cc3bf9f63dd"
+  },
+  {
+    "record_id": 99,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 790,
+    "first_seen_date": "2026-09-01",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2de5af86f1d79db6"
+  },
+  {
+    "record_id": 100,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-01",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "032a55eccadbcb77"
+  },
+  {
+    "record_id": 101,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-01",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f05336f1065281da"
+  },
+  {
+    "record_id": 102,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-02",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7d9b126222981fc3"
+  },
+  {
+    "record_id": 103,
+    "source": "spolubyvanie",
+    "housing_type": "shared",
+    "advertised_price_eur": 225,
+    "first_seen_date": "2026-09-02",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "067a1425bffff0b8"
+  },
+  {
+    "record_id": 104,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-02",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b4c31f17a24249e"
+  },
+  {
+    "record_id": 105,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-03",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c3d7db507861c707"
+  },
+  {
+    "record_id": 106,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-03",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7e2a8669e9dd06de"
+  },
+  {
+    "record_id": 107,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 333,
+    "first_seen_date": "2026-09-03",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "66c8e17c51ac4ff6"
+  },
+  {
+    "record_id": 108,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-04",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4bffa77704da5b26"
+  },
+  {
+    "record_id": 109,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-04",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ba4caab30f77f510"
+  },
+  {
+    "record_id": 110,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-04",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "cff7366251f98649"
+  },
+  {
+    "record_id": 111,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-04",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "945cb217a0a85385"
+  },
+  {
+    "record_id": 112,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 950,
+    "first_seen_date": "2026-09-05",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "45f30ec1c94da309"
+  },
+  {
+    "record_id": 113,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 190,
+    "first_seen_date": "2026-09-05",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "d8df3a7982d2838f"
+  },
+  {
+    "record_id": 114,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 145,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "e6a3739d746576e1"
+  },
+  {
+    "record_id": 115,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "a64ee0a881c1ebe6"
+  },
+  {
+    "record_id": 116,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bb8a9f21ccb779f4"
+  },
+  {
+    "record_id": 117,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "247eae91e497ec47"
+  },
+  {
+    "record_id": 118,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6588fc9bfefcda60"
+  },
+  {
+    "record_id": 119,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-09-06",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "80eabcec55e5cce2"
+  },
+  {
+    "record_id": 120,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-07",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "28a74f6ade4fe8ad"
+  },
+  {
+    "record_id": 121,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 320,
+    "first_seen_date": "2026-09-07",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "d2e9b11b0595ae4d"
+  },
+  {
+    "record_id": 122,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-07",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "faabd08541141819"
+  },
+  {
+    "record_id": 123,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-08",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "88c230776d0daf5e"
+  },
+  {
+    "record_id": 124,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-08",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "afe745b62057770a"
+  },
+  {
+    "record_id": 125,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 760,
+    "first_seen_date": "2026-09-08",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "242f99761812c296"
+  },
+  {
+    "record_id": 126,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-09-08",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e78693bf9a61b3db"
+  },
+  {
+    "record_id": 127,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 100,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "8ed29a58b6d64005"
+  },
+  {
+    "record_id": 128,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 725,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4bcd50731cae8c13"
+  },
+  {
+    "record_id": 129,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 140,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "ea8db1e2d42cc80e"
+  },
+  {
+    "record_id": 130,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 1000,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d5f9417bd64b5a88"
+  },
+  {
+    "record_id": 131,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "486c27b0881c368f"
+  },
+  {
+    "record_id": 132,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-09",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "46ed015c02993a05"
+  },
+  {
+    "record_id": 133,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 650,
+    "first_seen_date": "2026-09-10",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b1fc87953b55c134"
+  },
+  {
+    "record_id": 134,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-09-10",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "53390c109ed349b5"
+  },
+  {
+    "record_id": 135,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-11",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "304a062af46d8fb8"
+  },
+  {
+    "record_id": 136,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-12",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d4da6dc4e530e243"
+  },
+  {
+    "record_id": 137,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-09-13",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b5251a7c0ab91408"
+  },
+  {
+    "record_id": 138,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-13",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2fd3b2f5a6ee042a"
+  },
+  {
+    "record_id": 139,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-13",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "e02f2ee220bc4b3c"
+  },
+  {
+    "record_id": 140,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-09-14",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "99f927db5d86a922"
+  },
+  {
+    "record_id": 141,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-14",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a5ec840338f4aa46"
+  },
+  {
+    "record_id": 142,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 740,
+    "first_seen_date": "2026-09-14",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e0e09ce0fd820aa8"
+  },
+  {
+    "record_id": 143,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-15",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "eac70480dbf0b4b1"
+  },
+  {
+    "record_id": 144,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-09-15",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "18a8587bbc1ca138"
+  },
+  {
+    "record_id": 145,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-15",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4d0a8f4af905c8ad"
+  },
+  {
+    "record_id": 146,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "51393b9c8c1a6481"
+  },
+  {
+    "record_id": 147,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 730,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4efdbd23d13370d9"
+  },
+  {
+    "record_id": 148,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e0d9ad60c5133af3"
+  },
+  {
+    "record_id": 149,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 690,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9662223064c65c46"
+  },
+  {
+    "record_id": 150,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "df8247ca1154ee5c"
+  },
+  {
+    "record_id": 151,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 690,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d84f524aff117f17"
+  },
+  {
+    "record_id": 152,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 790,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "484e2e2547010af8"
+  },
+  {
+    "record_id": 153,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "5d6f1a4641ea0897"
+  },
+  {
+    "record_id": 154,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "30cf232b4e1b74a6"
+  },
+  {
+    "record_id": 155,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 720,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f589f70eac5b4cc4"
+  },
+  {
+    "record_id": 156,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 670,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c06e38edda9b74e7"
+  },
+  {
+    "record_id": 157,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f1564269d073a697"
+  },
+  {
+    "record_id": 158,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 730,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f98f98b78e5103ca"
+  },
+  {
+    "record_id": 159,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8a172a3c2715677b"
+  },
+  {
+    "record_id": 160,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 950,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6cc56fd88e1bb347"
+  },
+  {
+    "record_id": 161,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "1a270578efa341e4"
+  },
+  {
+    "record_id": 162,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c8fdff359f2c695d"
+  },
+  {
+    "record_id": 163,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a8c20dab57d79df4"
+  },
+  {
+    "record_id": 164,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ec023c9390b75f5f"
+  },
+  {
+    "record_id": 165,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bad62728af7ea2de"
+  },
+  {
+    "record_id": 166,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8944862ea794da6b"
+  },
+  {
+    "record_id": 167,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 740,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "978f0626408ef755"
+  },
+  {
+    "record_id": 168,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "998bfa2c4e0f824a"
+  },
+  {
+    "record_id": 169,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 950,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "3301e3deb572acce"
+  },
+  {
+    "record_id": 170,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "84c093d4a32396bc"
+  },
+  {
+    "record_id": 171,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "a64ee0a881c1ebe6"
+  },
+  {
+    "record_id": 172,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 145,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "005bf98ec40acc64"
+  },
+  {
+    "record_id": 173,
+    "source": "bazos",
+    "housing_type": "room",
+    "advertised_price_eur": 240,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "6bdb4e6b24dcef33"
+  },
+  {
+    "record_id": 174,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 420,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7152af8d74e7b0fe"
+  },
+  {
+    "record_id": 175,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 490,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "82a0e58ce5825285"
+  },
+  {
+    "record_id": 176,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 495,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "372605138271eec9"
+  },
+  {
+    "record_id": 177,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 490,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ca945a635dd2f31f"
+  },
+  {
+    "record_id": 178,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 620,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "59a9f3e05d3313d0"
+  },
+  {
+    "record_id": 179,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4116040cb1738e1b"
+  },
+  {
+    "record_id": 180,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "housing_wanted",
+    "possible_duplicate_group": "58af677a80ca2b16"
+  },
+  {
+    "record_id": 181,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "23763f03acf8525f"
+  },
+  {
+    "record_id": 182,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "39095ca169883558"
+  },
+  {
+    "record_id": 183,
+    "source": "bazos",
+    "housing_type": "room",
+    "advertised_price_eur": 190,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "1b9362e1c34aeecb"
+  },
+  {
+    "record_id": 184,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4d8229f10a85558c"
+  },
+  {
+    "record_id": 185,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 420,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "fe0742c43a37ddfc"
+  },
+  {
+    "record_id": 186,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c0041b273d864d8e"
+  },
+  {
+    "record_id": 187,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 530,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0127a5778ec7b7db"
+  },
+  {
+    "record_id": 188,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8cb18628c7f87784"
+  },
+  {
+    "record_id": 189,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "3695c246fe282cc4"
+  },
+  {
+    "record_id": 190,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "efacc89bda429191"
+  },
+  {
+    "record_id": 191,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 520,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0f3650333562833b"
+  },
+  {
+    "record_id": 192,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "146a2c78ca771f3e"
+  },
+  {
+    "record_id": 193,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "88ff29ce877ec5a6"
+  },
+  {
+    "record_id": 194,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9c476f01fe16c94c"
+  },
+  {
+    "record_id": 195,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7aac42f7040dc74f"
+  },
+  {
+    "record_id": 196,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "52fe6bb46dea4bb9"
+  },
+  {
+    "record_id": 197,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 420,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b59c562b0284c70"
+  },
+  {
+    "record_id": 198,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "71978354d26a86ae"
+  },
+  {
+    "record_id": 199,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "76214b092d983fe1"
+  },
+  {
+    "record_id": 200,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "3849532d954d5066"
+  },
+  {
+    "record_id": 201,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 220,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "shared_or_per_person_price",
+    "possible_duplicate_group": "8efb58dba67908cd"
+  },
+  {
+    "record_id": 202,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 250,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "aed3a6d5069d056c"
+  },
+  {
+    "record_id": 203,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 110,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "916764d13fa7c274"
+  },
+  {
+    "record_id": 204,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 100,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "66f5a3f3a5462054"
+  },
+  {
+    "record_id": 205,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 570,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "fff020e16f866345"
+  },
+  {
+    "record_id": 206,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 435,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "cfa8f93181e3e89e"
+  },
+  {
+    "record_id": 207,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9161faae54612ba8"
+  },
+  {
+    "record_id": 208,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "da876a6af9699885"
+  },
+  {
+    "record_id": 209,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "013029a3e59d2ee2"
+  },
+  {
+    "record_id": 210,
+    "source": "nehnutelnosti",
+    "housing_type": "commercial",
+    "advertised_price_eur": 12,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "7c73c278e82ffe93"
+  },
+  {
+    "record_id": 211,
+    "source": "nehnutelnosti",
+    "housing_type": "room",
+    "advertised_price_eur": 300,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "e33cbbe28075646a"
+  },
+  {
+    "record_id": 212,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "82edd59196a52a43"
+  },
+  {
+    "record_id": 213,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "962ddecd8ab4e511"
+  },
+  {
+    "record_id": 214,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 530,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "19859e3c54bf54b2"
+  },
+  {
+    "record_id": 215,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ceccb056337ee43e"
+  },
+  {
+    "record_id": 216,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 420,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "31e7fda922974684"
+  },
+  {
+    "record_id": 217,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bd337f294d05dfd4"
+  },
+  {
+    "record_id": 218,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "20115af92dfca7f5"
+  },
+  {
+    "record_id": 219,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7305448ae1b4580c"
+  },
+  {
+    "record_id": 220,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8f38c991314af248"
+  },
+  {
+    "record_id": 221,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "596487df8467ad1a"
+  },
+  {
+    "record_id": 222,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d21e1c84a35d1e0a"
+  },
+  {
+    "record_id": 223,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ccb93cfe58f21382"
+  },
+  {
+    "record_id": 224,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 540,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "cb8d9a92c3cdb9dd"
+  },
+  {
+    "record_id": 225,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ea3f7886261da5df"
+  },
+  {
+    "record_id": 226,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b373a54e92212ae3"
+  },
+  {
+    "record_id": 227,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "13c0c2d59eb57d7d"
+  },
+  {
+    "record_id": 228,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e19dee1999381ca8"
+  },
+  {
+    "record_id": 229,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 240,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "insufficient_description_price_basis_unclear",
+    "possible_duplicate_group": "e4518ad741ef78db"
+  },
+  {
+    "record_id": 230,
+    "source": "spolubyvanie",
+    "housing_type": "shared",
+    "advertised_price_eur": 250,
+    "first_seen_date": "2026-06-27",
+    "restored_archive": true,
+    "exclusion_reason": "housing_wanted",
+    "possible_duplicate_group": "8fa864d4583fb686"
+  },
+  {
+    "record_id": 231,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 125,
+    "first_seen_date": "2026-06-28",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "1dc4502311f4a4ec"
+  },
+  {
+    "record_id": 232,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-06-28",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "80f6c8cd95210bd6"
+  },
+  {
+    "record_id": 233,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 470,
+    "first_seen_date": "2026-06-28",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "aed992b04c218850"
+  },
+  {
+    "record_id": 234,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 510,
+    "first_seen_date": "2026-06-28",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bf83024833ac79d7"
+  },
+  {
+    "record_id": 235,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-06-28",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "1d277ffe765a1034"
+  },
+  {
+    "record_id": 236,
+    "source": "bazos",
+    "housing_type": "room",
+    "advertised_price_eur": 300,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "cbc406459a061d1a"
+  },
+  {
+    "record_id": 237,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 430,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "09ff52ac62f1bed7"
+  },
+  {
+    "record_id": 238,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 420,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "fe0742c43a37ddfc"
+  },
+  {
+    "record_id": 239,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 500,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "023be0c528cb8e2d"
+  },
+  {
+    "record_id": 240,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "0cb4d4a9e7038e9f"
+  },
+  {
+    "record_id": 241,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 460,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "444ebe46fb0f42df"
+  },
+  {
+    "record_id": 242,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b60f42084f4e5d30"
+  },
+  {
+    "record_id": 243,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "715935a3729caea2"
+  },
+  {
+    "record_id": 244,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "74989951420c79e6"
+  },
+  {
+    "record_id": 245,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "61d8d5960ef94eac"
+  },
+  {
+    "record_id": 246,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "cda99b1eaf9ef288"
+  },
+  {
+    "record_id": 247,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2983793d754db738"
+  },
+  {
+    "record_id": 248,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 450,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "1d277ffe765a1034"
+  },
+  {
+    "record_id": 249,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "39dd76d9b2fe7d7b"
+  },
+  {
+    "record_id": 250,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "4e83f59a403c0be3"
+  },
+  {
+    "record_id": 251,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6c74ced6d332d796"
+  },
+  {
+    "record_id": 252,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8a219e59ca611dbc"
+  },
+  {
+    "record_id": 253,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6e71d7a99666323f"
+  },
+  {
+    "record_id": 254,
+    "source": "bazos",
+    "housing_type": "room",
+    "advertised_price_eur": 240,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "190ea4c46ac93857"
+  },
+  {
+    "record_id": 255,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 149,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "b239552833459931"
+  },
+  {
+    "record_id": 256,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "308345347cb206eb"
+  },
+  {
+    "record_id": 257,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 145,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "d38431699b4829b0"
+  },
+  {
+    "record_id": 258,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 170,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "c07a3749d3531f27"
+  },
+  {
+    "record_id": 259,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e5e2f7b41f12316b"
+  },
+  {
+    "record_id": 260,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 430,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "2dc9714b3978b18d"
+  },
+  {
+    "record_id": 261,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7a89bc52db42352a"
+  },
+  {
+    "record_id": 262,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ce382969b20de3b2"
+  },
+  {
+    "record_id": 263,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f172b099c8b49994"
+  },
+  {
+    "record_id": 264,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "06276e49e1fe4ae8"
+  },
+  {
+    "record_id": 265,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "16ab5186e446b245"
+  },
+  {
+    "record_id": 266,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b373a54e92212ae3"
+  },
+  {
+    "record_id": 267,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 580,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "533ed23493492aad"
+  },
+  {
+    "record_id": 268,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 470,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f00a1f51cfd60d7a"
+  },
+  {
+    "record_id": 269,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 540,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bfabba4d544d9542"
+  },
+  {
+    "record_id": 270,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 560,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "44cb9405c31b41e1"
+  },
+  {
+    "record_id": 271,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 490,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "9b7873cb3a323f50"
+  },
+  {
+    "record_id": 272,
+    "source": "nehnutelnosti",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "81b8b45c1c38053d"
+  },
+  {
+    "record_id": 273,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c1abac180a98b053"
+  },
+  {
+    "record_id": 274,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 590,
+    "first_seen_date": "2026-07-13",
+    "restored_archive": true,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "b5cace103c310706"
+  },
+  {
+    "record_id": 275,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "59429e168b5af8fc"
+  },
+  {
+    "record_id": 276,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "4fde868599be929e"
+  },
+  {
+    "record_id": 277,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "cd75011bbc4da11a"
+  },
+  {
+    "record_id": 278,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-09-16",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e2081c909766473e"
+  },
+  {
+    "record_id": 279,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 550,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "7f925082e67eda38"
+  },
+  {
+    "record_id": 280,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "260477b1269008c1"
+  },
+  {
+    "record_id": 281,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 390,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "8b0d00a4a7e31f7f"
+  },
+  {
+    "record_id": 282,
+    "source": "spolubyvanie",
+    "housing_type": "shared",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "housing_wanted",
+    "possible_duplicate_group": "1d99c877634745ed"
+  },
+  {
+    "record_id": 283,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 670,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "cb8867491280881e"
+  },
+  {
+    "record_id": 284,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 680,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a1a9a07f0b9a26ba"
+  },
+  {
+    "record_id": 285,
+    "source": "bazos",
+    "housing_type": "studio",
+    "advertised_price_eur": 850,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "55a448caf5155127"
+  },
+  {
+    "record_id": 286,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "cd75011bbc4da11a"
+  },
+  {
+    "record_id": 287,
+    "source": "spolubyvanie",
+    "housing_type": "room",
+    "advertised_price_eur": 150,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "outside_whole_unit_scope",
+    "possible_duplicate_group": "4fde868599be929e"
+  },
+  {
+    "record_id": 288,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 950,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "14579e99583f9c34"
+  },
+  {
+    "record_id": 289,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-17",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "bb5746aa961491e2"
+  },
+  {
+    "record_id": 290,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 800,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "872f84aa7c02b03b"
+  },
+  {
+    "record_id": 291,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 600,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "22a6e78ae6b52e1b"
+  },
+  {
+    "record_id": 292,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 690,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "f2205fdf4cd38630"
+  },
+  {
+    "record_id": 293,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 900,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "ba4caab30f77f510"
+  },
+  {
+    "record_id": 294,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 700,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b8109f6579fe2b4"
+  },
+  {
+    "record_id": 295,
+    "source": "bazos",
+    "housing_type": "apartment",
+    "advertised_price_eur": 749,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "e75e75725600435f"
+  },
+  {
+    "record_id": 296,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 749,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "c3f5edff8b5d9db8"
+  },
+  {
+    "record_id": 297,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "6b4c31f17a24249e"
+  },
+  {
+    "record_id": 298,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 670,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "a582bcb3a149d590"
+  },
+  {
+    "record_id": 299,
+    "source": "nehnutelnosti",
+    "housing_type": "apartment",
+    "advertised_price_eur": 750,
+    "first_seen_date": "2026-09-18",
+    "restored_archive": false,
+    "exclusion_reason": "included",
+    "possible_duplicate_group": "d977a034a35720bc"
+  }
+]
