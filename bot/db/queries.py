@@ -124,8 +124,11 @@ async def find_duplicate_candidate(
     """
     Checks if a newly scraped listing is a duplicate of any existing original listing.
     1. Sanitizes new listing text.
-    2. Queries candidates from DB within price delta <= 30 EUR, location match, last 45 days, and is_duplicate = 0.
-    3. Calculates token_set_ratio against each candidate.
+    2. Queries candidates from DB within price delta <= 30 EUR, within last `days` by COALESCE(last_seen, first_seen), and is_duplicate = 0.
+    3. Handles location matching:
+       - If both have specific street locations in Nitra that differ, skip candidate.
+       - If location is generic (no specific street), demand higher similarity (>= 96%).
+    4. Calculates token_set_ratio against each candidate.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
     from bot.utils.dedup import clean_listing_text, calculate_similarity
@@ -136,47 +139,86 @@ async def find_duplicate_candidate(
         return False, None, 0.0
 
     target_price = price or 0
-    clean_loc = (location or "").lower().replace("nitra,", "").strip()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+
+    def is_generic_location(loc: str | None) -> bool:
+        if not loc:
+            return True
+        c = (
+            loc.lower()
+            .replace("okres nitra", "")
+            .replace("nitra", "")
+            .replace("949 01", "")
+            .replace("949 11", "")
+            .replace(",", "")
+            .strip()
+        )
+        return len(c) < 3
+
+    new_is_generic = is_generic_location(location)
+    clean_loc = (
+        (location or "")
+        .lower()
+        .replace("okres nitra", "")
+        .replace("nitra", "")
+        .replace(",", "")
+        .strip()
+    )
 
     sql = """
         SELECT id, source, title, description, price, location
         FROM listings
         WHERE is_duplicate = 0
           AND ABS(price - $1) <= 30
-          AND first_seen::timestamptz >= NOW() - INTERVAL '45 days'
+          AND COALESCE(last_seen, first_seen::timestamptz) >= $2
         ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        candidates = await conn.fetch(sql, target_price)
+        candidates = await conn.fetch(sql, target_price, cutoff)
 
     for cand in candidates:
-        cand_loc = (cand["location"] or "").lower().replace("nitra,", "").strip()
+        cand_loc_raw = cand["location"] or ""
+        cand_is_generic = is_generic_location(cand_loc_raw)
+        cand_loc = (
+            cand_loc_raw.lower()
+            .replace("okres nitra", "")
+            .replace("nitra", "")
+            .replace(",", "")
+            .strip()
+        )
+
         # If both listings have specific, different street locations in Nitra, skip
-        if clean_loc and cand_loc and clean_loc != cand_loc and (clean_loc not in cand_loc and cand_loc not in clean_loc):
-            continue
+        if not new_is_generic and not cand_is_generic:
+            if clean_loc != cand_loc and clean_loc not in cand_loc and cand_loc not in clean_loc:
+                continue
 
         cand_clean = clean_listing_text(cand["source"], cand["title"] or "", cand["description"] or "")
         if len(cand_clean) < 25:
             continue
 
         sim = calculate_similarity(clean_new, cand_clean)
-        if sim >= 85.0:
+
+        # If location is generic (no specific street), demand higher similarity threshold (>= 96%)
+        # to avoid merging different apartments in Nitra with similar descriptions
+        threshold = 96.0 if (new_is_generic or cand_is_generic) else 85.0
+
+        if sim >= threshold:
             return True, cand["id"], sim
 
     return False, None, 0.0
 
 
-async def update_original_repost_stats(db_path: str, original_id: int, new_price: int) -> None:
-    """Updates last_seen, increments repost_count, and updates price on the original listing."""
+async def update_original_repost_stats(db_path: str, original_id: int, new_price: int = 0) -> None:
+    """Updates last_seen and increments repost_count on the original listing.
+    Preserves original price so historical data is not lost (new price is stored on the duplicate row)."""
     sql = """
         UPDATE listings
         SET last_seen = NOW(),
-            repost_count = repost_count + 1,
-            price = CASE WHEN $1 > 0 THEN $1 ELSE price END
-        WHERE id = $2
+            repost_count = repost_count + 1
+        WHERE id = $1
     """
     async with db_connection(db_path) as conn:
-        await conn.execute(sql, new_price or 0, original_id)
+        await conn.execute(sql, original_id)
 
 
 async def get_unpublished_listings(

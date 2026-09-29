@@ -10,7 +10,6 @@ import rapidfuzz
 AGENCY_BOILERPLATE_PATTERNS = [
     r"zabezpe[cč]ujeme\s+kompletn[yý]\s+pr[aá]vny\s+servis.*",
     r"v\s+cene\s+je\s+zahrnut[yý]\s+kompletn[yý]\s+pr[aá]vny\s+servis.*",
-    r"spolo[cč]nos[tť]\s+.*?\s+v[aá]m\s+pon[uú]ka.*",
     r"energetick[yý]\s+certifik[aá]t.*",
     r"makl[eé]r:.*",
     r"kontakt\s*:\s*\+?\d+.*",
