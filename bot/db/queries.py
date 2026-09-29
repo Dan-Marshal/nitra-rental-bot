@@ -49,13 +49,13 @@ async def add_listing(db_path: str, listing: dict) -> bool:
     sql = """
         INSERT INTO listings
             (url, source, title, description, price, location,
-             image_url, housing_type, girls_only, first_seen)
+             image_url, housing_type, girls_only, first_seen,
+             is_duplicate, duplicate_of)
         VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         ON CONFLICT (url) DO NOTHING
     """
     async with db_connection(db_path) as conn:
-        # execute() returns a status string like "INSERT 0 1" or "INSERT 0 0"
         status = await conn.execute(
             sql,
             listing["url"],
@@ -67,12 +67,14 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing["image_url"] or "",
             listing["housing_type"] or "unknown",
             listing["girls_only"] or 0,
-            listing["first_seen"]
+            listing["first_seen"],
+            listing.get("is_duplicate", 0),
+            listing.get("duplicate_of", None)
         )
         inserted = status == "INSERT 0 1"
 
     if inserted:
-        logger.debug("Nový inzerát uložený: %s", listing.get("url"))
+        logger.debug("Nový inzerát uložený: %s (is_duplicate=%s)", listing.get("url"), listing.get("is_duplicate", 0))
     return inserted
 
 
@@ -116,48 +118,78 @@ async def listing_exists(db_path: str, url: str) -> bool:
         return row is not None
 
 
-async def is_duplicate_listing(
-    db_path: str, source: str, title: str, description: str, price: int, days: int = 14
-) -> bool:
-    """Checks if a functionally duplicate listing (repost) already exists in recent history based on description."""
-    import re
-    from bot.parsers.base import strip_accents
+async def find_duplicate_candidate(
+    db_path: str, source: str, title: str, description: str, price: int, location: str, days: int = 45
+) -> tuple[bool, int | None, float]:
+    """
+    Checks if a newly scraped listing is a duplicate of any existing original listing.
+    1. Sanitizes new listing text.
+    2. Queries candidates from DB within price delta <= 30 EUR, location match, last 45 days, and is_duplicate = 0.
+    3. Calculates token_set_ratio against each candidate.
+    Returns (is_duplicate: bool, original_id: int | None, score: float).
+    """
+    from bot.utils.dedup import clean_listing_text, calculate_similarity
 
-    clean_desc = re.sub(r'\W+', '', strip_accents((description or "").lower()))
-    if len(clean_desc) < 30:
-        return False
+    clean_new = clean_listing_text(source, title, description)
+    if len(clean_new) < 25:
+        # Safety guardrail: text too short to safely evaluate similarity
+        return False, None, 0.0
 
-    desc_sample = clean_desc[:120]
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    target_price = price or 0
+    clean_loc = (location or "").lower().replace("nitra,", "").strip()
 
     sql = """
-        SELECT description FROM listings
-        WHERE source = $1 AND price = $2 AND first_seen > $3
+        SELECT id, source, title, description, price, location
+        FROM listings
+        WHERE is_duplicate = 0
+          AND ABS(price - $1) <= 30
+          AND first_seen::timestamptz >= NOW() - INTERVAL '45 days'
+        ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        rows = await conn.fetch(sql, source, price or 0, cutoff)
-        for r in rows:
-            exist_desc = re.sub(r'\W+', '', strip_accents((r["description"] or "").lower()))
-            if len(exist_desc) < 30:
-                continue
-            exist_sample = exist_desc[:120]
-            if desc_sample in exist_desc or exist_sample in clean_desc:
-                return True
+        candidates = await conn.fetch(sql, target_price)
 
-    return False
+    for cand in candidates:
+        cand_loc = (cand["location"] or "").lower().replace("nitra,", "").strip()
+        # If both listings have specific, different street locations in Nitra, skip
+        if clean_loc and cand_loc and clean_loc != cand_loc and (clean_loc not in cand_loc and cand_loc not in clean_loc):
+            continue
+
+        cand_clean = clean_listing_text(cand["source"], cand["title"] or "", cand["description"] or "")
+        if len(cand_clean) < 25:
+            continue
+
+        sim = calculate_similarity(clean_new, cand_clean)
+        if sim >= 85.0:
+            return True, cand["id"], sim
+
+    return False, None, 0.0
+
+
+async def update_original_repost_stats(db_path: str, original_id: int, new_price: int) -> None:
+    """Updates last_seen, increments repost_count, and updates price on the original listing."""
+    sql = """
+        UPDATE listings
+        SET last_seen = NOW(),
+            repost_count = repost_count + 1,
+            price = CASE WHEN $1 > 0 THEN $1 ELSE price END
+        WHERE id = $2
+    """
+    async with db_connection(db_path) as conn:
+        await conn.execute(sql, new_price or 0, original_id)
 
 
 async def get_unpublished_listings(
     db_path: str, delay_minutes: int
 ) -> list[dict]:
-    """Return listings that haven't been posted to the channel yet and whose
-    first_seen is older than *delay_minutes* ago (delayed publishing)."""
+    """Return listings that haven't been posted to the channel yet, are not duplicates,
+    and whose first_seen is older than *delay_minutes* ago (delayed publishing)."""
     cutoff = (
         datetime.now(timezone.utc) - timedelta(minutes=delay_minutes)
     ).isoformat()
     sql = """
         SELECT * FROM listings
-        WHERE published_channel = 0 AND first_seen < $1
+        WHERE published_channel = 0 AND is_duplicate = 0 AND first_seen < $1
         ORDER BY first_seen ASC
     """
     async with db_connection(db_path) as conn:
@@ -339,7 +371,7 @@ async def get_unsent_for_user(db_path: str, user_id: int) -> list[dict]:
     """Return listings that have NOT yet been sent to this specific user."""
     sql = """
         SELECT l.* FROM listings l
-        WHERE l.id NOT IN (
+        WHERE l.is_duplicate = 0 AND l.id NOT IN (
             SELECT listing_id FROM sent_to_user WHERE user_id = $1
         )
         ORDER BY l.first_seen DESC

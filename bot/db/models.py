@@ -37,6 +37,10 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_balcony INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_demanded INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS gender_requirement TEXT DEFAULT 'any'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_duplicate INTEGER DEFAULT 0")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS duplicate_of INTEGER DEFAULT NULL REFERENCES listings(id)")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS repost_count INTEGER DEFAULT 0")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NULL")
 
         # 2. Table: users
         await conn.execute("""
@@ -87,6 +91,7 @@ async def init_db(db_path: str):
 
         # Performance indexes
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_published_channel ON listings(published_channel, first_seen)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_duplicate ON listings(is_duplicate, first_seen)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")
 

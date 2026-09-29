@@ -6,3 +6,5 @@ apscheduler>=3.10.0
 python-dotenv>=1.0.0
 aiofiles>=23.0.0
 asyncpg>=0.29.0
+rapidfuzz>=3.8.0
+typesafe-sdk>=0.7.0

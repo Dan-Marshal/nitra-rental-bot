@@ -105,12 +105,37 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
 
         new_count = 0
         for l in all_listings:
-            # Check for reposts / duplicates with same content/price in recent history
-            if await queries.is_duplicate_listing(db_path, l.get("source", ""), l.get("title", ""), l.get("description", ""), l.get("price", 0)):
-                logger.info(f"Skipping repost/duplicate listing: {l.get('title')} ({l.get('url')})")
+            # 1. Quick URL check: skip if URL is already in the database
+            if await queries.listing_exists(db_path, l.get("url", "")):
                 continue
 
-            # returns True if inserted, False if duplicate
+            # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio
+            is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
+                db_path=db_path,
+                source=l.get("source", ""),
+                title=l.get("title", ""),
+                description=l.get("description", ""),
+                price=l.get("price", 0),
+                location=l.get("location", "")
+            )
+
+            if is_dup:
+                logger.info(
+                    f"Duplicate detected ({sim_score:.1f}% match with original #{orig_id}): "
+                    f"{l.get('title')} ({l.get('url')})"
+                )
+                l["is_duplicate"] = 1
+                l["duplicate_of"] = orig_id
+                # Save duplicate to DB for history/analytics
+                await queries.add_listing(db_path, l)
+                # Update original listing stats (last_seen, repost_count, price)
+                await queries.update_original_repost_stats(db_path, orig_id, l.get("price", 0))
+                # Do NOT increment new_count -> no user notifications sent
+                continue
+
+            # 3. Unique listing: insert with is_duplicate = 0
+            l["is_duplicate"] = 0
+            l["duplicate_of"] = None
             inserted = await queries.add_listing(db_path, l)
             if inserted:
                 new_count += 1
