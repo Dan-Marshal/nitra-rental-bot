@@ -133,21 +133,33 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                         await asyncio.sleep(0.5)
                         detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
                         if detail_response.status_code == 200:
-                            # Search for description in Next.js streaming serialization
-                            matches = re.findall(r'\\"description\\": \\"(.*?)\\"', detail_response.text)
-                            if not matches:
-                                matches = re.findall(r'"description":\s*"(.*?)"', detail_response.text)
-                            if not matches:
-                                matches = re.findall(r'\\\"description\\\":\s*\\\"(.*?)\\\"', detail_response.text)
-                                
-                            if matches:
-                                # Choose the longest match (actual detailed property description)
-                                best_match = max(matches, key=len)
-                                try:
-                                    escaped_match = best_match.replace('"', '\\"')
-                                    detailed_desc = json.loads(f'"{escaped_match}"')
-                                except Exception:
-                                    detailed_desc = best_match.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+                            # 1. First try parsing actual DOM element for description
+                            detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
+                            desc_tag = detail_soup.find(id='detail-description') or detail_soup.find(id='description')
+                            if desc_tag and len(desc_tag.text.strip()) > 30:
+                                detailed_desc = desc_tag.text.strip()
+                            else:
+                                # 2. Fallback: Search for description in Next.js streaming serialization
+                                matches = re.findall(r'\\"description\\": \\"(.*?)\\"', detail_response.text)
+                                if not matches:
+                                    matches = re.findall(r'"description":\s*"(.*?)"', detail_response.text)
+                                if not matches:
+                                    matches = re.findall(r'\\\"description\\\":\s*\\\"(.*?)\\\"', detail_response.text)
+                                    
+                                if matches:
+                                    clean_matches = [
+                                        m for m in matches 
+                                        if "nehnuteľnosti.sk je inovatívny" not in m.lower() 
+                                        and "konečný pôsobí ako ceo" not in m.lower()
+                                        and "reality a nehnuteľnosti v realitnej" not in m.lower()
+                                    ]
+                                    if clean_matches:
+                                        best_match = max(clean_matches, key=len)
+                                        try:
+                                            escaped_match = best_match.replace('"', '\\"')
+                                            detailed_desc = json.loads(f'"{escaped_match}"')
+                                        except Exception:
+                                            detailed_desc = best_match.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
                     except Exception as detail_err:
                         logger.warning(f"Could not parse detailed description for {link}: {detail_err}")
                         

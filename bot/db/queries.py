@@ -125,45 +125,28 @@ async def find_duplicate_candidate(
     Checks if a newly scraped listing is a duplicate of any existing original listing.
     1. Sanitizes new listing text.
     2. Queries candidates from DB within price delta <= 30 EUR, within last `days` by COALESCE(last_seen, first_seen), and is_duplicate = 0.
-    3. Handles location matching:
-       - If both have specific street locations in Nitra that differ, skip candidate.
-       - If location is generic (no specific street), demand higher similarity (>= 96%).
-    4. Calculates token_set_ratio against each candidate.
+    3. Analyzes titles, descriptions, and location entities (streets and districts).
+    4. Detects duplicates based on:
+       - Same street/district + high text or title similarity.
+       - Near-identical titles (>= 80%) + price match.
+       - High combined similarity (>= 82%) with reasonable title overlap and no conflicting streets.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
-    from bot.utils.dedup import clean_listing_text, calculate_similarity
+    from bot.utils.dedup import clean_listing_text, calculate_similarity, get_listing_streets_and_districts
 
-    clean_new = clean_listing_text(source, title, description)
-    if len(clean_new) < 25:
+    new_title = (title or "").strip()
+    new_desc = (description or "").strip()
+    new_loc = (location or "").strip()
+
+    clean_new_full = clean_listing_text(source, new_title, new_desc)
+    if len(clean_new_full) < 25:
         # Safety guardrail: text too short to safely evaluate similarity
         return False, None, 0.0
 
     target_price = price or 0
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
-    def is_generic_location(loc: str | None) -> bool:
-        if not loc:
-            return True
-        c = (
-            loc.lower()
-            .replace("okres nitra", "")
-            .replace("nitra", "")
-            .replace("949 01", "")
-            .replace("949 11", "")
-            .replace(",", "")
-            .strip()
-        )
-        return len(c) < 3
-
-    new_is_generic = is_generic_location(location)
-    clean_loc = (
-        (location or "")
-        .lower()
-        .replace("okres nitra", "")
-        .replace("nitra", "")
-        .replace(",", "")
-        .strip()
-    )
+    new_districts, new_streets = get_listing_streets_and_districts(new_title, new_desc, new_loc)
 
     sql = """
         SELECT id, source, title, description, price, location
@@ -177,33 +160,45 @@ async def find_duplicate_candidate(
         candidates = await conn.fetch(sql, target_price, cutoff)
 
     for cand in candidates:
-        cand_loc_raw = cand["location"] or ""
-        cand_is_generic = is_generic_location(cand_loc_raw)
-        cand_loc = (
-            cand_loc_raw.lower()
-            .replace("okres nitra", "")
-            .replace("nitra", "")
-            .replace(",", "")
-            .strip()
-        )
+        cand_price = cand["price"] or 0
+        p_diff = abs(target_price - cand_price)
 
-        # If both listings have specific, different street locations in Nitra, skip
-        if not new_is_generic and not cand_is_generic:
-            if clean_loc != cand_loc and clean_loc not in cand_loc and cand_loc not in clean_loc:
-                continue
+        cand_title = (cand["title"] or "").strip()
+        cand_desc = (cand["description"] or "").strip()
+        cand_loc = (cand["location"] or "").strip()
 
-        cand_clean = clean_listing_text(cand["source"], cand["title"] or "", cand["description"] or "")
-        if len(cand_clean) < 25:
+        cand_districts, cand_streets = get_listing_streets_and_districts(cand_title, cand_desc, cand_loc)
+
+        # Conflict check: skip if both listings explicitly mention DIFFERENT specific streets
+        street_conflict = bool(new_streets and cand_streets and not (new_streets & cand_streets))
+        if street_conflict:
             continue
 
-        sim = calculate_similarity(clean_new, cand_clean)
+        # District conflict check: skip if both mention DIFFERENT districts (and don't share same street)
+        same_street = bool(new_streets and cand_streets and (new_streets & cand_streets))
+        district_conflict = bool(new_districts and cand_districts and not (new_districts & cand_districts))
+        if district_conflict and not same_street:
+            continue
 
-        # If location is generic (no specific street), demand higher similarity threshold (>= 96%)
-        # to avoid merging different apartments in Nitra with similar descriptions
-        threshold = 96.0 if (new_is_generic or cand_is_generic) else 85.0
+        cand_clean_full = clean_listing_text(cand["source"], cand_title, cand_desc)
+        if len(cand_clean_full) < 25:
+            continue
 
-        if sim >= threshold:
-            return True, cand["id"], sim
+        t_sim = calculate_similarity(new_title, cand_title)
+        c_sim = calculate_similarity(clean_new_full, cand_clean_full)
+
+        # DUPLICATE DETECTION RULES:
+        # 1. Same street + price delta <= 20 + good similarity
+        if same_street and p_diff <= 20 and (c_sim >= 75.0 or t_sim >= 75.0):
+            return True, cand["id"], max(t_sim, c_sim)
+
+        # 2. Near-identical title (>= 80%) + price delta <= 15 + reasonable text overlap (>= 60%)
+        if t_sim >= 80.0 and p_diff <= 15 and c_sim >= 60.0:
+            return True, cand["id"], max(t_sim, c_sim)
+
+        # 3. High combined similarity (>= 82%) + price delta <= 20 + reasonable title overlap (>= 70%)
+        if c_sim >= 82.0 and p_diff <= 20 and t_sim >= 70.0:
+            return True, cand["id"], max(t_sim, c_sim)
 
     return False, None, 0.0
 
