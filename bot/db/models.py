@@ -42,6 +42,7 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS repost_count INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS neighborhood TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_hash TEXT DEFAULT NULL")
 
         # 2. Table: users
         await conn.execute("""

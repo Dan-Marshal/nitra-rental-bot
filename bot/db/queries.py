@@ -50,9 +50,9 @@ async def add_listing(db_path: str, listing: dict) -> bool:
         INSERT INTO listings
             (url, source, title, description, price, location,
              image_url, housing_type, girls_only, first_seen,
-             is_duplicate, duplicate_of, neighborhood)
+             is_duplicate, duplicate_of, neighborhood, image_hash)
         VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         ON CONFLICT (url) DO NOTHING
     """
     async with db_connection(db_path) as conn:
@@ -70,9 +70,11 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing["first_seen"],
             listing.get("is_duplicate", 0),
             listing.get("duplicate_of", None),
-            listing.get("neighborhood", None)
+            listing.get("neighborhood", None),
+            listing.get("image_hash", None)
         )
         inserted = status == "INSERT 0 1"
+
 
     if inserted:
         logger.debug("Nový inzerát uložený: %s (is_duplicate=%s)", listing.get("url"), listing.get("is_duplicate", 0))
@@ -134,6 +136,7 @@ _ROOT_SQL = """
 async def find_duplicate_candidate(
     db_path: str, source: str, title: str, description: str, price: int, location: str,
     days: int = 45, before_id: int | None = None,
+    image_url: str = "", image_hash: str | None = None,
 ) -> tuple[bool, int | None, float]:
     """
     Checks if a listing is a duplicate of any existing listing.
@@ -144,7 +147,8 @@ async def find_duplicate_candidate(
        - Vetoes on explicit contradictions: Spolubyvanie room type / gender (female vs male), room count,
          area, floor, location column, street, district.
        - Same phone number (same kind of offer, price ±15 €) → duplicate.
-       - Spolubyvanie serial reposts: same location + room type + price ±5 € → duplicate.
+       - Same photo for flats (Bazos/Nehnutelnosti: identical URL or dHash distance <= 5) → duplicate.
+       - Spolubyvanie: confirmed same street (price ±5 €) → duplicate; broad zone requires text sim >= 60%.
        - Same street + text >= 75%; title >= 90% + text >= 60% (not for Spolubyvanie pairs);
          text >= 82% + title >= 70%.
     3. The match is resolved to the root original of its cluster, so `duplicate_of` always points
@@ -153,13 +157,13 @@ async def find_duplicate_candidate(
     """
     from bot.utils.dedup import build_features, compare_listings
 
-    new_f = build_features(source, title, description, price, location)
+    new_f = build_features(source, title, description, price, location, image_url, image_hash)
 
     target_price = price or 0
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     sql = """
-        SELECT id, source, title, description, price, location
+        SELECT id, source, title, description, price, location, image_url, image_hash
         FROM listings
         WHERE ABS(price - $1) <= 30
           AND COALESCE(last_seen, first_seen::timestamptz) >= $2
@@ -170,7 +174,11 @@ async def find_duplicate_candidate(
         candidates = await conn.fetch(sql, target_price, cutoff, before_id)
 
         for cand in candidates:
-            cand_f = build_features(cand["source"], cand["title"], cand["description"], cand["price"], cand["location"])
+            cand_f = build_features(
+                cand["source"], cand["title"], cand["description"],
+                cand["price"], cand["location"],
+                cand.get("image_url") or "", cand.get("image_hash")
+            )
             is_dup, score, reason = compare_listings(new_f, cand_f)
             if is_dup:
                 root_id = await conn.fetchval(_ROOT_SQL, cand["id"])
@@ -178,6 +186,7 @@ async def find_duplicate_candidate(
                 return True, root_id, score
 
     return False, None, 0.0
+
 
 
 async def mark_as_duplicate(db_path: str, listing_id: int, original_id: int) -> None:

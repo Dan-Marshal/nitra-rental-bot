@@ -116,6 +116,20 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                 l.get("location", "")
             )
 
+            # Compute image_hash for flats (Bazos / Nehnutelnosti) if photo is present
+            image_hash = None
+            if l.get("source") != "spolubyvanie" and l.get("image_url"):
+                try:
+                    from bot.utils.dedup import compute_image_dhash
+                    import httpx
+                    async with httpx.AsyncClient(timeout=3.0) as img_client:
+                        img_resp = await img_client.get(l["image_url"])
+                        if img_resp.status_code == 200:
+                            image_hash = compute_image_dhash(img_resp.content)
+                except Exception as img_err:
+                    logger.debug(f"Could not compute image_hash for {l.get('url')}: {img_err}")
+            l["image_hash"] = image_hash
+
             # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio
             is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
                 db_path=db_path,
@@ -123,8 +137,11 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                 title=l.get("title", ""),
                 description=l.get("description", ""),
                 price=l.get("price", 0),
-                location=l.get("location", "")
+                location=l.get("location", ""),
+                image_url=l.get("image_url", ""),
+                image_hash=image_hash,
             )
+
 
             if is_dup:
                 logger.info(
@@ -214,8 +231,11 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
                 price=price,
                 location=l.get("location", ""),
                 before_id=l["id"],
+                image_url=l.get("image_url", ""),
+                image_hash=l.get("image_hash"),
             )
         except Exception as dedup_err:
+
             logger.error(f"Pre-publish dedup check failed for listing ID {l['id']}: {dedup_err}. Postponed.")
             continue
         if is_dup and orig_id and orig_id != l["id"]:

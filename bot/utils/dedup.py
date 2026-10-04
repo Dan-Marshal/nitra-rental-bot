@@ -26,7 +26,7 @@ AGENCY_BOILERPLATE_PATTERNS = [
 
 NITRA_DISTRICTS = [
     "chrenova", "chrenová", "klokocina", "klokočina", "zobor", "cerman", "čermáň",
-    "diely", "stare mesto", "staré mesto", "parovce", "párovce", "drazovce", "dražovce",
+    "diely", "stare mesto", "staré mesto", "centrum", "parovce", "párovce", "drazovce", "dražovce",
     "krskany", "krškany", "kynek", "kalvaria", "kalvária", "sindolka", "šindolka",
     "mlynarce", "mlynárce", "janikovce", "janíkovce", "sudol", "šúdol", "vinicky", "viničky"
 ]
@@ -42,7 +42,23 @@ NITRA_STREETS = [
     "kupecká", "kupecka", "dúhové bývanie", "duhove byvanie", "orbis", "tabáň", "taban",
     "zelené dvory", "zelene dvory", "brezový háj", "brezovy haj", "viničky", "vinicky",
     "tokajská", "tokajska", "petzwalova", "murániho", "golianova",
-    # Added after the 2026-10-03 manual audit (streets seen in real duplicate / false-positive pairs)
+    # Streets in Klokočina, Chrenová, and central Nitra
+    "novomeského", "novomeskeho", "l. novomeského", "l. novomeskeho",
+    "dlhá", "dlha", "výstavná", "vystavna", "párovská", "parovska",
+    "južná", "juzna", "špitálska", "spitalska", "smetanova", "smetanová",
+    "alexyho", "bizetova", "sitnianska", "tribečská", "tribecska",
+    "rázusova", "razusova", "braneckého", "braneckeho", "vajanského", "vajanskeho",
+    "hlboká", "hlboka", "tatarkova", "chmeľová dolina", "chmelova dolina",
+    "slnečná", "slnecna", "zvolenská", "zvolenska", "cabajská", "cabajska",
+    "piesková", "pieskova", "kalinčiakova", "kalinciakova", "schurmannova",
+    "mariánska", "marianska", "ružová", "ruzova", "jedlíkova", "jedlikova",
+    "kmeťkova", "kmetkova", "durčanského", "durcanskeho", "považská", "povazska",
+    "svätourbanská", "svatourbanska", "kremnická", "kremnicka", "lipová", "lipova",
+    "sadová", "sadova", "coboriho", "krátka", "kratka", "lúčna", "lucna",
+    "vašinova", "vasinova", "hollého", "holleho", "vikárska", "vikarska",
+    "tulipánová", "tulipanova", "rybárska", "rybarska", "jelenecká", "jelenecka",
+    "moyzesova", "janka kráľa", "janka krala",
+    # Added after the 2026-10-03 manual audit
     "benického", "benickeho", "bajkalská", "bajkalska", "karpatská", "karpatska",
     "za humnami", "jurkovičova", "jurkovicova", "botanická", "botanicka",
     "priehradná", "priehradna", "na hôrke", "na horke", "dolnohorská", "dolnohorska",
@@ -50,6 +66,7 @@ NITRA_STREETS = [
     "podzámska", "podzamska", "ždiarska", "zdiarska", "fraňa mojtu", "frana mojtu",
     "župné námestie", "zupne namestie", "župné", "zupne"
 ]
+
 
 _WORD_CHARS = r"\wáäčďéíĺľňóôŕšťúýž"
 
@@ -263,17 +280,61 @@ def gender_conflict(a: str | None, b: str | None) -> bool:
     return a in ("female", "male") and b in ("female", "male") and a != b
 
 
+def compute_image_dhash(img_bytes: bytes) -> str | None:
+    """Lightweight 64-bit difference hash (dHash) using PIL.
+    Resizes to 9x8 grayscale and computes horizontal pixel gradient. Returns 16 hex chars."""
+    try:
+        from PIL import Image
+        import io
+        img = Image.open(io.BytesIO(img_bytes))
+        img = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
+        pixels = list(img.tobytes())
+        diff = []
+        for row in range(8):
+            for col in range(8):
+                diff.append(pixels[row * 9 + col] > pixels[row * 9 + col + 1])
+        dec = 0
+        hex_chars = []
+        for i, val in enumerate(diff):
+            if val:
+                dec += 2 ** (i % 4)
+            if (i % 4) == 3:
+                hex_chars.append(hex(dec)[2:])
+                dec = 0
+        return "".join(hex_chars)
+    except Exception:
+        return None
+
+
+def image_hash_distance(h1: str | None, h2: str | None) -> int | None:
+    """Hamming distance between two 16-hex-char dHash strings (0 to 64).
+    Returns None if either hash is missing or invalid."""
+    if not h1 or not h2 or len(h1) != 16 or len(h2) != 16:
+        return None
+    try:
+        v1 = int(h1, 16)
+        v2 = int(h2, 16)
+        return bin(v1 ^ v2).count("1")
+    except ValueError:
+        return None
+
+
 # ── Text similarity ─────────────────────────────────────────────────
 
 def clean_listing_text(source: str, title: str, description: str) -> str:
     """
     Cleans up redundant whitespace and strips known trailing contact/legal footers.
-    Retains all core description and amenities for both flat and room portals.
+    For Spolubyvanie, strips template boilerplate ('Ponuka pre:', 'Popis bytu:...') so similarity
+    measures the author's genuine text only.
     """
-    t = normalize_text(f"{title or ''} {description or ''}")
-
     src = (source or "").lower()
-    if src != "spolubyvanie":
+    desc = description or ""
+
+    if src == "spolubyvanie":
+        desc = re.split(r"(?:Ponuka pre\s*:|Požiadavka\s*:|Popis bytu\s*:)", desc, flags=re.IGNORECASE)[0]
+        t = normalize_text(f"{title or ''} {desc}")
+    else:
+        t = normalize_text(f"{title or ''} {desc}")
         # Agency footer cutoff on bazos & nehnutelnosti
         for pat in AGENCY_BOILERPLATE_PATTERNS:
             t = re.split(pat, t, flags=re.IGNORECASE)[0]
@@ -291,13 +352,18 @@ def calculate_similarity(text1: str, text2: str) -> float:
 
 # ── Pair decision (single source of truth) ─────────────────────────
 
-def build_features(source: str, title: str, description: str, price: int, location: str) -> dict:
+def build_features(
+    source: str, title: str, description: str, price: int, location: str,
+    image_url: str = "", image_hash: str | None = None
+) -> dict:
     title = (title or "").strip()
     description = (description or "").strip()
     location = (location or "").strip()
+    image_url = (image_url or "").strip()
     src = (source or "").lower()
     districts, streets = get_listing_streets_and_districts(title, description, location)
     is_spolu = src == "spolubyvanie"
+    clean_img = image_url.split("?")[0].strip() if image_url else ""
     return {
         "source": src,
         "is_spolu": is_spolu,
@@ -308,6 +374,9 @@ def build_features(source: str, title: str, description: str, price: int, locati
         "streets": streets,
         "loc_tokens": location_tokens(location),
         "phones": extract_phones(f"{title} {description}"),
+        "image_url": image_url,
+        "clean_img": clean_img,
+        "image_hash": image_hash,
         "rooms": None if is_spolu else extract_room_count(title, description),
         "area": None if is_spolu else extract_area(title, description),
         "floor": None if is_spolu else extract_floor(title, description),
@@ -347,18 +416,33 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
         return False, 0.0, "veto:district"
 
     # ── Same phone number ──
-    # No vetoes fired (room type, rooms, area, floor, location all compatible), same kind of offer
-    # (room vs whole flat) and practically the same price → same landlord re-posting the same offer.
     if a["phones"] & b["phones"] and a["is_spolu"] == b["is_spolu"] and p_diff <= 15:
         return True, 100.0, "same_phone"
 
-    # ── Spolubyvanie serial reposter rule (user decision 2026-10-04, "variant A") ──
-    # Same portal, same location, same room type, compatible gender, price ±5 € → same offer.
+    # ── Same photos (for flats: Bazos & Nehnutelnosti) ──
+    if not a["is_spolu"] and not b["is_spolu"]:
+        # 1. Identical / clean image URL match
+        if a["clean_img"] and b["clean_img"] and a["clean_img"] == b["clean_img"] and p_diff <= 30:
+            return True, 100.0, "same_image_url"
+        # 2. Perceptual dHash match (difference <= 5 bits out of 64)
+        img_dist = image_hash_distance(a.get("image_hash"), b.get("image_hash"))
+        if img_dist is not None and img_dist <= 5 and p_diff <= 30:
+            return True, 100.0, "same_image_hash"
+
+    # ── Spolubyvanie rules ──
     if a["is_spolu"] and b["is_spolu"]:
+        # Specific confirmed street (Viničky, Tokajská, Murániho, Petzwalova, Golianova, Novomeského)
+        if same_street and p_diff <= 5 and a["room_type"] is not None and a["room_type"] == b["room_type"]:
+            return True, 100.0, "spolu:same_street_room"
+
+        # Broad zone (Centrum, or same location token without confirmed street): require text similarity
         same_loc = bool(a["loc_tokens"] and a["loc_tokens"] == b["loc_tokens"])
+        c_sim = calculate_similarity(a["clean"], b["clean"])
         if (same_loc and p_diff <= 5
-                and a["room_type"] is not None and a["room_type"] == b["room_type"]):
-            return True, 100.0, "spolu:same_room_offer"
+                and a["room_type"] is not None and a["room_type"] == b["room_type"]
+                and c_sim >= 60.0):
+            return True, c_sim, "spolu:broad_zone_text"
+
 
     if len(a["clean"]) < 25 or len(b["clean"]) < 25:
         return False, 0.0, "skip:text_too_short"
