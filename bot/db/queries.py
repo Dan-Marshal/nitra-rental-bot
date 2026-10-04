@@ -141,10 +141,9 @@ async def find_duplicate_candidate(
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     sql = """
-        SELECT id, source, title, description, price, location
+        SELECT id, source, title, description, price, location, is_duplicate, duplicate_of
         FROM listings
-        WHERE is_duplicate = 0
-          AND ABS(price - $1) <= 30
+        WHERE ABS(price - $1) <= 30
           AND COALESCE(last_seen, first_seen::timestamptz) >= $2
         ORDER BY id DESC
     """
@@ -155,8 +154,9 @@ async def find_duplicate_candidate(
         cand_f = build_features(cand["source"], cand["title"], cand["description"], cand["price"], cand["location"])
         is_dup, score, reason = compare_listings(new_f, cand_f)
         if is_dup:
-            logger.debug("Dedup match with #%s via %s (score %.1f)", cand["id"], reason, score)
-            return True, cand["id"], score
+            orig_id = cand["duplicate_of"] if cand["is_duplicate"] == 1 and cand["duplicate_of"] else cand["id"]
+            logger.debug("Dedup match with #%s (orig #%s) via %s (score %.1f)", cand["id"], orig_id, reason, score)
+            return True, orig_id, score
 
     return False, None, 0.0
 

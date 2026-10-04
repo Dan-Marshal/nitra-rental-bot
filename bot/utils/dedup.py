@@ -238,6 +238,14 @@ def extract_gender(description: str) -> str | None:
     return None
 
 
+_PHONE_RE = re.compile(r"09\d{2}\s*\d{3}\s*\d{3}")
+
+
+def extract_phone(description: str) -> str | None:
+    m = _PHONE_RE.search(description or "")
+    return re.sub(r"\s+", "", m.group(0)) if m else None
+
+
 # ── Text similarity ─────────────────────────────────────────────────
 
 def clean_listing_text(source: str, title: str, description: str) -> str:
@@ -282,6 +290,7 @@ def build_features(source: str, title: str, description: str, price: int, locati
         "districts": districts,
         "streets": streets,
         "loc_tokens": location_tokens(location),
+        "phone": extract_phone(description),
         "rooms": None if is_spolu else extract_room_count(title, description),
         "area": None if is_spolu else extract_area(title, description),
         "floor": None if is_spolu else extract_floor(title, description),
@@ -303,7 +312,9 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
     # ── Vetoes ──
     if a["room_type"] is not None and b["room_type"] is not None and a["room_type"] != b["room_type"]:
         return False, 0.0, "veto:room_type"
-    if a["gender"] is not None and b["gender"] is not None and a["gender"] != b["gender"]:
+    # Only veto if explicit contradiction: female vs male ('any' is compatible with both)
+    if (a["gender"] in ("female", "male") and b["gender"] in ("female", "male")
+            and a["gender"] != b["gender"]):
         return False, 0.0, "veto:gender"
     if rooms_conflict(a["rooms"], b["rooms"]):
         return False, 0.0, "veto:rooms"
@@ -320,14 +331,21 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
     if a["districts"] and b["districts"] and not (a["districts"] & b["districts"]) and not same_street:
         return False, 0.0, "veto:district"
 
+    # ── Match Rule 0: Same verified phone number ──
+    if a["phone"] and b["phone"] and a["phone"] == b["phone"] and p_diff <= 15:
+        if a["is_spolu"] and b["is_spolu"] and a["room_type"] == b["room_type"]:
+            return True, 100.0, "same_phone"
+        if not a["is_spolu"] and not b["is_spolu"] and not rooms_conflict(a["rooms"], b["rooms"]):
+            return True, 100.0, "same_phone"
+
     # ── Spolubyvanie serial reposter rule (user decision 2026-10-04, "variant A") ──
-    # Same portal, same location, same room type, same gender, price ±5 € → same offer, regardless of
-    # how the text was reworded. Two identical rooms of one landlord collapse into one post on purpose.
+    # Same portal, same location, same room type, compatible gender, price ±5 € → same offer.
     if a["is_spolu"] and b["is_spolu"]:
         same_loc = bool(a["loc_tokens"] and a["loc_tokens"] == b["loc_tokens"])
+        gender_conflict = (a["gender"] in ("female", "male") and b["gender"] in ("female", "male") and a["gender"] != b["gender"])
         if (same_loc and p_diff <= 5
                 and a["room_type"] is not None and a["room_type"] == b["room_type"]
-                and a["gender"] == b["gender"]):
+                and not gender_conflict):
             return True, 100.0, "spolu:same_room_offer"
 
     if len(a["clean"]) < 25 or len(b["clean"]) < 25:
