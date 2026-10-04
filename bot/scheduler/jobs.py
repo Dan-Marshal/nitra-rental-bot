@@ -204,6 +204,26 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
             logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Marked published and skipped.")
             continue
 
+        # Last-mile dedup: re-check against all older listings right before posting
+        try:
+            is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
+                db_path=db_path,
+                source=l.get("source", ""),
+                title=l.get("title", ""),
+                description=l.get("description", ""),
+                price=price,
+                location=l.get("location", ""),
+                before_id=l["id"],
+            )
+        except Exception as dedup_err:
+            logger.error(f"Pre-publish dedup check failed for listing ID {l['id']}: {dedup_err}. Postponed.")
+            continue
+        if is_dup and orig_id and orig_id != l["id"]:
+            await queries.mark_as_duplicate(db_path, l["id"], orig_id)
+            await queries.update_original_repost_stats(db_path, orig_id, price)
+            logger.info(f"Listing ID {l['id']} is a repost of #{orig_id} ({sim_score:.1f}). Not published.")
+            continue
+
         try:
             success = await send_listing_card(
                 bot=bot,

@@ -96,6 +96,49 @@ async def init_db(db_path: str):
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")
 
+        await flatten_duplicate_chains(conn)
+
         logger.info("PostgreSQL database tables and indexes initialized successfully.")
     finally:
         await conn.close()
+
+
+async def flatten_duplicate_chains(conn) -> None:
+    """Keeps the invariant: every duplicate's `duplicate_of` points to the root original of its cluster.
+    Repairs chains (repost → older repost → … → original), then recomputes the root's repost_count and
+    last_seen from its members so an actively reposted original never ages out of the dedup window.
+    Idempotent: does nothing when the data is already consistent."""
+    async with conn.transaction():
+        flattened = await conn.execute("""
+            WITH RECURSIVE up AS (
+                SELECT id AS leaf, duplicate_of AS cur, 1 AS depth
+                FROM listings WHERE is_duplicate = 1 AND duplicate_of IS NOT NULL
+                UNION ALL
+                SELECT up.leaf, p.duplicate_of, up.depth + 1
+                FROM up JOIN listings p ON p.id = up.cur
+                WHERE p.is_duplicate = 1 AND p.duplicate_of IS NOT NULL AND up.depth < 50
+            ),
+            roots AS (
+                SELECT DISTINCT ON (leaf) leaf, cur AS root FROM up ORDER BY leaf, depth DESC
+            )
+            UPDATE listings l SET duplicate_of = r.root
+            FROM roots r
+            WHERE l.id = r.leaf AND r.root <> l.id AND l.duplicate_of IS DISTINCT FROM r.root
+        """)
+        roots = await conn.execute("""
+            UPDATE listings r
+            SET repost_count = s.cnt,
+                last_seen = GREATEST(r.last_seen, s.latest)
+            FROM (
+                SELECT duplicate_of AS root_id, COUNT(*) AS cnt, MAX(first_seen::timestamptz) AS latest
+                FROM listings WHERE is_duplicate = 1 AND duplicate_of IS NOT NULL
+                GROUP BY duplicate_of
+            ) s
+            WHERE r.id = s.root_id AND r.is_duplicate = 0
+              AND (r.repost_count IS DISTINCT FROM s.cnt OR r.last_seen IS NULL OR r.last_seen < s.latest)
+        """)
+        stale = await conn.execute(
+            "UPDATE listings SET repost_count = 0 WHERE is_duplicate = 1 AND repost_count <> 0"
+        )
+    logger.info("Duplicate chains: %s flattened, %s roots refreshed, %s stale counters reset",
+                flattened.split()[-1], roots.split()[-1], stale.split()[-1])

@@ -35,7 +35,7 @@ async def main():
     
     logger.info("Connecting to database to retrieve parsed listings...")
     async with queries.db_connection(db_path) as conn:
-        listings = await conn.fetch("SELECT * FROM listings WHERE published_channel = 0 ORDER BY first_seen ASC")
+        listings = await conn.fetch("SELECT * FROM listings WHERE published_channel = 0 AND is_duplicate = 0 ORDER BY first_seen ASC")
         logger.info(f"Found {len(listings)} unpublished listings to process.")
         
         for idx, l in enumerate(listings):

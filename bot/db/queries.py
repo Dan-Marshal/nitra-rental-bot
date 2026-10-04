@@ -119,18 +119,36 @@ async def listing_exists(db_path: str, url: str) -> bool:
         return row is not None
 
 
+_ROOT_SQL = """
+    WITH RECURSIVE up AS (
+        SELECT id, is_duplicate, duplicate_of, 0 AS depth FROM listings WHERE id = $1
+        UNION ALL
+        SELECT l.id, l.is_duplicate, l.duplicate_of, up.depth + 1
+        FROM listings l JOIN up ON l.id = up.duplicate_of
+        WHERE up.is_duplicate = 1 AND up.depth < 50
+    )
+    SELECT id FROM up ORDER BY depth DESC LIMIT 1
+"""
+
+
 async def find_duplicate_candidate(
-    db_path: str, source: str, title: str, description: str, price: int, location: str, days: int = 45
+    db_path: str, source: str, title: str, description: str, price: int, location: str,
+    days: int = 45, before_id: int | None = None,
 ) -> tuple[bool, int | None, float]:
     """
-    Checks if a newly scraped listing is a duplicate of any existing original listing.
-    1. Queries candidates from DB within price delta <= 30 EUR, within last `days` by COALESCE(last_seen, first_seen), and is_duplicate = 0.
-    2. Compares the new listing with each candidate (newest first) via `bot.utils.dedup.compare_listings`:
-       - Vetoes on explicit contradictions: Spolubyvanie room type / gender, room count, area, floor,
-         location column, street, district.
-       - Spolubyvanie serial reposts: same location + room type + gender + price ±5 € → duplicate.
+    Checks if a listing is a duplicate of any existing listing.
+    1. Candidates: price delta <= 30 EUR, active within last `days` by COALESCE(last_seen, first_seen).
+       Already-flagged reposts are candidates too: serial reposters reword the text, so the latest repost
+       is usually the closest match. `before_id` restricts candidates to older rows (publisher re-check).
+    2. Compares with each candidate (newest first) via `bot.utils.dedup.compare_listings`:
+       - Vetoes on explicit contradictions: Spolubyvanie room type / gender (female vs male), room count,
+         area, floor, location column, street, district.
+       - Same phone number (same kind of offer, price ±15 €) → duplicate.
+       - Spolubyvanie serial reposts: same location + room type + price ±5 € → duplicate.
        - Same street + text >= 75%; title >= 90% + text >= 60% (not for Spolubyvanie pairs);
          text >= 82% + title >= 70%.
+    3. The match is resolved to the root original of its cluster, so `duplicate_of` always points
+       to a non-duplicate row and the root's `last_seen` keeps it inside the search window.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
     from bot.utils.dedup import build_features, compare_listings
@@ -141,24 +159,34 @@ async def find_duplicate_candidate(
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     sql = """
-        SELECT id, source, title, description, price, location, is_duplicate, duplicate_of
+        SELECT id, source, title, description, price, location
         FROM listings
         WHERE ABS(price - $1) <= 30
           AND COALESCE(last_seen, first_seen::timestamptz) >= $2
+          AND ($3::int IS NULL OR id < $3)
         ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        candidates = await conn.fetch(sql, target_price, cutoff)
+        candidates = await conn.fetch(sql, target_price, cutoff, before_id)
 
-    for cand in candidates:
-        cand_f = build_features(cand["source"], cand["title"], cand["description"], cand["price"], cand["location"])
-        is_dup, score, reason = compare_listings(new_f, cand_f)
-        if is_dup:
-            orig_id = cand["duplicate_of"] if cand["is_duplicate"] == 1 and cand["duplicate_of"] else cand["id"]
-            logger.debug("Dedup match with #%s (orig #%s) via %s (score %.1f)", cand["id"], orig_id, reason, score)
-            return True, orig_id, score
+        for cand in candidates:
+            cand_f = build_features(cand["source"], cand["title"], cand["description"], cand["price"], cand["location"])
+            is_dup, score, reason = compare_listings(new_f, cand_f)
+            if is_dup:
+                root_id = await conn.fetchval(_ROOT_SQL, cand["id"])
+                logger.debug("Dedup match with #%s (root #%s) via %s (score %.1f)", cand["id"], root_id, reason, score)
+                return True, root_id, score
 
     return False, None, 0.0
+
+
+async def mark_as_duplicate(db_path: str, listing_id: int, original_id: int) -> None:
+    """Flags an already stored listing as a repost of `original_id`."""
+    async with db_connection(db_path) as conn:
+        await conn.execute(
+            "UPDATE listings SET is_duplicate = 1, duplicate_of = $1 WHERE id = $2",
+            original_id, listing_id,
+        )
 
 
 async def update_original_repost_stats(db_path: str, original_id: int, new_price: int = 0) -> None:
