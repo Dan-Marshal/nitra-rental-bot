@@ -1,9 +1,16 @@
 """
 Deduplication utilities for real estate listings.
 Provides text sanitization and token-set fuzzy matching to detect reposts and cross-platform duplicates.
+
+All pair-level decision logic lives in `compare_listings()` — a pure function with no DB access.
+`bot.db.queries.find_duplicate_candidate` and the offline replay test both call it, so the test
+exercises exactly the same code as production.
 """
 
+import html
 import re
+import unicodedata
+
 import rapidfuzz
 
 # Agency boilerplate patterns on Bazos and Nehnutelnosti
@@ -33,27 +40,79 @@ NITRA_STREETS = [
     "dolnočermánska", "dolnocermanska", "kmeťova", "kmetova", "hodžova", "hodzova",
     "kupecká", "kupecka", "dúhové bývanie", "duhove byvanie", "orbis", "tabáň", "taban",
     "zelené dvory", "zelene dvory", "brezový háj", "brezovy haj", "viničky", "vinicky",
-    "tokajská", "tokajska", "petzwalova", "murániho", "golianova"
+    "tokajská", "tokajska", "petzwalova", "murániho", "golianova",
+    # Added after the 2026-10-03 manual audit (streets seen in real duplicate / false-positive pairs)
+    "benického", "benickeho", "bajkalská", "bajkalska", "karpatská", "karpatska",
+    "za humnami", "jurkovičova", "jurkovicova", "botanická", "botanicka",
+    "priehradná", "priehradna", "na hôrke", "na horke", "dolnohorská", "dolnohorska",
+    "bellova", "polygon", "wilsonovo nábrežie", "wilsonovo nabrezie", "dunajská", "dunajska",
+    "podzámska", "podzamska", "ždiarska", "zdiarska", "fraňa mojtu", "frana mojtu",
+    "župné námestie", "zupne namestie", "župné", "zupne"
 ]
+
+_WORD_CHARS = r"\wáäčďéíĺľňóôŕšťúýž"
+
+
+def _street_pattern(s: str) -> re.Pattern:
+    """Word-boundary pattern that also accepts Slovak case endings: 'potravinárska' matches 'Potravinárskej',
+    'kmeťova' matches 'Kmeťovej'."""
+    if s[-1] in "aá" and " " not in s[-3:]:
+        body = re.escape(s[:-1]) + r"(?:á|a|ej|ou|u|ú)"
+    else:
+        body = re.escape(s)
+    return re.compile(rf"(?<![{_WORD_CHARS}]){body}(?![{_WORD_CHARS}])")
+
+
+_STREET_RES = [(s, _street_pattern(s)) for s in NITRA_STREETS]
+
+# Residential projects → the street they stand on (agencies use either name)
+_STREET_ALIASES = {
+    "duhove byvanie": "potravinarska",
+    "orbis": "piaristicka",
+    "taban": "palanok",
+    "zelene dvory": "hornostavska",
+}
+
+# Generic words that must not count as a shared location token
+_LOCATION_STOPWORDS = {"nitra", "nitre", "okres", "trieda", "ulica", "ulici", "nabrezie",
+                       "namestie", "sidlisko", "mesto", "stare", "cast", "lokalita"}
+
+
+# ── Normalisation helpers ───────────────────────────────────────────
+
+def strip_accents(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s or "") if unicodedata.category(c) != "Mn")
+
+
+def normalize_text(s: str) -> str:
+    """Decodes (double-)escaped HTML entities like '&amp;nbsp;' and normalises whitespace."""
+    t = html.unescape(html.unescape(s or ""))
+    t = t.replace("\xa0", " ").replace("\\r", " ").replace("\\n", " ")
+    return " ".join(t.split())
+
+
+def _canonical_street(s: str) -> str:
+    if "okánik" in s:
+        return "okánika"
+    if "hlinku" in s:
+        return "andreja hlinku"
+    if "wilson" in s:
+        return "wilsonovo nábrežie"
+    if "mládež" in s or "mladez" in s:
+        return "nábrežie mládeže"
+    if "8" in s and ("máj" in s or "maj" in s):
+        return "8. mája"
+    if "zupn" in s or "župn" in s:
+        return "župné námestie"
+    key = strip_accents(s)
+    return _STREET_ALIASES.get(key, key)
 
 
 def extract_location_entities(text: str) -> tuple[set[str], set[str]]:
-    """Extracts known districts and normalized street keys from text."""
+    """Extracts known districts and normalized street keys from text (word-boundary matching)."""
     t = (text or "").lower()
-    districts = {d for d in NITRA_DISTRICTS if d in t}
-    streets = set()
-    for s in NITRA_STREETS:
-        if s in t:
-            if "okánik" in s:
-                streets.add("okánika")
-            elif "hlinku" in s:
-                streets.add("andreja hlinku")
-            elif "nabrezie" in s or "nábrežie" in s:
-                streets.add("nábrežie mládeže")
-            elif "8" in s and "máj" in s:
-                streets.add("8. mája")
-            else:
-                streets.add(s)
+    districts = {strip_accents(d) for d in NITRA_DISTRICTS if d in t}
+    streets = {_canonical_street(s) for s, rx in _STREET_RES if rx.search(t)}
     return districts, streets
 
 
@@ -76,12 +135,116 @@ def get_listing_streets_and_districts(title: str, description: str, location: st
     return extract_location_entities(f"{title or ''} {description or ''} {location or ''}")
 
 
+def location_tokens(location: str) -> set[str]:
+    """Meaningful tokens of the raw location column ('Nitra949 01, okres Nitra' -> empty set)."""
+    t = strip_accents((location or "").lower())
+    t = re.sub(r"\d{3}\s?\d{2}", " ", t)          # postal codes (Bazos: 'Nitra949 01')
+    t = re.sub(r"[^a-z\s]", " ", t)
+    return {w for w in t.split() if len(w) >= 4 and w not in _LOCATION_STOPWORDS}
+
+
+# ── Feature extraction ──────────────────────────────────────────────
+
+_ROOM_RE = re.compile(r"(?<![\d,.])([1-6])\s*[-.]?\s*(?:izb|i\b)", re.IGNORECASE)
+
+
+def extract_room_count(title: str, description: str = "") -> int | None:
+    """Flat size: 0 = garsónka, 1..6 = N-izbový. Title first; description only as fallback.
+    '1,5-izbový' deliberately returns None (unknown) instead of 5."""
+    for part in (title, description):
+        t = strip_accents((part or "").lower())
+        if not t:
+            continue
+        if re.search(r"gar[sz]onk", t):
+            return 0
+        m = _ROOM_RE.search(t)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def rooms_conflict(a: int | None, b: int | None) -> bool:
+    """Garsónka (0) and 1-izbový (1) are used interchangeably by agencies → not a conflict."""
+    if a is None or b is None or a == b:
+        return False
+    return {a, b} != {0, 1}
+
+
+_AREA_KEYWORD_RE = re.compile(
+    r"(?:vymer|plocha|plochou|rozloh|podlahov|uzitkov|velkost)\D{0,25}?(\d{2,3}(?:[.,]\d{1,2})?)\s*m",
+    re.IGNORECASE,
+)
+_AREA_TITLE_RE = re.compile(r"(\d{2,3}(?:[.,]\d{1,2})?)\s*m\s*[2²]", re.IGNORECASE)
+
+
+def extract_area(title: str, description: str = "") -> float | None:
+    """Flat area in m². Only trusted sources: a number next to výmera/plocha/rozloha, or 'NN m2' in the title.
+    A random first 'm²' in the description (balcony, cellar) is NOT used."""
+    d = strip_accents(normalize_text(description).lower())
+    m = _AREA_KEYWORD_RE.search(d)
+    if not m:
+        m = _AREA_TITLE_RE.search(strip_accents(normalize_text(title).lower()))
+    if not m:
+        return None
+    val = float(m.group(1).replace(",", "."))
+    return val if 10 <= val <= 400 else None
+
+
+def areas_conflict(a: float | None, b: float | None) -> bool:
+    if a is None or b is None:
+        return False
+    return abs(a - b) > max(4.0, 0.15 * max(a, b))
+
+
+_FLOOR_RE = re.compile(r"(?<!\d)(\d{1,2})\s*\.\s*posch", re.IGNORECASE)
+
+
+def extract_floor(title: str, description: str = "") -> int | None:
+    m = _FLOOR_RE.search(normalize_text(f"{title or ''} {description or ''}"))
+    return int(m.group(1)) if m else None
+
+
+_SPOLU_ROOM_TYPE_RE = re.compile(r"(\d)\s*L\s*izb", re.IGNORECASE)
+
+
+def extract_spolu_room_type(title: str) -> int | None:
+    """Spolubyvanie room type: 'Ponúkam 2 miesta/1L izba' → 1 (single room). The '2 miesta' part is just
+    how many places are free right now and is intentionally ignored."""
+    m = _SPOLU_ROOM_TYPE_RE.search(title or "")
+    return int(m.group(1)) if m else None
+
+
+def extract_gender(description: str) -> str | None:
+    """Gender requirement from the structured Spolubyvanie block.
+    Returns 'female' / 'male' / 'any' when the block is present, None when the format is unknown."""
+    d = strip_accents(normalize_text(description).lower())
+    m = re.search(r"ponuka pre:(.{0,80})", d)
+    if m:
+        seg = m.group(1).split("popis bytu")[0]
+        if re.search(r"\bzena\b", seg):
+            return "female"
+        if re.search(r"\bmuz\b", seg):
+            return "male"
+        return "any"
+    m = re.search(r"poziadavka:(.{0,80})", d)
+    if m:
+        seg = m.group(1)
+        if re.search(r"\bpre zena\b", seg):
+            return "female"
+        if re.search(r"\bpre muz\b", seg):
+            return "male"
+        return "any"
+    return None
+
+
+# ── Text similarity ─────────────────────────────────────────────────
+
 def clean_listing_text(source: str, title: str, description: str) -> str:
     """
     Cleans up redundant whitespace and strips known trailing contact/legal footers.
     Retains all core description and amenities for both flat and room portals.
     """
-    t = f"{title or ''} {description or ''}"
+    t = normalize_text(f"{title or ''} {description or ''}")
 
     src = (source or "").lower()
     if src != "spolubyvanie":
@@ -98,3 +261,97 @@ def calculate_similarity(text1: str, text2: str) -> float:
     if not text1 or not text2:
         return 0.0
     return float(rapidfuzz.fuzz.token_set_ratio(text1, text2))
+
+
+# ── Pair decision (single source of truth) ─────────────────────────
+
+def build_features(source: str, title: str, description: str, price: int, location: str) -> dict:
+    title = (title or "").strip()
+    description = (description or "").strip()
+    location = (location or "").strip()
+    src = (source or "").lower()
+    districts, streets = get_listing_streets_and_districts(title, description, location)
+    is_spolu = src == "spolubyvanie"
+    return {
+        "source": src,
+        "is_spolu": is_spolu,
+        "title": title,
+        "price": price or 0,
+        "clean": clean_listing_text(src, title, description),
+        "districts": districts,
+        "streets": streets,
+        "loc_tokens": location_tokens(location),
+        "rooms": None if is_spolu else extract_room_count(title, description),
+        "area": None if is_spolu else extract_area(title, description),
+        "floor": None if is_spolu else extract_floor(title, description),
+        "room_type": extract_spolu_room_type(title) if is_spolu else None,
+        "gender": extract_gender(description) if is_spolu else None,
+    }
+
+
+def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
+    """
+    Decides whether two listings (feature dicts from build_features) are the same offer.
+    Returns (is_duplicate, score, reason). Vetoes are checked first: any explicit contradiction
+    between the two listings blocks the merge. Missing data never vetoes (fail-open).
+    """
+    p_diff = abs(a["price"] - b["price"])
+    if p_diff > 30:
+        return False, 0.0, "veto:price"
+
+    # ── Vetoes ──
+    if a["room_type"] is not None and b["room_type"] is not None and a["room_type"] != b["room_type"]:
+        return False, 0.0, "veto:room_type"
+    if a["gender"] is not None and b["gender"] is not None and a["gender"] != b["gender"]:
+        return False, 0.0, "veto:gender"
+    if rooms_conflict(a["rooms"], b["rooms"]):
+        return False, 0.0, "veto:rooms"
+    if areas_conflict(a["area"], b["area"]):
+        return False, 0.0, "veto:area"
+    if a["floor"] is not None and b["floor"] is not None and a["floor"] != b["floor"]:
+        return False, 0.0, "veto:floor"
+    if a["loc_tokens"] and b["loc_tokens"] and not (a["loc_tokens"] & b["loc_tokens"]):
+        return False, 0.0, "veto:location_column"
+
+    same_street = bool(a["streets"] and b["streets"] and (a["streets"] & b["streets"]))
+    if a["streets"] and b["streets"] and not same_street:
+        return False, 0.0, "veto:street"
+    if a["districts"] and b["districts"] and not (a["districts"] & b["districts"]) and not same_street:
+        return False, 0.0, "veto:district"
+
+    # ── Spolubyvanie serial reposter rule (user decision 2026-10-04, "variant A") ──
+    # Same portal, same location, same room type, same gender, price ±5 € → same offer, regardless of
+    # how the text was reworded. Two identical rooms of one landlord collapse into one post on purpose.
+    if a["is_spolu"] and b["is_spolu"]:
+        same_loc = bool(a["loc_tokens"] and a["loc_tokens"] == b["loc_tokens"])
+        if (same_loc and p_diff <= 5
+                and a["room_type"] is not None and a["room_type"] == b["room_type"]
+                and a["gender"] == b["gender"]):
+            return True, 100.0, "spolu:same_room_offer"
+
+    if len(a["clean"]) < 25 or len(b["clean"]) < 25:
+        return False, 0.0, "skip:text_too_short"
+
+    c_sim = calculate_similarity(a["clean"], b["clean"])
+    t_sim = calculate_similarity(a["title"], b["title"])
+    score = max(c_sim, t_sim)
+
+    # 1. Confirmed same street + close price + real text overlap (title alone is not enough)
+    if same_street and p_diff <= 20 and c_sim >= 75.0:
+        return True, score, "same_street"
+
+    # 1b. Confirmed same street + practically identical title + practically same price.
+    #     Covers portals where the scraped description is junk (agency bio, 'XY s.r.o. 2 izbový byt Prenájom').
+    if same_street and t_sim >= 95.0 and p_diff <= 10:
+        return True, score, "same_street_title"
+
+    # 2. Near-identical title + close price + some text overlap.
+    #    Never for two Spolubyvanie listings: their titles are a fixed template ('Ponúkam 1 miesto/1L izba').
+    if not (a["is_spolu"] and b["is_spolu"]) and t_sim >= 90.0 and p_diff <= 15 and c_sim >= 60.0:
+        return True, score, "title"
+
+    # 3. High full-text similarity + close price + reasonable title overlap
+    if c_sim >= 82.0 and p_diff <= 20 and t_sim >= 70.0:
+        return True, score, "text"
+
+    return False, score, "no_match"

@@ -123,30 +123,21 @@ async def find_duplicate_candidate(
 ) -> tuple[bool, int | None, float]:
     """
     Checks if a newly scraped listing is a duplicate of any existing original listing.
-    1. Sanitizes new listing text.
-    2. Queries candidates from DB within price delta <= 30 EUR, within last `days` by COALESCE(last_seen, first_seen), and is_duplicate = 0.
-    3. Analyzes titles, descriptions, and location entities (streets and districts).
-    4. Detects duplicates based on:
-       - Same street/district + high text or title similarity.
-       - Near-identical titles (>= 80%) + price match.
-       - High combined similarity (>= 82%) with reasonable title overlap and no conflicting streets.
+    1. Queries candidates from DB within price delta <= 30 EUR, within last `days` by COALESCE(last_seen, first_seen), and is_duplicate = 0.
+    2. Compares the new listing with each candidate (newest first) via `bot.utils.dedup.compare_listings`:
+       - Vetoes on explicit contradictions: Spolubyvanie room type / gender, room count, area, floor,
+         location column, street, district.
+       - Spolubyvanie serial reposts: same location + room type + gender + price ±5 € → duplicate.
+       - Same street + text >= 75%; title >= 90% + text >= 60% (not for Spolubyvanie pairs);
+         text >= 82% + title >= 70%.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
-    from bot.utils.dedup import clean_listing_text, calculate_similarity, get_listing_streets_and_districts
+    from bot.utils.dedup import build_features, compare_listings
 
-    new_title = (title or "").strip()
-    new_desc = (description or "").strip()
-    new_loc = (location or "").strip()
-
-    clean_new_full = clean_listing_text(source, new_title, new_desc)
-    if len(clean_new_full) < 25:
-        # Safety guardrail: text too short to safely evaluate similarity
-        return False, None, 0.0
+    new_f = build_features(source, title, description, price, location)
 
     target_price = price or 0
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-
-    new_districts, new_streets = get_listing_streets_and_districts(new_title, new_desc, new_loc)
 
     sql = """
         SELECT id, source, title, description, price, location
@@ -160,45 +151,11 @@ async def find_duplicate_candidate(
         candidates = await conn.fetch(sql, target_price, cutoff)
 
     for cand in candidates:
-        cand_price = cand["price"] or 0
-        p_diff = abs(target_price - cand_price)
-
-        cand_title = (cand["title"] or "").strip()
-        cand_desc = (cand["description"] or "").strip()
-        cand_loc = (cand["location"] or "").strip()
-
-        cand_districts, cand_streets = get_listing_streets_and_districts(cand_title, cand_desc, cand_loc)
-
-        # Conflict check: skip if both listings explicitly mention DIFFERENT specific streets
-        street_conflict = bool(new_streets and cand_streets and not (new_streets & cand_streets))
-        if street_conflict:
-            continue
-
-        # District conflict check: skip if both mention DIFFERENT districts (and don't share same street)
-        same_street = bool(new_streets and cand_streets and (new_streets & cand_streets))
-        district_conflict = bool(new_districts and cand_districts and not (new_districts & cand_districts))
-        if district_conflict and not same_street:
-            continue
-
-        cand_clean_full = clean_listing_text(cand["source"], cand_title, cand_desc)
-        if len(cand_clean_full) < 25:
-            continue
-
-        t_sim = calculate_similarity(new_title, cand_title)
-        c_sim = calculate_similarity(clean_new_full, cand_clean_full)
-
-        # DUPLICATE DETECTION RULES:
-        # 1. Same street + price delta <= 20 + good similarity
-        if same_street and p_diff <= 20 and (c_sim >= 75.0 or t_sim >= 75.0):
-            return True, cand["id"], max(t_sim, c_sim)
-
-        # 2. Near-identical title (>= 80%) + price delta <= 15 + reasonable text overlap (>= 60%)
-        if t_sim >= 80.0 and p_diff <= 15 and c_sim >= 60.0:
-            return True, cand["id"], max(t_sim, c_sim)
-
-        # 3. High combined similarity (>= 82%) + price delta <= 20 + reasonable title overlap (>= 70%)
-        if c_sim >= 82.0 and p_diff <= 20 and t_sim >= 70.0:
-            return True, cand["id"], max(t_sim, c_sim)
+        cand_f = build_features(cand["source"], cand["title"], cand["description"], cand["price"], cand["location"])
+        is_dup, score, reason = compare_listings(new_f, cand_f)
+        if is_dup:
+            logger.debug("Dedup match with #%s via %s (score %.1f)", cand["id"], reason, score)
+            return True, cand["id"], score
 
     return False, None, 0.0
 
