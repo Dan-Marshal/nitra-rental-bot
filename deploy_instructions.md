@@ -46,7 +46,7 @@ nano .env
 ```
 Вставь строки (измени токен и ID канала на реальные):
 ```text
-BOT_TOKEN=8947919688:AAHCA8nFUeyilDYGRDFFt27jJHZ-a_IiCDU
+BOT_TOKEN=your_bot_token_here
 CHANNEL_ID=@NitraPrenajom
 DB_PATH=data/bot.db
 FETCH_INTERVAL_MINUTES=10
