@@ -332,9 +332,10 @@ def clean_listing_text(source: str, title: str, description: str) -> str:
 
     if src == "spolubyvanie":
         desc = re.split(r"(?:Ponuka pre\s*:|Požiadavka\s*:|Popis bytu\s*:)", desc, flags=re.IGNORECASE)[0]
-        t = normalize_text(f"{title or ''} {desc}")
+        t = normalize_text(desc)
     else:
         t = normalize_text(f"{title or ''} {desc}")
+
         # Agency footer cutoff on bazos & nehnutelnosti
         for pat in AGENCY_BOILERPLATE_PATTERNS:
             t = re.split(pat, t, flags=re.IGNORECASE)[0]
@@ -440,8 +441,9 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
         c_sim = calculate_similarity(a["clean"], b["clean"])
         if (same_loc and p_diff <= 5
                 and a["room_type"] is not None and a["room_type"] == b["room_type"]
-                and c_sim >= 60.0):
+                and c_sim >= 65.0):
             return True, c_sim, "spolu:broad_zone_text"
+
 
 
     if len(a["clean"]) < 25 or len(b["clean"]) < 25:
