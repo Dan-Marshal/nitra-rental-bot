@@ -418,7 +418,21 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
 
     # ── Same phone number ──
     if a["phones"] & b["phones"] and a["is_spolu"] == b["is_spolu"] and p_diff <= 15:
-        return True, 100.0, "same_phone"
+        if a["is_spolu"]:
+            return True, 100.0, "same_phone"
+        else:
+            # For flats: agencies post multiple different flats with the same broker phone.
+            # Require at least one corroborating link (same street, matching photos, or description similarity >= 40%)
+            has_photo_match = bool(
+                (a["clean_img"] and b["clean_img"] and a["clean_img"] == b["clean_img"]) or
+                (image_hash_distance(a.get("image_hash"), b.get("image_hash")) is not None and
+                 image_hash_distance(a.get("image_hash"), b.get("image_hash")) <= 5)
+            )
+            c_sim = calculate_similarity(a["clean"], b["clean"])
+            t_sim = calculate_similarity(a["title"], b["title"])
+            if same_street or has_photo_match or max(c_sim, t_sim) >= 40.0:
+                return True, 100.0, "same_phone"
+
 
     # ── Same photos (for flats: Bazos & Nehnutelnosti) ──
     if not a["is_spolu"] and not b["is_spolu"]:
