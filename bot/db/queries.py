@@ -50,9 +50,9 @@ async def add_listing(db_path: str, listing: dict) -> bool:
         INSERT INTO listings
             (url, source, title, description, price, location,
              image_url, housing_type, girls_only, first_seen,
-             is_duplicate, duplicate_of)
+             is_duplicate, duplicate_of, neighborhood)
         VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         ON CONFLICT (url) DO NOTHING
     """
     async with db_connection(db_path) as conn:
@@ -69,7 +69,8 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing["girls_only"] or 0,
             listing["first_seen"],
             listing.get("is_duplicate", 0),
-            listing.get("duplicate_of", None)
+            listing.get("duplicate_of", None),
+            listing.get("neighborhood", None)
         )
         inserted = status == "INSERT 0 1"
 

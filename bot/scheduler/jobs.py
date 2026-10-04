@@ -6,7 +6,7 @@ from bot.parsers.bazos import fetch_bazos
 from bot.parsers.spolubyvanie import fetch_spolubyvanie
 from bot.parsers.nehnutelnosti import fetch_nehnutelnosti
 from bot.utils.ai import analyze_listing_with_ai
-from bot.utils.formatters import send_listing_card
+from bot.utils.formatters import send_listing_card, detect_neighborhood
 
 logger = logging.getLogger(__name__)
 
@@ -108,6 +108,13 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
             # 1. Quick URL check: skip if URL is already in the database
             if await queries.listing_exists(db_path, l.get("url", "")):
                 continue
+
+            # Detect neighborhood early for storage and analytics
+            l["neighborhood"] = detect_neighborhood(
+                l.get("title", ""),
+                l.get("description", ""),
+                l.get("location", "")
+            )
 
             # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio
             is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
