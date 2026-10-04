@@ -1,21 +1,91 @@
 import html
 import logging
 import asyncio
+import re
 from aiogram import Bot
 from bot.locales import LOCALES
 from bot.parsers.base import strip_accents
+from bot.utils.dedup import get_listing_streets_and_districts
 
 logger = logging.getLogger(__name__)
 
-NITRA_NEIGHBORHOODS = ["Staré Mesto", "Chrenová", "Zobor", "Klokočina", "Čermáň", "Dražovce"]
+# Patterns matching Nitra city parts and neighborhoods (including declensions like "na Chrenovej", "v Čermáni")
+NEIGHBORHOOD_PATTERNS = [
+    ("Staré Mesto", re.compile(r"\b(?:star[eé][ho\s]+mest[aoe]|v\s+centre|centrum)\b", re.IGNORECASE)),
+    ("Chrenová", re.compile(r"\bchrenov[aáeéiyou]\b", re.IGNORECASE)),
+    ("Klokočina", re.compile(r"\bkloko[cč]in[aáeéiyou]\b", re.IGNORECASE)),
+    ("Čermáň", re.compile(r"\b[cč]erm[aá][nň][aáeéiu]?\b", re.IGNORECASE)),
+    ("Diely", re.compile(r"\b(?:diely|dieloch)\b", re.IGNORECASE)),
+    ("Párovce", re.compile(r"\b(?:p[aá]rovc[aáeéiuo]|p[aá]rovsk[eé]\s+h[aá]je)\b", re.IGNORECASE)),
+    ("Zobor", re.compile(r"\bzobor[aáeéiu]?\b", re.IGNORECASE)),
+    ("Kalvária", re.compile(r"\bkalv[aá]ri[aáeéiu]\b", re.IGNORECASE)),
+    ("Šindolka", re.compile(r"\b[sš]indolk[aáeéiyou]\b", re.IGNORECASE)),
+    ("Viničky", re.compile(r"\bvini[cč]k[aáeéiyou]\b", re.IGNORECASE)),
+    ("Dražovce", re.compile(r"\bdra[zž]ovc[aáeéiuo]\b", re.IGNORECASE)),
+    ("Mlynárce", re.compile(r"\bmlyn[aá]rc[aáeéiuo]\b", re.IGNORECASE)),
+    ("Krškany", re.compile(r"\bkr[sš]kan[aáeéiyou]\b", re.IGNORECASE)),
+    ("Kynek", re.compile(r"\bkynek[aáeéiu]?\b", re.IGNORECASE)),
+    ("Janíkovce", re.compile(r"\bjan[ií]kovc[aáeéiuo]\b", re.IGNORECASE)),
+    ("Šúdol", re.compile(r"\b[sš][uú]dol[aáeéiu]?\b", re.IGNORECASE)),
+]
+
+# Major Nitra streets mapped to their neighborhood as fallback
+STREET_TO_NEIGHBORHOOD = {
+    "okánika": "Chrenová",
+    "andreja hlinku": "Chrenová",
+    "karpatská": "Chrenová",
+    "bajkalská": "Chrenová",
+    "ždiarska": "Chrenová",
+    "za humnami": "Chrenová",
+    "botanická": "Chrenová",
+    "lomnická": "Chrenová",
+    "nábrežie mládeže": "Staré Mesto",
+    "sládkovičova": "Staré Mesto",
+    "farská": "Staré Mesto",
+    "štúrova": "Staré Mesto",
+    "štefánikova": "Staré Mesto",
+    "mostná": "Staré Mesto",
+    "palánok": "Staré Mesto",
+    "ďurková": "Staré Mesto",
+    "kupecká": "Staré Mesto",
+    "cintorínska": "Staré Mesto",
+    "hodžova": "Staré Mesto",
+    "fraňa mojtu": "Staré Mesto",
+    "podzámska": "Staré Mesto",
+    "župné námestie": "Staré Mesto",
+    "priehradná": "Staré Mesto",
+    "potravinárska": "Čermáň",
+    "dolnočermánska": "Čermáň",
+    "golianova": "Čermáň",
+    "hornostavská": "Čermáň",
+    "kmeťova": "Klokočina",
+    "čajkovského": "Klokočina",
+    "jurkovičova": "Klokočina",
+    "dunajská": "Klokočina",
+    "na hôrke": "Klokočina",
+    "petzwalova": "Klokočina",
+    "murániho": "Klokočina",
+    "tokajská": "Zobor",
+    "ružová": "Zobor",
+    "dolnohorská": "Zobor",
+    "bellova": "Párovce",
+}
 
 def detect_neighborhood(title: str, description: str, location: str) -> str | None:
-    """Scans title, description, and location for known Nitra neighborhoods."""
-    text = f"{title} {description} {location}".lower()
-    norm_text = strip_accents(text)
-    for r in NITRA_NEIGHBORHOODS:
-        if strip_accents(r.lower()) in norm_text:
-            return r
+    """Scans location, title, and description (in priority order) for known Nitra neighborhoods,
+    falling back to known street mappings."""
+    # 1. Direct explicit neighborhood check (location -> title -> description)
+    for part in (location or "", title or "", description or ""):
+        for name, rx in NEIGHBORHOOD_PATTERNS:
+            if rx.search(part):
+                return name
+
+    # 2. Fallback: derive neighborhood from recognized street
+    _, streets = get_listing_streets_and_districts(title, description, location)
+    for s in streets:
+        if s in STREET_TO_NEIGHBORHOOD:
+            return STREET_TO_NEIGHBORHOOD[s]
+
     return None
 
 def housing_type_to_lang(ht: str, lang: str) -> str:

@@ -27,7 +27,8 @@ AGENCY_BOILERPLATE_PATTERNS = [
 NITRA_DISTRICTS = [
     "chrenova", "chrenová", "klokocina", "klokočina", "zobor", "cerman", "čermáň",
     "diely", "stare mesto", "staré mesto", "parovce", "párovce", "drazovce", "dražovce",
-    "krskany", "krškany", "kynek"
+    "krskany", "krškany", "kynek", "kalvaria", "kalvária", "sindolka", "šindolka",
+    "mlynarce", "mlynárce", "janikovce", "janíkovce", "sudol", "šúdol", "vinicky", "viničky"
 ]
 
 NITRA_STREETS = [
