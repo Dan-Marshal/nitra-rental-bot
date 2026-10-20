@@ -215,10 +215,10 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
 
         price = l["price"]
 
-        # Skip expensive listings over 600 EUR for the free public channel
-        if price > 600:
+        # Skip luxury listings over 1000 EUR for the channel
+        if price > 1000:
             await queries.mark_published(db_path, l["id"])
-            logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Marked published and skipped.")
+            logger.info(f"Listing ID {l['id']} price ({price} €) exceeds channel limit (1000 €). Marked published and skipped.")
             continue
 
         # Last-mile dedup: re-check against all older listings right before posting

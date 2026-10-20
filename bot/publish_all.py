@@ -51,11 +51,11 @@ async def main():
                 logger.info(f"Listing ID {l['id']} is commercial/garage. Skipped.")
                 continue
 
-            # Skip expensive listings over 600 EUR for the free public channel
+            # Skip luxury listings over 1000 EUR for the channel
             price = l.get("price", 0)
-            if price > 600:
+            if price > 1000:
                 await queries.mark_published(db_path, l["id"])
-                logger.info(f"Listing ID {l['id']} price ({price} €) exceeds free channel limit (600 €). Skipped.")
+                logger.info(f"Listing ID {l['id']} price ({price} €) exceeds channel limit (1000 €). Skipped.")
                 continue
 
             try:
