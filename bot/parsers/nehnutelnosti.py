@@ -15,10 +15,11 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
     """Fetches Nitra rental listings from nehnutelnosti.sk asynchronously."""
     # Direct search URLs to bypass 301 redirects and preserve filters
     urls = [
-        "https://www.nehnutelnosti.sk/vysledky/garzonky/nitra/prenajom?cena_do=1000",
-        "https://www.nehnutelnosti.sk/vysledky/1-izbove-byty/nitra/prenajom?cena_do=1000",
-        "https://www.nehnutelnosti.sk/vysledky/2-izbove-byty/nitra/prenajom?cena_do=1000",
-        "https://www.nehnutelnosti.sk/vysledky/3-izbove-byty/nitra/prenajom?cena_do=1000"
+        "https://www.nehnutelnosti.sk/vysledky/garzonky/nitra/prenajom?cena_do=3000",
+        "https://www.nehnutelnosti.sk/vysledky/1-izbove-byty/nitra/prenajom?cena_do=3000",
+        "https://www.nehnutelnosti.sk/vysledky/2-izbove-byty/nitra/prenajom?cena_do=3000",
+        "https://www.nehnutelnosti.sk/vysledky/3-izbove-byty/nitra/prenajom?cena_do=3000",
+        "https://www.nehnutelnosti.sk/vysledky/4-izbove-byty/nitra/prenajom?cena_do=3000"
     ]
     listings_dict = {}
 
@@ -98,7 +99,7 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     price = prices[0] if prices else 0
                     
                     # Price filters
-                    if price <= 10 or price > 1000:
+                    if price <= 10 or price > 3000:
                         continue
                     
                     # 3. Location

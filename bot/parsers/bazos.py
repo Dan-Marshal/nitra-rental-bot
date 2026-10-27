@@ -75,14 +75,14 @@ async def fetch_rss_with_failover(url: str, proxies: list[str], start_idx: int) 
 
 async def fetch_bazos() -> list[dict]:
     """Fetches Nitra rental listings from official Bazoš RSS feeds with proxy failover."""
-    queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy']
+    queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy', '4-izbovy']
     listings_dict = {}
 
     proxies = get_bazos_proxies()
     active_idx = 0
 
     for q in queries:
-        limit = 450 if q == 'izba' else 1000
+        limit = 450 if q == 'izba' else 3000
         # Target official Bazoš RSS with Nitra zip 94901 and radius 5 km
         url = f"https://www.bazos.sk/rss.php?hledat={q}&rubriky=reality&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
         logger.info(f"Fetching Bazoš RSS listings for '{q}' from: {url}")

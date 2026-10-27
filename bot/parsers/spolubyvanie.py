@@ -117,7 +117,7 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                 price_limit = 450
                 combined_text_low = f"{title.lower()} {description.lower()}"
                 if any(k in combined_text_low for k in ['cely byt', 'prenajom bytu', 'celého bytu', 'celý byt']):
-                    price_limit = 1000
+                    price_limit = 3000
 
                 if price <= 10 or price > price_limit:
                     continue
