@@ -19,31 +19,34 @@ All metrics below are based on **491 verified, unique rental listings** (filtere
 
 ### 1. Rental Price Overview by Property Type
 
-| Category (`clean_category`) | Active Listings | Base Rent (Median) | Total Rent incl. Utilities (Median) | Min – Max Range | Market Context |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Room / Shared (`room`)** | 53 | **220 €** | **220 €** | 100 – 400 € | Split between shared student beds (150 €) and private rooms (270 €) |
-| **Studio (`garsónka`)** | 36 | **465 €** | **490 €** | 390 – 550 € | Compact units, concentrated in Chrenová and Klokočina |
-| **1-Room Flat (`1-izbový byt`)** | 99 | **580 €** | **600 €** | 420 – 850 € | Standard starter flats; 420 € listings are unrenovated panel units |
-| **2-Room Flat (`2-izbový byt`)** | 188 | **700 €** | **730 €** | 450 – 1 200 € | Largest market segment (**38.3% of total supply**) |
-| **3-Room Flat (`3-izbový byt`)** | 97 | **800 €** | **850 €** | 500 – 1 300 € | High price spread between older panel flats and new developments |
-| **4-Room Flat (`4-izbový byt`)** | 9 | **1 150 €** | **1 200 €** | 650 – 1 300 € | Limited supply; 650 € listing advertised base rent without utilities |
-| **Market Summary** | **491** | **590 €** | **620 €** | **100 – 1 300 €** | **Utilities add +30 € to +50 € to the median price** |
+| Category (`clean_category`) | Active Listings ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Min – Max Base Range |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Room / Shared (`room`)** | 53 | 10.8% | **220 €** | **220 €** | 100 – 400 € |
+| **Studio (`garsónka`)** | 36 | 7.3% | **465 €** | **465 €** | 390 – 550 € |
+| **1-Room Flat (`1-izbový byt`)** | 100 | 20.4% | **580 €** | **580 €** | 420 – 850 € |
+| **2-Room Flat (`2-izbový byt`)** | 189 | 38.5% | **700 €** | **750 €** | 450 – 1 200 € |
+| **3-Room Flat (`3-izbový byt`)** | 98 | 20.0% | **800 €** | **800 €** | 500 – 1 300 € |
+| **4-Room Flat (`4-izbový byt`)** | 9 | 1.8% | **1 150 €** | **1 250 €** | 650 – 1 300 € |
+| **Other / Houses (`Iné`)** | 6 | 1.2% | **805 €** | **805 €** | 680 – 950 € |
+| **Total / Market Summary** | **491** | **100.0%** | **650 €** | **700 €** | **100 – 1 300 €** |
 
 ---
 
-### 2. Key Market Insights
+### 2. Key Findings & Data Limitations
 
-#### 🔍 Gender Supply Gap & Room Pricing Anomaly
-At first glance, male-only rooms appear cheaper than female-only rooms (median **150 €** vs. **183 €**). A closer breakdown of the listings explains why:
-* **Supply Imbalance:** There are **3.5x more listings for women** than for men (24 vs. 7). Local landlords strongly favor female students when renting out rooms.
-* **Shared Beds vs. Private Rooms:** 71% of male-targeted ads (5 out of 7) are shared beds in 2-person student rooms (*2-lôžková izba*) at a fixed 150 € rate. In contrast, female listings include a broad selection of private, renovated rooms with balconies reaching 390 €.
-* **Actual Cost for Men:** Male tenants looking for a private room generally rent from the gender-neutral (`any`) pool, where the median price is **255 €** (average **264 €**).
+#### 🔍 1. Room Pricing by Gender (Confounding Variable)
+* **Finding:** Raw data indicates that male-targeted rooms (`male`, $n=7$) have a median price of **150 €**, which is 18% lower than female-targeted rooms (`female`, $n=24$, median **183 €**) and 41% lower than gender-neutral rooms (`any`, $n=22$, median **255 €**).
+* **Data Limitation & Sanity Check:** Direct comparison is skewed due to an unlabelled confounding variable: the current database schema groups both *private rooms* and *shared beds* under a single `room` tag. A manual sanity check of the male segment ($n=7$) revealed that **71% (5 of 7 listings)** are shared beds in 2-person student rooms (*"2 miesta / 2L izba"*), driving the median down (Simpson's paradox). In contrast, female and gender-neutral segments contain a much higher share of private, isolated rooms (reaching up to 390–400 €).
+* **Next Steps:** Implement automated text sub-classification (`private_room` vs. `shared_bed`) during parsing before aggregating room metrics by gender.
 
-#### 🔍 Base Rent vs. Utilities (+150 € Price Gap)
-Around **18% of landlords** publish base rent excluding utilities (*bez energií*), which creates artificially low headline prices (such as 2-room flats at 450 € or 4-room flats at 650 €). Modeling both `price` (advertised) and `total_price` (with utilities included) reveals that actual monthly tenant costs are **30 € to 50 € higher** at the median.
+#### 🔍 2. Base Rent vs. Utilities & Low-Price Outliers
+* **Finding:** Minimum advertised prices in multi-room categories appear unusually low (e.g., 420 € for a 1-room flat, 450 € for a 2-room flat, and 650 € for a 4-room flat). Across the dataset, **18% of listings** state utilities separately from base rent.
+* **Data Limitation & Sanity Check:** Raw portal price fields do not uniformly include energy costs, and the database schema does not track building age or renovation status. A manual review of the lowest-priced outliers showed that these minimums result from two unlabelled factors: (1) listings advertising net base rent excluding utilities (*bez energií*, where utilities add +100–200 €/mo), and (2) older, unrenovated units. Adding explicitly stated utility fees into `total_price` raises the overall market median from **650 € to 700 €** (+50 €). However, listings that mention utilities only as *"by consumption" (podľa spotreby)* without a specific euro amount remain understated in the data.
+* **Next Steps:** Extract structured tags for utility inclusion status and property condition at the ingestion stage.
 
-#### 🔍 Low Pet-Friendly Availability (5.3%)
-Only **26 out of 491 properties (5.3%)** explicitly allow pets, with almost no availability in newly renovated apartments or the city center (*Staré Mesto*).
+#### 🔍 3. Pet-Friendly Availability (5.3% Lower-Bound)
+* **Finding:** Only **26 out of 491 listings (5.3%)** are flagged with `is_pets_allowed = true`.
+* **Data Limitation:** This metric reflects only listings that *explicitly* state pets are permitted in the description text. Because many landlords omit pet rules from the ad text and negotiate case-by-case (*dohodou*), text-derived tagging represents a conservative lower bound rather than the entire pet-tolerant supply.
 
 ---
 
