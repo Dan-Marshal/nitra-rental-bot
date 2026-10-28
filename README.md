@@ -32,21 +32,34 @@ All metrics below are based on **491 verified, unique rental listings** (filtere
 
 ---
 
-### 2. Key Findings & Data Limitations
+### 2. Key Market Insights
 
-#### 🔍 1. Room Pricing by Gender (Confounding Variable)
-* **Finding:** Raw data indicates that male-targeted rooms (`male`, $n=7$) have a median price of **150 €**, which is 18% lower than female-targeted rooms (`female`, $n=24$, median **183 €**) and 41% lower than gender-neutral rooms (`any`, $n=22$, median **255 €**).
-* **Data Limitation & Sanity Check:** Direct comparison is skewed due to an unlabelled confounding variable: the current database schema groups both *private rooms* and *shared beds* under a single `room` tag. A manual sanity check of the male segment ($n=7$) revealed that **71% (5 of 7 listings)** are shared beds in 2-person student rooms (*"2 miesta / 2L izba"*), driving the median down (Simpson's paradox). In contrast, female and gender-neutral segments contain a much higher share of private, isolated rooms (reaching up to 390–400 €).
-* **Next Steps:** Implement automated text sub-classification (`private_room` vs. `shared_bed`) during parsing before aggregating room metrics by gender.
+#### 🔍 1. Bazoš vs. Nehnuteľnosti Price Myth (Simpson's Paradox)
+A common assumption in Slovakia is that private listings on free classifieds (`Bazoš.sk`) are cheaper than agency listings on paid portals (`Nehnuteľnosti.sk`).
+* **Overall Aggregate:** Across all listings, the median rent on `Bazoš.sk` is **635 €**, compared to **700 €** on `Nehnuteľnosti.sk` (appearing 65 € cheaper).
+* **Category-Level Reality:** When broken down by identical apartment types (`total_price`), the price difference disappears completely:
+  * **1-Room Flats (`1-izbový byt`):** **580 €** on Bazoš ($n=49$) vs. **580 €** on Nehnuteľnosti ($n=51$).
+  * **2-Room Flats (`2-izbový byt`):** **750 €** on Bazoš ($n=91$) vs. **750 €** on Nehnuteľnosti ($n=100$).
+* **Why the Overall Median Lies:** The 65 € gap is caused entirely by listing composition. Real estate agencies on paid `Nehnuteľnosti.sk` rarely list cheap studios (`garsónka`: only **2 ads** vs. **34 ads** on Bazoš), while posting nearly twice as many larger `3-izbový` apartments (**62 ads** vs. **36 ads**).
 
-#### 🔍 2. Base Rent vs. Utilities & Low-Price Outliers
-* **Finding:** Minimum advertised prices in multi-room categories appear unusually low (e.g., 420 € for a 1-room flat, 450 € for a 2-room flat, and 650 € for a 4-room flat). Across the dataset, **18% of listings** state utilities separately from base rent.
-* **Data Limitation & Sanity Check:** Raw portal price fields do not uniformly include energy costs, and the database schema does not track building age or renovation status. A manual review of the lowest-priced outliers showed that these minimums result from two unlabelled factors: (1) listings advertising net base rent excluding utilities (*bez energií*, where utilities add +100–200 €/mo), and (2) older, unrenovated units. Adding explicitly stated utility fees into `total_price` raises the overall market median from **650 € to 700 €** (+50 €). However, listings that mention utilities only as *"by consumption" (podľa spotreby)* without a specific euro amount remain understated in the data.
-* **Next Steps:** Extract structured tags for utility inclusion status and property condition at the ingestion stage.
+#### 🔍 2. Small Price Gap Between `2-izbový` and `3-izbový` Flats (+170 € vs. +50 €)
+In Slovak real estate, room counts include the living room (`1-izbový` = 1 main room; `2-izbový` = 1 bedroom + living room; `3-izbový` = 2 bedrooms + living room).
+* Moving from a `1-izbový` (**580 €**) to a `2-izbový` (**750 €**) to get a separate bedroom adds **+170 €/mo (+29.3%)** at the median.
+* Moving from a `2-izbový` (**750 €**) to a `3-izbový` (**800 €**) for a second bedroom and larger floor area adds only **+50 €/mo (+6.7%)**.
+* High demand for `2-izbový` apartments (the largest segment at **38.5% of supply**) pushes their prices close to `3-izbový` units in residential districts like Klokočina and Chrenová.
 
-#### 🔍 3. Pet-Friendly Availability (5.3% Lower-Bound)
-* **Finding:** Only **26 out of 491 listings (5.3%)** are flagged with `is_pets_allowed = true`.
-* **Data Limitation:** This metric reflects only listings that *explicitly* state pets are permitted in the description text. Because many landlords omit pet rules from the ad text and negotiate case-by-case (*dohodou*), text-derived tagging represents a conservative lower bound rather than the entire pet-tolerant supply.
+#### 🔍 3. Reposting & Duplicate Rates by Source (32.4% Overall)
+Out of 752 scraped ads, the deduplication engine flagged **244 duplicates**, with sharp differences across portals:
+* **`Spolubývanie.sk` — 62.5% duplicates** (65 of 104 ads are repeated reposts of the same rooms).
+* **`Nehnuteľnosti.sk` — 29.4% duplicates** (96 of 327 ads; multiple agencies listing the same property).
+* **`Bazoš.sk` — 25.9% duplicates** (84 of 324 ads; landlords deleting and re-uploading listings to bump them to the top of search results).
+
+---
+
+### 3. Ambiguous Metrics & Data Limitations
+
+* **Room Pricing by Gender (`150 €` vs. `183 €` vs. `255 €`):** Raw data shows a median room price of **150 €** for men ($n=7$), **183 €** for women ($n=24$), and **255 €** for unrestricted rooms ($n=22$). However, this metric is inconclusive on its own: the sample size for male-only rooms is very small ($n=7$), and the database schema stores both **shared dormitory beds** (*lôžko v zdieľanej izbe*) and **private isolated rooms** (*samostatná izba*) under a single `room` tag without distinguishing what exact living arrangement is being offered.
+* **Incomplete Utility Cost Data (`price` vs. `total_price`):** Around **18% of listings** state utility fees as a separate euro amount in the description, which is parsed and added into `total_price` (shifting the overall market median from **650 € to 700 €**). However, the true all-inclusive cost is not known for every listing: many ads either do not mention utilities at all or write *"plus utilities by consumption" (plus energie podľa spotreby)* without specifying a number.
 
 ---
 
