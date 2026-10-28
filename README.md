@@ -1,143 +1,194 @@
-# Nitra Rental Bot 🏠🤖
+# Nitra Rental Intelligence & Alert Platform
 
-## Rental data analysis portfolio
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Aiogram 3](https://img.shields.io/badge/Aiogram-3.x-2CA5E0?logo=telegram&logoColor=white)](https://docs.aiogram.dev/)
+[![DeepSeek V3](https://img.shields.io/badge/LLM-DeepSeek%20V3-4D6BFE)](https://www.deepseek.com/)
 
-[Read the reproducible rental analysis](portfolio/rental_analysis/README.md): a 299-record snapshot, documented quality exclusions, SQL calculations, three charts and explicit limitations. The analysis runs locally without production credentials.
+An end-to-end real estate data pipeline, cross-portal deduplication engine, and automated Telegram alert service for the long-term rental market in **Nitra, Slovakia**.
 
-Премиальный Telegram-бот для поиска и мониторинга долгосрочной аренды жилья в городе **Нитра (Словакия)**. Бот парсит крупнейшие словацкие порталы недвижимости, пропускает новые объявления через **ИИ DeepSeek V3** для автоперевода, фильтрации спама и определения параметров, а также предоставляет интерактивное **Web App приложение** для настройки персональных фильтров.
-
----
-
-## ✨ Ключевые возможности
-
-1. **Многоисточниковый парсинг (Scraping):**
-   * **`nehnutelnosti.sk`** — умный парсер, который проверяет базу данных и скачивает детальные страницы только для *новых* объявлений. Извлекает полный словацкий текст описания напрямую из Next.js JSON-LD разметки и сериализованного стрима без использования тяжелых браузеров (Selenium/Playwright).
-   * **`bazos.sk`** — быстрый парсер объявлений по ключевым запросам (`garsonka`, `1-izbovy`, `2-izbovy`, `3-izbovy`, `izba`).
-   * **`spolubyvanie.sk`** — специализированный парсер совместной аренды (все объявления автоматически классифицируются как сожительство).
-
-2. **Интеграция с ИИ DeepSeek V3:**
-   * **Автоперевод:** переводит сложные словацкие описания и заголовки на русский и украинский языки.
-   * **Умная классификация:** определяет тип жилья (`room` — комната, `studio` — гарсонка, `apartment` — квартира, `shared` — сожительство).
-   * **Экстракция параметров:** выявляет наличие балкона/террасы и отношение к домашним животным (Pet-friendly).
-   * **Борьба со спамом:** автоматически отсеивает объявления типа «Спрос» (когда люди ищут жилье, а не сдают).
-
-3. **Telegram Web App Dashboard:**
-   * Современный адаптивный интерфейс с эффектом Glassmorphism (эффект матового стекла), премиальной типографикой (`Outfit` от Google Fonts) и микроанимациями.
-   * Удобные ползунки цены (до 2000 €) с отображением нижних и верхних планок.
-   * Быстрый выбор районов Нитры, типов жилья и переключатель **Pet-friendly** с яркой неоновой индикацией.
-   * Сохранение настроек в базу в один клик с мгновенным обновлением статуса в чате Telegram.
-
-4. **Планировщик и Отложенная публикация:**
-   * Сбор данных каждые 10 минут (`fetch_all_sources`).
-   * Буфер отложенной публикации: новые объявления отправляются в канал с небольшой задержкой, создавая эффект естественного ведения канала человеком и защищая от спама лимитов Telegram.
-
-5. **Интеллектуальная дедупликация (Deduplication Engine):**
-   * Подробное руководство и архитектура: [DEDUPLICATION.md](DEDUPLICATION.md).
-   * Двухуровневая система: матрица физических вето (комнаты, этажи, площадь, районы) гарантирует отсутствие ложных склеек (0% False Merges).
-   * Кросс-портальное сопоставление (Bazoš $\leftrightarrow$ Nehnuteľnosti), учет словацких падежей и подавление серийных спамеров Spolubyvanie.
-
-6. **Безопасность и оптимизация:**
-   * **Пул соединений (Connection Pooling):** Все операции с базой данных выполняются через пул `asyncpg.create_pool`, что позволяет эффективно переиспользовать открытые TCP-соединения и защищает от перегрузки базы данных.
-   * **Rate Limiting:** Лимитер запросов на API-эндпоинты ограничивает частоту обращений (до 30 запросов в минуту с одного IP), предотвращая DoS-атаки.
-   * **Content Security Policy (CSP):** Внедрены строгие заголовки безопасности для Web App, запрещающие выполнение сторонних небезопасных скриптов.
+The system continuously ingests listings from Slovakia's three primary rental portals, resolves cross-portal duplicates using perceptual image hashing (`dHash`) and Slovak morphological NLP, enriches records via **DeepSeek V3**, and delivers real-time filtered notifications to subscribers while feeding a clean analytical layer for **Power BI** and market research.
 
 ---
 
-## 📂 Структура проекта
+## 📊 Portfolio Highlights (For Reviewers & Hiring Managers)
 
-```directory
-nitra-rental-bot/
-├── bot/
-│   ├── db/                 # Работа с базой данных
-│   │   ├── models.py       # Инициализация таблиц Postgres
-│   │   └── queries.py      # Асинхронные SQL-запросы (asyncpg) с поддержкой пула
-│   ├── handlers/           # Обработчики событий Telegram
-│   │   ├── start.py        # /start, /help, /language и меню команд
-│   │   ├── filters.py      # Интерактивное управление фильтрами
-│   │   └── subscription.py # Оплата подписок (Telegram Stars)
-│   ├── parsers/            # Скрипты парсинга сайтов недвижимости
-│   │   ├── base.py         # Базовые утилиты фильтрации и чистки текста
-│   │   ├── bazos.py        # Парсер Bazos.sk
-│   │   ├── nehnutelnosti.py# Парсер Nehnutelnosti.sk (с детальным парсингом)
-│   │   └── spolubyvanie.py # Парсер Spolubyvanie.sk (сожительство)
-│   ├── scheduler/          # Фоновые задачи (APScheduler)
-│   │   └── jobs.py         # Запуск парсинга и отправка постов по расписанию
-│   ├── utils/              # Вспомогательные модули
-│   │   └── ai.py           # Запросы к API DeepSeek V3 и валидация ответов
-│   ├── web/                # Фронтенд Telegram Web App
-│   │   ├── filters.html    # HTML-разметка формы настроек
-│   │   ├── app.js          # JS-логика взаимодействия с API Telegram
-│   │   └── style.css       # Премиальные стили (Glassmorphism & animations)
-│   ├── config.py           # Конфигурация и переменные окружения
-│   ├── locales.py          # Локализация бота (RU, UA, SK, EN)
-│   ├── main.py             # Главная точка входа (Aiohttp + Webhook/Polling)
-│   └── publish_all.py      # Утилита ручной публикации накопившихся постов
-├── data/                   # Локальные данные (словарь районов и т.д.)
-├── scratch/                # Отладочные скрипты и тесты парсеров
-├── requirements.txt        # Список зависимостей
-├── setup_systemd.sh        # Скрипт создания демона для Linux VPS
-└── .env                    # Локальные переменные окружения (игнорируется Git)
+* **[Deduplication Architecture & Evaluation (`DEDUPLICATION.md`)](DEDUPLICATION.md)** — Deep dive into the two-stage duplicate detection engine: 64-bit perceptual image hashing (`dHash`), Slovak inflectional street/district normalization (160+ streets mapped across locative and genitive cases), guardrail veto matrix, and recursive cluster flattening in PostgreSQL (**100.0% Precision, 98.2% Recall** on historical production data).
+* **[Reproducible Market Analysis (`portfolio/rental_analysis/`)](portfolio/rental_analysis/README.md)** — Standalone analytical case study with documented data hygiene exclusions, SQL aggregations, price distribution charts, and explicit scope limitations. Runs locally without production credentials.
+
+---
+
+## 🏗 System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources["1. Data Ingestion (Every 10m)"]
+        S1["Nehnuteľnosti.sk<br/>(Next.js RSC / JSON-LD)"]
+        S2["Bazoš.sk<br/>(RSS + Proxy Failover)"]
+        S3["Spolubývanie.sk<br/>(HTML Table Parser)"]
+    end
+
+    subgraph Pipeline["2. Processing & Enrichment"]
+        D["Deduplication Engine<br/>(dHash + RapidFuzz + Veto Matrix)"]
+        GEO["Slovak Geo-Normalizer<br/>(160+ Streets → 11 Districts)"]
+        AI["DeepSeek V3 LLM<br/>(SK→RU/UK + Feature Extraction)"]
+    end
+
+    subgraph Storage["3. Persistence & BI Layer"]
+        PG[("PostgreSQL (Supabase)<br/>RLS + Connection Pool")]
+        VIEW["Analytical Views<br/>(powerbi_listings)"]
+    end
+
+    subgraph Delivery["4. Product & Monetization"]
+        SUB["Paid Subscribers<br/>(Instant Push + Custom Filters)"]
+        CHAN["Public Channel @NitraPrenajom<br/>(45-min Delayed Buffer)"]
+        WEB["Telegram Mini App<br/>(HMAC-Authenticated Filter UI)"]
+    end
+
+    S1 & S2 & S3 --> GEO --> D
+    D -- "Unique Listing" --> AI --> PG
+    D -- "Duplicate / Repost" --> PG
+    PG --> VIEW
+    PG --> SUB & CHAN
+    WEB <--> PG
 ```
 
 ---
 
-## 🛠 Технологический стек
+## ✨ Key Engineering Features
 
-* **Язык:** Python 3.10+
-* **Бот-фреймворк:** Aiogram 3.x (асинхронный)
-* **База данных:** PostgreSQL (асинхронный драйвер `asyncpg`)
-* **ИИ:** DeepSeek V3 API (модель `deepseek-chat`)
-* **Фоновые задачи:** APScheduler
-* **Веб-сервер (API & Web App):** Aiohttp (работает на том же порту, что и вебхук бота)
-* **Фронтенд:** HTML5, CSS3 (Vanilla CSS), Vanilla JavaScript
+### 1. Lightweight Multi-Source Scraping (Zero Browser Overhead)
+* **`nehnutelnosti.sk` ([`bot/parsers/nehnutelnosti.py`](bot/parsers/nehnutelnosti.py)):** Queries category endpoints (`garzonky`, `1-izbove` through `4-izbove-byty`), cross-checks URLs against PostgreSQL first, and fetches detail pages *only* for unseen listings. Extracts full Slovak descriptions directly from Next.js React Server Components (RSC) streams and JSON-LD payloads via `httpx` without Playwright/Selenium memory overhead.
+* **`bazos.sk` ([`bot/parsers/bazos.py`](bot/parsers/bazos.py)):** Ingests official RSS feeds for Nitra (`949 01` + 5 km radius) across room categories with automatic HTTP proxy rotation and failover.
+* **`spolubyvanie.sk` ([`bot/parsers/spolubyvanie.py`](bot/parsers/spolubyvanie.py)):** Extracts shared room and flatmate offers, parsing room capacity (`1L`, `2L`) and gender preferences.
+
+### 2. Multi-Modal Deduplication & Cluster Tracking
+Real estate agencies frequently cross-post identical properties across portals with different text lengths, or repeatedly delete and re-upload listings to stay at the top of search results.
+* **Perceptual Image Hashing:** Computes a 64-bit difference hash (`dHash` via Pillow) on listing thumbnails; detects identical apartments across portals even when images are resized or recompressed (Hamming distance $\le 5$).
+* **Guardrail Veto Matrix:** Prevents false merges inside large residential complexes (*Rezidencia Tabáň*, *Zelené dvory*) by enforcing strict vetoes on room count, area ($\text{m}^2$), floor number, and street/district mismatches before evaluating `RapidFuzz` text similarity.
+* **Lifecycle Tracking:** Reposts are linked via `duplicate_of` to the cluster root, incrementing `repost_count` and updating `last_seen` while preserving the original `first_seen` timestamp for time-on-market analysis.
+
+### 3. LLM Structured Extraction (`DeepSeek V3`)
+New unique listings are processed asynchronously via [`bot/utils/ai.py`](bot/utils/ai.py):
+* Translates Slovak titles and descriptions into structured Russian and Ukrainian summaries.
+* Extracts normalized boolean and categorical attributes: `housing_type` (`room`, `studio`, `apartment`, `shared`, `commercial`), `is_pets_allowed`, `is_balcony`, `gender_requirement` (`any`, `female`, `male`), and filters out `demand` ("looking for a flat") or `spam` posts.
+
+### 4. Analytical Layer & Power BI Integration
+* **Database Hygiene:** PostgreSQL schema secured with Row-Level Security (RLS), indexed foreign keys, and idempotent startup chain flattening ([`bot/db/models.py`](bot/db/models.py)).
+* **BI Views (`public.powerbi_listings`):** Exposes pre-cleaned, deduplicated listings with native `timestamptz` and `boolean` types, normalized room categories (`clean_category`: *room, garsónka, 1-izbový* through *4-izbový byt*), and logical sort indices (`category_sort`) ready for direct import into Power BI.
+
+### 5. Telegram Mini App & Freemium Monetization
+* **Tiered Delivery ([`bot/scheduler/jobs.py`](bot/scheduler/jobs.py)):** Paid subscribers (via **Telegram Stars** in [`bot/handlers/subscription.py`](bot/handlers/subscription.py)) receive instant push notifications matched against their custom filters. Free users receive listings in the public channel after a configurable delay (`45 min`).
+* **Interactive WebApp ([`bot/web/`](bot/web/)):** A responsive Mini App for configuring price bounds, housing types, gender rules, and custom negative keywords (*minus-words*).
+* **API Security ([`bot/main.py`](bot/main.py)):**
+  * Cryptographic validation of Telegram `initData` signatures (`safe_parse_webapp_init_data`).
+  * Per-IP sliding-window rate limiting (`30 req/min`) on `/api/*` endpoints.
+  * Strict `Content-Security-Policy` (CSP), `X-Content-Type-Options: nosniff`, and XSS-safe DOM rendering (`textContent`).
+  * Connection pooling via `asyncpg.create_pool`.
 
 ---
 
-## 🚀 Локальный запуск
+## 📂 Project Structure
 
-### 1. Клонирование репозитория и установка зависимостей
+```text
+nitra-rental-bot/
+├── bot/
+│   ├── db/
+│   │   ├── models.py          # PostgreSQL schema initialization, migrations & cluster flattening
+│   │   └── queries.py         # Asyncpg connection pool & parameterized SQL queries
+│   ├── handlers/
+│   │   ├── start.py           # Onboarding, /start, /help, language switching (SK/RU/UK)
+│   │   ├── filters.py         # Inline filter controls & WebApp launcher
+│   │   ├── subscription.py    # Telegram Stars payment lifecycle (pre-checkout & invoicing)
+│   │   └── fallback.py        # Catch-all message handler
+│   ├── parsers/
+│   │   ├── base.py            # Shared text normalization, accent stripping & heuristic rules
+│   │   ├── bazos.py           # Bazoš.sk RSS parser with proxy failover
+│   │   ├── nehnutelnosti.py   # Nehnuteľnosti.sk parser (Next.js RSC & JSON-LD extractor)
+│   │   └── spolubyvanie.py    # Spolubývanie.sk shared housing parser
+│   ├── scheduler/
+│   │   └── jobs.py            # APScheduler orchestrator (ingestion, dedup, AI, notifications)
+│   ├── utils/
+│   │   ├── ai.py              # DeepSeek V3 API client with retry & JSON validation
+│   │   ├── dedup.py           # Multi-modal deduplication engine (dHash + RapidFuzz + Veto Matrix)
+│   │   └── formatters.py      # Slovak street-to-district mapper & Telegram HTML post formatter
+│   ├── web/
+│   │   ├── index.html         # Telegram Mini App UI
+│   │   ├── app.js             # Frontend state management & API client
+│   │   └── style.css          # Glassmorphism UI styling
+│   ├── config.py              # Environment configuration
+│   ├── locales.py             # UI localization strings (RU, UK, SK)
+│   ├── main.py                # Entrypoint: aiohttp server (API + WebApp) + Aiogram polling
+│   └── publish_all.py         # CLI utility for batch channel publishing
+├── portfolio/
+│   └── rental_analysis/       # Reproducible market analysis case study (SQL, Python, charts)
+├── DEDUPLICATION.md           # Technical specification of the deduplication algorithm
+├── requirements.txt           # Python dependencies
+├── setup_systemd.sh           # Systemd unit installer for Linux VPS deployment
+└── .env.example               # Template for environment variables
+```
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Language & Runtime** | Python 3.11+ (`asyncio`) |
+| **Bot & Payments** | `aiogram 3.x`, Telegram Stars API, Telegram Mini Apps (WebApp) |
+| **Web Server & HTTP** | `aiohttp` (REST API + static hosting), `httpx` (async scraping) |
+| **Database** | PostgreSQL (Supabase), `asyncpg` (binary protocol & connection pooling) |
+| **Data & Deduplication** | `RapidFuzz` (token-set similarity), `Pillow` (64-bit `dHash`), `BeautifulSoup4` / `lxml` |
+| **LLM Integration** | DeepSeek V3 API (`deepseek-chat` with structured JSON output) |
+| **Scheduling & BI** | `APScheduler`, Power BI (via PostgreSQL views & CSV exports) |
+
+---
+
+## 🚀 Quick Start (Local Development)
+
+### 1. Clone & Install Dependencies
 ```bash
 git clone https://github.com/Dan-Marshal/nitra-rental-bot.git
 cd nitra-rental-bot
-python -m venv venv
-source venv/bin/activate  # Для Windows: venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Настройка переменных окружения
-Создайте файл `.env` в корне проекта (на основе `.env.example`):
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and populate your credentials:
 ```env
 BOT_TOKEN=your_telegram_bot_token
-CHANNEL_ID=@your_telegram_channel  # Канал, куда бот шлет общие посты
-DB_PATH=postgresql://user:password@host:port/dbname?sslmode=require
-DEEPSEEK_API_KEY=sk-your_deepseek_key
+CHANNEL_ID=@NitraPrenajom
+DB_PATH=postgresql://user:password@host:5432/postgres
 FETCH_INTERVAL_MINUTES=10
-PUBLISH_DELAY_MINUTES=60
+PUBLISH_DELAY_MINUTES=45
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
 ```
 
-### 3. Инициализация базы данных и запуск в режиме Polling (для тестов)
-Для локальной отладки без вебхуков запустите бота в режиме Long Polling:
+### 3. Run the Service
 ```bash
-# Бот автоматически проверит и создаст нужные таблицы в БД при запуске
 python -m bot.main
 ```
+On startup, the service initializes the PostgreSQL connection pool, ensures all tables and indexes exist, flattens any transitive duplicate chains, starts the `aiohttp` web server (serving `/ping`, `/webapp`, and `/api/filters`), and launches the `APScheduler` ingestion loop alongside Telegram polling.
 
 ---
 
-## ☁️ Деплой на Render.com
+## 📈 Key Market Findings (Nitra, Q3–Q4 2026)
 
-Бот полностью подготовлен для быстрого деплоя на хостинг **Render** в качестве **Web Service**.
+Based on **490 deduplicated active listings** processed by the platform:
 
-1. Создайте новый **Web Service** на Render и подключите ваш GitHub репозиторий.
-2. Выберите параметры:
-   * **Runtime:** `Python 3`
-   * **Build Command:** `pip install -r requirements.txt`
-   * **Start Command:** `python -m bot.main`
-3. Вкладка **Environment**: Добавьте все переменные из вашего `.env` файла. 
-   > 💡 Обязательно укажите `PORT` (Render проставит его автоматически) и `WEBHOOK_URL` (например, `https://your-service.onrender.com`), чтобы переключить бота в режим вебхуков для высокой стабильности.
+| Category (`clean_category`) | Active Listings | Median Rent | Min – Max Range |
+| :--- | :---: | :---: | :---: |
+| **Room / Shared (`room`)** | 53 | **220 €** | 100 – 400 € |
+| **Studio (`garsónka`)** | 36 | **465 €** | 390 – 550 € |
+| **1-Room Flat (`1-izbový byt`)** | 99 | **580 €** | 420 – 850 € |
+| **2-Room Flat (`2-izbový byt`)** | 188 | **700 €** | 450 – 1 200 € |
+| **3-Room Flat (`3-izbový byt`)** | 97 | **800 €** | 500 – 1 300 € |
+| **4-Room Flat (`4-izbový byt`)** | 9 | **1 150 €** | 650 – 1 300 € |
 
 ---
 
-## 🤝 Разработчики и коммерческое использование
+## 📄 License & Author
 
-Проект разработан в рамках коммерческого заказа для мониторинга рынка аренды недвижимости в г. Нитра. Все права на доработку и исходный код принадлежат владельцу репозитория.
+Developed and maintained by **Dan** ([@Dan-Marshal](https://github.com/Dan-Marshal)).
