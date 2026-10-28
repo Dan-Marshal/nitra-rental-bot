@@ -19,16 +19,16 @@ All metrics below are based on **491 verified, unique rental listings** (filtere
 
 ### 1. Rental Price Overview by Property Type
 
-| Category (`clean_category`) | Active Listings ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Min – Max Base Range |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Room / Shared (`room`)** | 53 | 10.8% | **220 €** | **220 €** | 100 – 400 € |
-| **Studio (`garsónka`)** | 36 | 7.3% | **465 €** | **465 €** | 390 – 550 € |
-| **1-Room Flat (`1-izbový byt`)** | 100 | 20.4% | **580 €** | **580 €** | 420 – 850 € |
-| **2-Room Flat (`2-izbový byt`)** | 189 | 38.5% | **700 €** | **750 €** | 450 – 1 200 € |
-| **3-Room Flat (`3-izbový byt`)** | 98 | 20.0% | **800 €** | **800 €** | 500 – 1 300 € |
-| **4-Room Flat (`4-izbový byt`)** | 9 | 1.8% | **1 150 €** | **1 250 €** | 650 – 1 300 € |
-| **Other / Houses (`Iné`)** | 6 | 1.2% | **805 €** | **805 €** | 680 – 950 € |
-| **Total / Market Summary** | **491** | **100.0%** | **650 €** | **700 €** | **100 – 1 300 €** |
+| Category (`clean_category`) | Active Listings ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Min – Max Base | Min – Max incl. Utilities |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Room / Shared (`room`)** | 53 | 10.8% | **220 €** | **220 €** | 100 – 400 € | 100 – 400 € |
+| **Studio (`garsónka`)** | 36 | 7.3% | **465 €** | **465 €** | 390 – 550 € | 390 – 550 € |
+| **1-Room Flat (`1-izbový byt`)** | 100 | 20.4% | **580 €** | **580 €** | 420 – 850 € | 420 – 850 € |
+| **2-Room Flat (`2-izbový byt`)** | 189 | 38.5% | **700 €** | **750 €** | 450 – 1 200 € | **500 – 1 200 €** |
+| **3-Room Flat (`3-izbový byt`)** | 98 | 20.0% | **800 €** | **800 €** | 500 – 1 300 € | **630 – 1 300 €** |
+| **4-Room Flat (`4-izbový byt`)** | 9 | 1.8% | **1 150 €** | **1 250 €** | 650 – 1 300 € | **747 – 1 410 €** |
+| **Other / Houses (`Iné`)** | 6 | 1.2% | **805 €** | **805 €** | 680 – 950 € | 680 – 950 € |
+| **Total / Market Summary** | **491** | **100.0%** | **650 €** | **700 €** | **100 – 1 300 €** | **100 – 1 410 €** |
 
 ---
 
