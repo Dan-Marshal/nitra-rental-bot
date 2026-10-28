@@ -56,42 +56,37 @@ The system ingests listings across Slovakia's primary rental portals, filters cr
 
 ```mermaid
 flowchart TD
-    subgraph S1["1. Headless Data Ingestion (Every 10 min)"]
-        direction LR
-        SRC1["Nehnuteľnosti.sk<br/>Next.js RSC Stream / JSON-LD"]
-        SRC2["Bazoš.sk<br/>RSS Feed + Proxy Failover"]
-        SRC3["Spolubývanie.sk<br/>HTML Table Scraper"]
+    subgraph Ingestion["1. Multi-Source Data Ingestion"]
+        SRC1["Nehnuteľnosti.sk"]
+        SRC2["Bazoš.sk"]
+        SRC3["Spolubývanie.sk"]
     end
 
-    subgraph S2["2. Processing, Deduplication & NLP Layer"]
-        direction TB
-        GEO["Slovak Geo-Normalizer<br/>160+ Streets Mapped to 11 Districts"]
-        DEDUP["Multi-Modal Deduplication Engine<br/>64-bit dHash + RapidFuzz + Veto Guardrail Matrix"]
-        AI["DeepSeek V3 LLM<br/>Structured JSON Feature Extraction"]
+    subgraph Processing["2. Processing & Deduplication"]
+        GEO["Slovak Geo-Normalizer"]
+        DEDUP["Deduplication Engine"]
+        AI["DeepSeek V3 LLM"]
         GEO --> DEDUP
-        DEDUP -- "Unique Listings (491)" --> AI
+        DEDUP -->|"Unique Listings (491)"| AI
     end
 
-    subgraph S3["3. Persistence & Analytics Layer"]
-        direction LR
-        PG[("PostgreSQL (Supabase)<br/>RLS + Connection Pooling")]
-        VIEW["Analytical View<br/>public.powerbi_listings"]
-        BI["Power BI Dashboard<br/>Automated Scheduled Refresh"]
+    subgraph Persistence["3. Analytics & Persistence"]
+        PG[("PostgreSQL (Supabase)")]
+        VIEW["View: powerbi_listings"]
+        BI["Power BI Dashboard"]
         PG --> VIEW --> BI
     end
 
-    subgraph S4["4. Product & Delivery Layer"]
-        direction LR
-        SUB["Paid Subscribers<br/>Instant Alerts via Telegram Stars"]
-        CHAN["Public Channel @NitraPrenajom<br/>45-min Delayed Buffer"]
-        WEB["Telegram Mini App<br/>HMAC-Validated Filter UI"]
+    subgraph Delivery["4. Delivery & Telegram Alerts"]
+        SUB["Paid Subscriber Alerts"]
+        CHAN["Public Channel (Buffer)"]
+        WEB["Telegram Mini App"]
     end
 
-    S1 --> GEO
-    DEDUP -- "Duplicates & Reposts (244)" --> PG
+    SRC1 & SRC2 & SRC3 --> GEO
+    DEDUP -->|"Duplicates (244)"| PG
     AI --> PG
-    PG --> SUB
-    PG --> CHAN
+    PG --> SUB & CHAN
     WEB <--> PG
 ```
 
@@ -127,19 +122,18 @@ To scale nationwide with **zero queue backpressure** and **minimal compute costs
 
 ```mermaid
 flowchart TD
-    A["Raw Slovak Listing Description<br/>(Bratislava, Košice, Nitra)"] --> B["Fast Regex Candidate Extractor<br/>Finds numbers: [550, 150, 700, 0908123456]"]
-    B --> C["TypeSafe Jev Model<br/>Single Forward Pass (<80ms)"]
+    A["Raw Slovak Listing"] --> B["Extract Candidates (Regex)"]
+    B --> C["TypeSafe Jev (System 1)"]
     
-    subgraph DecisionPrims["Simultaneous Parallel Typed Evaluations"]
-        direction TB
-        P1["Choice: Room Subtype<br/>[private_room | shared_bed | entire_flat]"]
-        P2["Choice: Utility Cost Candidate<br/>Selects '150' (Filters out phone number & deposit)"]
-        P3["Noul: Pet Friendly<br/>Calibrated Probability (e.g. 0.98)"]
-        P4["Noul: Deposit Required<br/>Calibrated Probability (e.g. 0.95)"]
+    subgraph Primitives["Parallel Typed Decisions (<80ms)"]
+        P1["Choice: Room Subtype"]
+        P2["Choice: True Utility Cost"]
+        P3["Noul: Pet Friendly"]
+        P4["Noul: Deposit Required"]
     end
     
-    C --> DecisionPrims
-    DecisionPrims --> D[("Clean PostgreSQL Insert<br/>100% Type-Safe • Zero Hallucinations")]
+    C --> Primitives
+    Primitives --> D[("Clean PostgreSQL DB")]
 ```
 
 ### Why Jev is the Optimal Engine for Nationwide Scaling:
