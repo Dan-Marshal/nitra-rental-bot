@@ -55,32 +55,39 @@ The system ingests listings across Slovakia's primary rental portals, filters cr
 ## 🏗 System Architecture & Engineering Pipeline
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 25
+    nodeSpacing: 30
+    rankSpacing: 40
+---
 flowchart TD
-    subgraph Ingestion["1. Multi-Source Data Ingestion"]
+    subgraph Ingestion["1. Multi-Source Ingestion"]
         SRC1["Nehnuteľnosti.sk"]
         SRC2["Bazoš.sk"]
         SRC3["Spolubývanie.sk"]
     end
 
     subgraph Processing["2. Processing & Deduplication"]
-        GEO["Slovak Geo-Normalizer"]
-        DEDUP["Deduplication Engine"]
-        AI["DeepSeek V3 LLM"]
+        GEO["Slovak<br/>Geo-Normalizer"]
+        DEDUP["Deduplication<br/>Engine"]
+        AI["DeepSeek V3<br/>LLM"]
         GEO --> DEDUP
-        DEDUP -->|"Unique Listings (491)"| AI
+        DEDUP -->|"Clean (491)"| AI
     end
 
     subgraph Persistence["3. Analytics & Persistence"]
-        PG[("PostgreSQL (Supabase)")]
-        VIEW["View: powerbi_listings"]
-        BI["Power BI Dashboard"]
+        PG[("PostgreSQL<br/>(Supabase)")]
+        VIEW["View:<br/>powerbi_listings"]
+        BI["Power BI<br/>Dashboard"]
         PG --> VIEW --> BI
     end
 
     subgraph Delivery["4. Delivery & Telegram Alerts"]
-        SUB["Paid Subscriber Alerts"]
-        CHAN["Public Channel (Buffer)"]
-        WEB["Telegram Mini App"]
+        SUB["Paid Alerts<br/>(Telegram)"]
+        CHAN["Public Channel<br/>(Buffer)"]
+        WEB["Filter<br/>Mini App"]
     end
 
     SRC1 & SRC2 & SRC3 --> GEO
@@ -121,19 +128,26 @@ The current v1.0 pipeline was optimized for **Nitra (~500 active listings)**. Sc
 To scale nationwide with **zero queue backpressure** and **minimal compute costs**, the v2.0 roadmap replaces regex heuristics and generative token generation with **Jev (TypeSafe AI)** — a non-generative, discriminative decision model:
 
 ```mermaid
+---
+config:
+  flowchart:
+    padding: 25
+    nodeSpacing: 30
+    rankSpacing: 40
+---
 flowchart TD
-    A["Raw Slovak Listing"] --> B["Extract Candidates (Regex)"]
-    B --> C["TypeSafe Jev (System 1)"]
+    A["Raw Slovak<br/>Listing Text"] --> B["Candidate<br/>Extraction (Regex)"]
+    B --> C["TypeSafe Jev<br/>(System 1 Model)"]
     
-    subgraph Primitives["Parallel Typed Decisions (<80ms)"]
-        P1["Choice: Room Subtype"]
-        P2["Choice: True Utility Cost"]
-        P3["Noul: Pet Friendly"]
-        P4["Noul: Deposit Required"]
+    subgraph Primitives["Parallel Decisions (<80ms)"]
+        P1["Choice:<br/>Room Subtype"]
+        P2["Choice:<br/>True Utility Cost"]
+        P3["Noul:<br/>Pet Friendly"]
+        P4["Noul:<br/>Deposit Required"]
     end
     
     C --> Primitives
-    Primitives --> D[("Clean PostgreSQL DB")]
+    Primitives --> D[("PostgreSQL<br/>Database")]
 ```
 
 ### Why Jev is the Optimal Engine for Nationwide Scaling:
