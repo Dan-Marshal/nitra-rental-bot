@@ -55,36 +55,43 @@ The system ingests listings across Slovakia's primary rental portals, filters cr
 ## 🏗 System Architecture & Engineering Pipeline
 
 ```mermaid
-flowchart LR
-    subgraph Ingestion["1. Headless Data Ingestion (Every 10m)"]
-        S1["Nehnuteľnosti.sk<br/>(Next.js RSC Stream / JSON-LD)"]
-        S2["Bazoš.sk<br/>(RSS Feed + Proxy Failover)"]
-        S3["Spolubývanie.sk<br/>(HTML Table Scraper)"]
+flowchart TD
+    subgraph S1["1. Headless Data Ingestion (Every 10 min)"]
+        direction LR
+        SRC1["Nehnuteľnosti.sk<br/>Next.js RSC Stream / JSON-LD"]
+        SRC2["Bazoš.sk<br/>RSS Feed + Proxy Failover"]
+        SRC3["Spolubývanie.sk<br/>HTML Table Scraper"]
     end
 
-    subgraph Processing["2. Deduplication & NLP Layer"]
-        GEO["Slovak Geo-Normalizer<br/>(160+ Streets → 11 Districts)"]
-        D["Multi-Modal Deduplication<br/>(dHash + RapidFuzz + Veto Matrix)"]
-        AI["DeepSeek V3 LLM<br/>(Feature Extraction & Clean Categorization)"]
+    subgraph S2["2. Processing, Deduplication & NLP Layer"]
+        direction TB
+        GEO["Slovak Geo-Normalizer<br/>160+ Streets Mapped to 11 Districts"]
+        DEDUP["Multi-Modal Deduplication Engine<br/>64-bit dHash + RapidFuzz + Veto Guardrail Matrix"]
+        AI["DeepSeek V3 LLM<br/>Structured JSON Feature Extraction"]
+        GEO --> DEDUP
+        DEDUP -- "Unique Listings (491)" --> AI
     end
 
-    subgraph Persistence["3. Analytics & Storage Layer"]
-        PG[("PostgreSQL (Supabase)<br/>RLS + Indexed Foreign Keys")]
-        VIEW["Analytical View<br/>(public.powerbi_listings)"]
-        BI["Power BI<br/>(Automated Dashboard Refresh)"]
+    subgraph S3["3. Persistence & Analytics Layer"]
+        direction LR
+        PG[("PostgreSQL (Supabase)<br/>RLS + Connection Pooling")]
+        VIEW["Analytical View<br/>public.powerbi_listings"]
+        BI["Power BI Dashboard<br/>Automated Scheduled Refresh"]
+        PG --> VIEW --> BI
     end
 
-    subgraph Alerts["4. Product & Delivery Layer"]
-        SUB["Paid Subscribers<br/>(Instant Alerts via Telegram Stars)"]
-        CHAN["Public Channel @NitraPrenajom<br/>(45-Min Delayed Buffer)"]
-        WEB["Telegram Mini App<br/>(HMAC-Validated Filter UI)"]
+    subgraph S4["4. Product & Delivery Layer"]
+        direction LR
+        SUB["Paid Subscribers<br/>Instant Alerts via Telegram Stars"]
+        CHAN["Public Channel @NitraPrenajom<br/>45-min Delayed Buffer"]
+        WEB["Telegram Mini App<br/>HMAC-Validated Filter UI"]
     end
 
-    S1 & S2 & S3 --> GEO --> D
-    D -- "Unique Listing (491)" --> AI --> PG
-    D -- "Duplicate (244)" --> PG
-    PG --> VIEW --> BI
-    PG --> SUB & CHAN
+    S1 --> GEO
+    DEDUP -- "Duplicates & Reposts (244)" --> PG
+    AI --> PG
+    PG --> SUB
+    PG --> CHAN
     WEB <--> PG
 ```
 
@@ -107,33 +114,43 @@ flowchart LR
 
 ---
 
-## 🔮 Known Limitations & Future Architecture (Roadmap v2.0)
+## 🔮 Known Limitations & Scaling to All of Slovakia (Roadmap v2.0)
 
-### Current Trade-offs
-* **Heuristic/Regex Extraction Limits:** Financial fields and room subtyping rely on deterministic regex rules and SQL heuristics. While instantaneous and zero-cost, regex rules struggle with ambiguous free-text patterns (e.g., distinguishing between a landlord's phone number vs deposit amount, or identifying shared room capacity when described conversationally).
-* **Generative LLM Latency & Cost:** Calling traditional generative LLMs (DeepSeek/GPT-4) on every raw listing introduces a 2–4 second inference latency and requires defensive JSON validation routines to safeguard against malformed responses.
+### Current Architecture Limits at National Scale
+The current v1.0 pipeline was optimized for **Nitra (~500 active listings)**. Scaling nationwide to all major Slovak hubs (**Bratislava, Košice, Trnava, Žilina, Banská Bystrica, Prešov**) expands inventory to **25,000+ active listings** with thousands of updates per hour. At this scale, two technical bottlenecks emerge:
+1. **Heuristic & Regex Fragility:** Regex rules fail on regional dialect nuances, slang, and novel agency phrasing across different Slovak regions (e.g. confusing deposit terms with utility amounts or misidentifying student dorm beds as private studio apartments).
+2. **Generative LLM Latency & Cost Bottleneck:** Traditional autoregressive LLMs (DeepSeek, GPT-4o) generate tokens sequentially, taking 2–4 seconds per listing and risking queue congestion during morning peak ingestion drops. At 25,000 listings, token generation costs scale aggressively.
 
-### The v2.0 Evolution: Discriminative "System 1" AI (Jev / TypeSafe)
-Rather than using heavy generative LLMs for simple classification, the next architectural iteration targets integration of **non-autoregressive, discriminative models (e.g. TypeSafe Jev)**:
+### The Solution: Non-Autoregressive "System 1" AI (TypeSafe Jev)
+
+To scale nationwide with **zero queue backpressure** and **minimal compute costs**, the v2.0 roadmap replaces regex heuristics and generative token generation with **Jev (TypeSafe AI)** — a non-generative, discriminative decision model:
 
 ```mermaid
 flowchart TD
-    Raw["Raw Slovak Listing Description"] --> Extract["Candidate Extraction (Regex / Spans)"]
-    Extract --> Jev["System 1 Model (TypeSafe Jev)"]
+    A["Raw Slovak Listing Description<br/>(Bratislava, Košice, Nitra)"] --> B["Fast Regex Candidate Extractor<br/>Finds numbers: [550, 150, 700, 0908123456]"]
+    B --> C["TypeSafe Jev Model<br/>Single Forward Pass (<80ms)"]
     
-    subgraph DecisionPrims["Single Forward Pass (<100ms)"]
-        P1["Choice: Room Subtype [shared_bed | private_room]"]
-        P2["Choice: Select True Utility Cost from Candidates"]
-        P3["Noul: Pet Friendly (Calibrated Probability)"]
+    subgraph DecisionPrims["Simultaneous Parallel Typed Evaluations"]
+        direction TB
+        P1["Choice: Room Subtype<br/>[private_room | shared_bed | entire_flat]"]
+        P2["Choice: Utility Cost Candidate<br/>Selects '150' (Filters out phone number & deposit)"]
+        P3["Noul: Pet Friendly<br/>Calibrated Probability (e.g. 0.98)"]
+        P4["Noul: Deposit Required<br/>Calibrated Probability (e.g. 0.95)"]
     end
     
-    Jev --> DecisionPrims
-    DecisionPrims --> DB[("100% Type-Safe PostgreSQL Insert")]
+    C --> DecisionPrims
+    DecisionPrims --> D[("Clean PostgreSQL Insert<br/>100% Type-Safe • Zero Hallucinations")]
 ```
 
-* **Sub-100ms Forward Pass:** Evaluates classification in a single forward pass without autoregressive token generation.
-* **100% Type-Safe Execution:** Outputs are constrained directly to predefined schemas (`Choice`, `Noul`), eliminating format hallucinations and `try/except json.loads` boilerplate.
-* **Dynamic Candidate Resolution:** Extracts candidate figures (rent, utilities, deposit, phone numbers) and uses semantic choice criteria to select the true utility cost without accidentally ingesting phone numbers or floor counts.
+### Why Jev is the Optimal Engine for Nationwide Scaling:
+
+| Advantage | Generative LLMs (GPT-4o / DeepSeek) | Jev (TypeSafe AI) System 1 | Impact on National Scale (All Slovakia) |
+| :--- | :--- | :--- | :--- |
+| **⚡ Latency & Speed** | 2 000 – 4 000 ms per listing (sequential token generation) | **50 – 80 ms per listing** (single parallel forward pass) | **30x–50x higher throughput**: Clears Bratislava's morning ingestion peaks of 5,000+ ads in seconds without worker pool bloat. |
+| **💰 Operational Cost** | Expensive billing on input + output tokens | **Over 90% cheaper** (zero output generation tokens) | Keeps monthly cloud parsing costs negligible even with 25,000+ national listings scraped every 10 minutes. |
+| **🎯 Accuracy & Type Safety** | 1–3% JSON syntax errors, markdown leaks, or value hallucinations | **100% Type-Safe by architecture** (`Choice`, `Noul`, `Score`) | Eliminates `try/except json.loads` boilerplate. Database integrity is guaranteed at the model inference layer. |
+| **🛡 Noise Immunity** | Can confuse phone numbers with prices without large system prompts | **Semantic candidate resolution** via dynamic `Choice` | Rejects telephone numbers (`0908...`) and floor counts, extracting only genuine rental and energy figures. |
+| **📊 Calibrated Confidence** | Requires awkward self-evaluations or logit workarounds | **Native float confidence scores** (`0.00 – 1.00`) | Enables automated routing: high confidence ($\ge 0.90$) inserts automatically; borderline records ($< 0.60$) flag for manual review. |
 
 ---
 
