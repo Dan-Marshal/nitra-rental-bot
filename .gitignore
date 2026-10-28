@@ -6,3 +6,5 @@ __pycache__/
 .idea/
 .vscode/
 scratch/
+База_Nitra_Rental/
+*.csv
