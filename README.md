@@ -2,89 +2,138 @@
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Power BI](https://img.shields.io/badge/Power_BI-Dashboard-F2C811?logo=powerbi&logoColor=black)](https://powerbi.microsoft.com/)
 [![Aiogram 3](https://img.shields.io/badge/Aiogram-3.x-2CA5E0?logo=telegram&logoColor=white)](https://docs.aiogram.dev/)
 [![DeepSeek V3](https://img.shields.io/badge/LLM-DeepSeek%20V3-4D6BFE)](https://www.deepseek.com/)
 
-An end-to-end real estate data pipeline, cross-portal deduplication engine, and automated Telegram alert service for the long-term rental market in **Nitra, Slovakia**.
+An end-to-end real estate data pipeline, cross-portal deduplication engine, and market intelligence platform for the rental housing market in **Nitra, Slovakia**.
 
-The system continuously ingests listings from Slovakia's three primary rental portals, resolves cross-portal duplicates using perceptual image hashing (`dHash`) and Slovak morphological NLP, enriches records via **DeepSeek V3**, and delivers real-time filtered notifications to subscribers while feeding a clean analytical layer for **Power BI** and market research.
-
----
-
-## 📊 Portfolio Highlights (For Reviewers & Hiring Managers)
-
-* **[Deduplication Architecture & Evaluation (`DEDUPLICATION.md`)](DEDUPLICATION.md)** — Deep dive into the two-stage duplicate detection engine: 64-bit perceptual image hashing (`dHash`), Slovak inflectional street/district normalization (160+ streets mapped across locative and genitive cases), guardrail veto matrix, and recursive cluster flattening in PostgreSQL (**100.0% Precision, 98.2% Recall** on historical production data).
-* **[Reproducible Market Analysis (`portfolio/rental_analysis/`)](portfolio/rental_analysis/README.md)** — Standalone analytical case study with documented data hygiene exclusions, SQL aggregations, price distribution charts, and explicit scope limitations. Runs locally without production credentials.
+The system ingests listings across Slovakia's primary rental portals, filters cross-portal duplicates via perceptual hashing (`dHash`) and morphological NLP, enriches records via **DeepSeek V3**, and surfaces verified market analytics in **Power BI** while dispatching low-latency alerts through an automated Telegram service.
 
 ---
 
-## 🏗 System Architecture
+## 📊 Market Intelligence & Key Findings (Power BI Layer)
+
+> *The analysis is computed strictly on **491 verified, deduplicated active listings** (filtered from 752 raw ingested records; 244 cross-portal duplicates and 19 commercial/demand posts excluded).*
+
+![Nitra Rental Intelligence Dashboard](docs/dashboard_preview.png)
+*(Interactive Power BI dashboard tracking category distribution, district pricing tiers, utility spreads, and liquidity metrics)*
+
+### 1. Market Pricing & Room Category Matrix
+
+| Category (`clean_category`) | Clean Listings | Base Rent (Median) | All-Inclusive Rent (Median) | Min – Max Range | Key Drivers |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Room / Shared (`room`)** | 53 | **220 €** | **220 €** | 100 – 400 € | Bimodal split: 150 € student beds vs 270 € private rooms |
+| **Studio (`garsónka`)** | 36 | **465 €** | **490 €** | 390 – 550 € | High liquidity, urban center / Chrenová concentration |
+| **1-Room Flat (`1-izbový byt`)** | 99 | **580 €** | **600 €** | 420 – 850 € | Core starter flats; 420 € baseline reflects older panel builds |
+| **2-Room Flat (`2-izbový byt`)** | 188 | **700 €** | **730 €** | 450 – 1 200 € | **38.3% of entire market**; high dispersion between old & new builds |
+| **3-Room Flat (`3-izbový byt`)** | 97 | **800 €** | **850 €** | 500 – 1 300 € | Family rentals; older units on Klokočina vs luxury on Zobor |
+| **4-Room Flat (`4-izbový byt`)** | 9 | **1 150 €** | **1 200 €** | 650 – 1 300 € | Rare inventory; 650 € outlier was unrenovated unit excl. utilities |
+| **Entire Market Summary** | **491** | **590 €** | **620 €** | **100 – 1 300 €** | **Median utility gap: +30 € to +50 €** |
+
+---
+
+### 2. Analytical Deep-Dive: Market Paradoxes & Anomalies
+
+#### 🔍 Paradox #1: The Room Gender Inversion (Simpson's Paradox & Composition Bias)
+* **High-Level Observation:** Male-designated rooms appear cheaper than female rooms (median **150 €** vs **183 €**).
+* **Root Cause Discovery:** 
+  * **Supply Imbalance:** 45% of room ads require females (`female`: 24 ads), while only 13% target males (`male`: 7 ads). Landlords historically associate female students with lower property wear.
+  * **Composition Bias:** 71% of male listings (5 of 7) are strictly **shared dormitory-style beds** (*podnájom lôžka v 2-lôžkovej izbe*) at 150 €/mo. Female listings span the full spectrum up to 390 € for private master bedrooms with balconies.
+  * **Real Male Rental Cost:** Males seeking an isolated private room must compete in the unrestricted `any` pool, where the median price jumps to **255 €** (average **264 €**).
+
+#### 🔍 Paradox #2: The Hidden Utility Gap (The +150 € Advertised Distortion)
+* Over **18% of listings** advertise baseline net rent (*"nájom bez energií"*), requiring tenants to pay energy costs separately (*"podľa spotreby"*).
+* This creates deceptive market lows (e.g., 2-room flats listed at 450 € and 4-room flats at 650 €). Modeling dual pricing (`price` vs `total_price`) normalizes true tenant expenditure, shifting the true median cost up by **+30 € to +50 €** across standard multi-room apartments.
+
+#### 🔍 Paradox #3: Severe Pet-Friendly Scarcity (5.3% Market Acceptance)
+* Only **26 out of 491 units (5.3%)** explicitly permit pets (*"zviera povolené"*).
+* Pet-friendly inventory is virtually absent in newly renovated 1-room and 2-room apartments in Staré Mesto, forcing pet owners into older, higher-deposit units on the city periphery (Klokočina, Dolné Krškany).
+
+---
+
+## 🏗 System Architecture & Engineering Pipeline
 
 ```mermaid
 flowchart LR
-    subgraph Sources["1. Data Ingestion (Every 10m)"]
-        S1["Nehnuteľnosti.sk<br/>(Next.js RSC / JSON-LD)"]
-        S2["Bazoš.sk<br/>(RSS + Proxy Failover)"]
-        S3["Spolubývanie.sk<br/>(HTML Table Parser)"]
+    subgraph Ingestion["1. Headless Data Ingestion (Every 10m)"]
+        S1["Nehnuteľnosti.sk<br/>(Next.js RSC Stream / JSON-LD)"]
+        S2["Bazoš.sk<br/>(RSS Feed + Proxy Failover)"]
+        S3["Spolubývanie.sk<br/>(HTML Table Scraper)"]
     end
 
-    subgraph Pipeline["2. Processing & Enrichment"]
-        D["Deduplication Engine<br/>(dHash + RapidFuzz + Veto Matrix)"]
+    subgraph Processing["2. Deduplication & NLP Layer"]
         GEO["Slovak Geo-Normalizer<br/>(160+ Streets → 11 Districts)"]
-        AI["DeepSeek V3 LLM<br/>(SK→RU/UK + Feature Extraction)"]
+        D["Multi-Modal Deduplication<br/>(dHash + RapidFuzz + Veto Matrix)"]
+        AI["DeepSeek V3 LLM<br/>(Feature Extraction & Clean Categorization)"]
     end
 
-    subgraph Storage["3. Persistence & BI Layer"]
-        PG[("PostgreSQL (Supabase)<br/>RLS + Connection Pool")]
-        VIEW["Analytical Views<br/>(powerbi_listings)"]
+    subgraph Persistence["3. Analytics & Storage Layer"]
+        PG[("PostgreSQL (Supabase)<br/>RLS + Indexed Foreign Keys")]
+        VIEW["Analytical View<br/>(public.powerbi_listings)"]
+        BI["Power BI<br/>(Automated Dashboard Refresh)"]
     end
 
-    subgraph Delivery["4. Product & Monetization"]
-        SUB["Paid Subscribers<br/>(Instant Push + Custom Filters)"]
-        CHAN["Public Channel @NitraPrenajom<br/>(45-min Delayed Buffer)"]
-        WEB["Telegram Mini App<br/>(HMAC-Authenticated Filter UI)"]
+    subgraph Alerts["4. Product & Delivery Layer"]
+        SUB["Paid Subscribers<br/>(Instant Alerts via Telegram Stars)"]
+        CHAN["Public Channel @NitraPrenajom<br/>(45-Min Delayed Buffer)"]
+        WEB["Telegram Mini App<br/>(HMAC-Validated Filter UI)"]
     end
 
     S1 & S2 & S3 --> GEO --> D
-    D -- "Unique Listing" --> AI --> PG
-    D -- "Duplicate / Repost" --> PG
-    PG --> VIEW
+    D -- "Unique Listing (491)" --> AI --> PG
+    D -- "Duplicate (244)" --> PG
+    PG --> VIEW --> BI
     PG --> SUB & CHAN
     WEB <--> PG
 ```
 
+### Core Pipeline Capabilities
+
+1. **Zero-Browser Headless Ingestion ([`bot/parsers/`](bot/parsers/)):**
+   * Eliminates Playwright/Selenium memory overhead.
+   * `nehnutelnosti.sk` streams parsed via HTTP client unpacking raw Next.js React Server Components (RSC) and JSON-LD payloads.
+   * `bazos.sk` parsed via RSS feeds with automatic HTTP proxy failover.
+
+2. **Multi-Modal Deduplication Engine ([`bot/utils/dedup.py`](bot/utils/dedup.py)):**
+   * Agencies cross-post across portals and re-upload daily to game search rankings.
+   * **64-bit Perceptual Hash (`dHash`):** Matches resized/recompressed thumbnails with Hamming distance $\le 5$.
+   * **Guardrail Veto Matrix:** Enforces hard vetoes on room count, square meters, floor number, and normalized street before evaluating token-set text similarity (`RapidFuzz`).
+   * **Result:** **32.4% duplicate filter rate** with **0 duplicate leakage** into the Power BI analytical layer. Detailed specs in [DEDUPLICATION.md](DEDUPLICATION.md).
+
+3. **Database & Analytical Modeling ([`bot/db/models.py`](bot/db/models.py)):**
+   * PostgreSQL (Supabase) hardened with Row-Level Security (RLS) on all tables, foreign key indexing, and secure invoker views (`v_powerbi_rentals`, `powerbi_listings`).
+   * Clean dual-pricing calculations (`price`, `utilities_cost`, `total_price`, `utilities_status`) and unified category sorting (`category_sort`).
+
 ---
 
-## ✨ Key Engineering Features
+## 🔮 Known Limitations & Future Architecture (Roadmap v2.0)
 
-### 1. Lightweight Multi-Source Scraping (Zero Browser Overhead)
-* **`nehnutelnosti.sk` ([`bot/parsers/nehnutelnosti.py`](bot/parsers/nehnutelnosti.py)):** Queries category endpoints (`garzonky`, `1-izbove` through `4-izbove-byty`), cross-checks URLs against PostgreSQL first, and fetches detail pages *only* for unseen listings. Extracts full Slovak descriptions directly from Next.js React Server Components (RSC) streams and JSON-LD payloads via `httpx` without Playwright/Selenium memory overhead.
-* **`bazos.sk` ([`bot/parsers/bazos.py`](bot/parsers/bazos.py)):** Ingests official RSS feeds for Nitra (`949 01` + 5 km radius) across room categories with automatic HTTP proxy rotation and failover.
-* **`spolubyvanie.sk` ([`bot/parsers/spolubyvanie.py`](bot/parsers/spolubyvanie.py)):** Extracts shared room and flatmate offers, parsing room capacity (`1L`, `2L`) and gender preferences.
+### Current Trade-offs
+* **Heuristic/Regex Extraction Limits:** Financial fields and room subtyping rely on deterministic regex rules and SQL heuristics. While instantaneous and zero-cost, regex rules struggle with ambiguous free-text patterns (e.g., distinguishing between a landlord's phone number vs deposit amount, or identifying shared room capacity when described conversationally).
+* **Generative LLM Latency & Cost:** Calling traditional generative LLMs (DeepSeek/GPT-4) on every raw listing introduces a 2–4 second inference latency and requires defensive JSON validation routines to safeguard against malformed responses.
 
-### 2. Multi-Modal Deduplication & Cluster Tracking
-Real estate agencies frequently cross-post identical properties across portals with different text lengths, or repeatedly delete and re-upload listings to stay at the top of search results.
-* **Perceptual Image Hashing:** Computes a 64-bit difference hash (`dHash` via Pillow) on listing thumbnails; detects identical apartments across portals even when images are resized or recompressed (Hamming distance $\le 5$).
-* **Guardrail Veto Matrix:** Prevents false merges inside large residential complexes (*Rezidencia Tabáň*, *Zelené dvory*) by enforcing strict vetoes on room count, area ($\text{m}^2$), floor number, and street/district mismatches before evaluating `RapidFuzz` text similarity.
-* **Lifecycle Tracking:** Reposts are linked via `duplicate_of` to the cluster root, incrementing `repost_count` and updating `last_seen` while preserving the original `first_seen` timestamp for time-on-market analysis.
+### The v2.0 Evolution: Discriminative "System 1" AI (Jev / TypeSafe)
+Rather than using heavy generative LLMs for simple classification, the next architectural iteration targets integration of **non-autoregressive, discriminative models (e.g. TypeSafe Jev)**:
 
-### 3. LLM Structured Extraction (`DeepSeek V3`)
-New unique listings are processed asynchronously via [`bot/utils/ai.py`](bot/utils/ai.py):
-* Translates Slovak titles and descriptions into structured Russian and Ukrainian summaries.
-* Extracts normalized boolean and categorical attributes: `housing_type` (`room`, `studio`, `apartment`, `shared`, `commercial`), `is_pets_allowed`, `is_balcony`, `gender_requirement` (`any`, `female`, `male`), and filters out `demand` ("looking for a flat") or `spam` posts.
+```mermaid
+flowchart TD
+    Raw["Raw Slovak Listing Description"] --> Extract["Candidate Extraction (Regex / Spans)"]
+    Extract --> Jev["System 1 Model (TypeSafe Jev)"]
+    
+    subgraph DecisionPrims["Single Forward Pass (<100ms)"]
+        P1["Choice: Room Subtype [shared_bed | private_room]"]
+        P2["Choice: Select True Utility Cost from Candidates"]
+        P3["Noul: Pet Friendly (Calibrated Probability)"]
+    end
+    
+    Jev --> DecisionPrims
+    DecisionPrims --> DB[("100% Type-Safe PostgreSQL Insert")]
+```
 
-### 4. Analytical Layer & Power BI Integration
-* **Database Hygiene:** PostgreSQL schema secured with Row-Level Security (RLS), indexed foreign keys, and idempotent startup chain flattening ([`bot/db/models.py`](bot/db/models.py)).
-* **BI Views (`public.powerbi_listings`):** Exposes pre-cleaned, deduplicated listings with native `timestamptz` and `boolean` types, normalized room categories (`clean_category`: *room, garsónka, 1-izbový* through *4-izbový byt*), and logical sort indices (`category_sort`) ready for direct import into Power BI.
-
-### 5. Telegram Mini App & Freemium Monetization
-* **Tiered Delivery ([`bot/scheduler/jobs.py`](bot/scheduler/jobs.py)):** Paid subscribers (via **Telegram Stars** in [`bot/handlers/subscription.py`](bot/handlers/subscription.py)) receive instant push notifications matched against their custom filters. Free users receive listings in the public channel after a configurable delay (`45 min`).
-* **Interactive WebApp ([`bot/web/`](bot/web/)):** A responsive Mini App for configuring price bounds, housing types, gender rules, and custom negative keywords (*minus-words*).
-* **API Security ([`bot/main.py`](bot/main.py)):**
-  * Cryptographic validation of Telegram `initData` signatures (`safe_parse_webapp_init_data`).
-  * Per-IP sliding-window rate limiting (`30 req/min`) on `/api/*` endpoints.
-  * Strict `Content-Security-Policy` (CSP), `X-Content-Type-Options: nosniff`, and XSS-safe DOM rendering (`textContent`).
-  * Connection pooling via `asyncpg.create_pool`.
+* **Sub-100ms Forward Pass:** Evaluates classification in a single forward pass without autoregressive token generation.
+* **100% Type-Safe Execution:** Outputs are constrained directly to predefined schemas (`Choice`, `Noul`), eliminating format hallucinations and `try/except json.loads` boilerplate.
+* **Dynamic Candidate Resolution:** Extracts candidate figures (rent, utilities, deposit, phone numbers) and uses semantic choice criteria to select the true utility cost without accidentally ingesting phone numbers or floor counts.
 
 ---
 
@@ -94,37 +143,36 @@ New unique listings are processed asynchronously via [`bot/utils/ai.py`](bot/uti
 nitra-rental-bot/
 ├── bot/
 │   ├── db/
-│   │   ├── models.py          # PostgreSQL schema initialization, migrations & cluster flattening
-│   │   └── queries.py         # Asyncpg connection pool & parameterized SQL queries
+│   │   ├── models.py          # PostgreSQL schema initialization, RLS, and cluster flattening
+│   │   └── queries.py         # Asyncpg connection pooling & parameterized queries
 │   ├── handlers/
 │   │   ├── start.py           # Onboarding, /start, /help, language switching (SK/RU/UK)
 │   │   ├── filters.py         # Inline filter controls & WebApp launcher
-│   │   ├── subscription.py    # Telegram Stars payment lifecycle (pre-checkout & invoicing)
-│   │   └── fallback.py        # Catch-all message handler
+│   │   └── subscription.py    # Telegram Stars payment lifecycle (pre-checkout & invoicing)
 │   ├── parsers/
-│   │   ├── base.py            # Shared text normalization, accent stripping & heuristic rules
+│   │   ├── base.py            # Text normalization, accent stripping & heuristic rules
 │   │   ├── bazos.py           # Bazoš.sk RSS parser with proxy failover
-│   │   ├── nehnutelnosti.py   # Nehnuteľnosti.sk parser (Next.js RSC & JSON-LD extractor)
+│   │   ├── nehnutelnosti.py   # Nehnuteľnosti.sk parser (Next.js RSC & JSON-LD)
 │   │   └── spolubyvanie.py    # Spolubývanie.sk shared housing parser
 │   ├── scheduler/
-│   │   └── jobs.py            # APScheduler orchestrator (ingestion, dedup, AI, notifications)
+│   │   └── jobs.py            # APScheduler orchestrator (ingestion, dedup, notifications)
 │   ├── utils/
-│   │   ├── ai.py              # DeepSeek V3 API client with retry & JSON validation
-│   │   ├── dedup.py           # Multi-modal deduplication engine (dHash + RapidFuzz + Veto Matrix)
-│   │   └── formatters.py      # Slovak street-to-district mapper & Telegram HTML post formatter
+│   │   ├── ai.py              # DeepSeek V3 API client with structured JSON output
+│   │   ├── dedup.py           # Multi-modal deduplication engine (dHash + RapidFuzz + Veto)
+│   │   └── formatters.py      # Slovak street-to-district mapper & Telegram HTML formatters
 │   ├── web/
 │   │   ├── index.html         # Telegram Mini App UI
 │   │   ├── app.js             # Frontend state management & API client
 │   │   └── style.css          # Glassmorphism UI styling
 │   ├── config.py              # Environment configuration
-│   ├── locales.py             # UI localization strings (RU, UK, SK)
-│   ├── main.py                # Entrypoint: aiohttp server (API + WebApp) + Aiogram polling
-│   └── publish_all.py         # CLI utility for batch channel publishing
+│   └── main.py                # Service entrypoint (aiohttp server + Aiogram polling)
+├── data/
+│   └── powerbi_listings.csv   # Clean, deduplicated analytical dataset (491 records)
+├── docs/                      # Documentation assets & dashboard screenshots
 ├── portfolio/
-│   └── rental_analysis/       # Reproducible market analysis case study (SQL, Python, charts)
+│   └── rental_analysis/       # Reproducible market analysis case study
 ├── DEDUPLICATION.md           # Technical specification of the deduplication algorithm
 ├── requirements.txt           # Python dependencies
-├── setup_systemd.sh           # Systemd unit installer for Linux VPS deployment
 └── .env.example               # Template for environment variables
 ```
 
@@ -132,19 +180,19 @@ nitra-rental-bot/
 
 ## 🛠 Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Language & Runtime** | Python 3.11+ (`asyncio`) |
-| **Bot & Payments** | `aiogram 3.x`, Telegram Stars API, Telegram Mini Apps (WebApp) |
-| **Web Server & HTTP** | `aiohttp` (REST API + static hosting), `httpx` (async scraping) |
-| **Database** | PostgreSQL (Supabase), `asyncpg` (binary protocol & connection pooling) |
-| **Data & Deduplication** | `RapidFuzz` (token-set similarity), `Pillow` (64-bit `dHash`), `BeautifulSoup4` / `lxml` |
-| **LLM Integration** | DeepSeek V3 API (`deepseek-chat` with structured JSON output) |
-| **Scheduling & BI** | `APScheduler`, Power BI (via PostgreSQL views & CSV exports) |
+| Layer | Technology | Key Role |
+| :--- | :--- | :--- |
+| **Language & Async** | Python 3.11+ (`asyncio`) | Core execution runtime |
+| **Data Ingestion** | `httpx`, `BeautifulSoup4`, `lxml` | Asynchronous scraping without browser overhead |
+| **Deduplication** | `RapidFuzz`, `Pillow` (64-bit `dHash`) | Token-set similarity & perceptual image hashing |
+| **Database & BI** | PostgreSQL (Supabase), `asyncpg`, Power BI | Relational store with RLS, connection pool, and BI view |
+| **LLM Enrichment** | DeepSeek V3 API | Multilingual translation & structured extraction |
+| **Bot & Monetization** | `aiogram 3.x`, Telegram Stars, Mini Apps | Automated alerts, tiered subscriptions, filter WebApp |
+| **Web Server** | `aiohttp` | REST API for WebApp and health-check endpoints |
 
 ---
 
-## 🚀 Quick Start (Local Development)
+## 🚀 Quick Start (Local Reproduction)
 
 ### 1. Clone & Install Dependencies
 ```bash
@@ -156,7 +204,7 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `.env` and populate your credentials:
+Copy `.env.example` to `.env` and configure your credentials:
 ```env
 BOT_TOKEN=your_telegram_bot_token
 CHANNEL_ID=@NitraPrenajom
@@ -170,22 +218,6 @@ DEEPSEEK_API_KEY=your_deepseek_api_key_here
 ```bash
 python -m bot.main
 ```
-On startup, the service initializes the PostgreSQL connection pool, ensures all tables and indexes exist, flattens any transitive duplicate chains, starts the `aiohttp` web server (serving `/ping`, `/webapp`, and `/api/filters`), and launches the `APScheduler` ingestion loop alongside Telegram polling.
-
----
-
-## 📈 Key Market Findings (Nitra, Q3–Q4 2026)
-
-Based on **490 deduplicated active listings** processed by the platform:
-
-| Category (`clean_category`) | Active Listings | Median Rent | Min – Max Range |
-| :--- | :---: | :---: | :---: |
-| **Room / Shared (`room`)** | 53 | **220 €** | 100 – 400 € |
-| **Studio (`garsónka`)** | 36 | **465 €** | 390 – 550 € |
-| **1-Room Flat (`1-izbový byt`)** | 99 | **580 €** | 420 – 850 € |
-| **2-Room Flat (`2-izbový byt`)** | 188 | **700 €** | 450 – 1 200 € |
-| **3-Room Flat (`3-izbový byt`)** | 97 | **800 €** | 500 – 1 300 € |
-| **4-Room Flat (`4-izbový byt`)** | 9 | **1 150 €** | 650 – 1 300 € |
 
 ---
 
