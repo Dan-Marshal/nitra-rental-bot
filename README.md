@@ -41,18 +41,21 @@ A common assumption in Slovakia is that private listings on free classifieds (`B
   * **1-Room Flats (`1-izbový byt`):** **580 €** on Bazoš ($n=49$) vs. **580 €** on Nehnuteľnosti ($n=51$).
   * **2-Room Flats (`2-izbový byt`):** **750 €** on Bazoš ($n=91$) vs. **750 €** on Nehnuteľnosti ($n=100$).
 * **Why the Overall Median Lies:** The 65 € gap is caused entirely by listing composition. Real estate agencies on paid `Nehnuteľnosti.sk` rarely list cheap studios (`garsónka`: only **2 ads** vs. **34 ads** on Bazoš), while posting nearly twice as many larger `3-izbový` apartments (**62 ads** vs. **36 ads**).
+* **Takeaway:** Searching only on `Bazoš.sk` hoping to save money is pointless for 1-room and 2-room apartments. However, for budget studios (`garsónka`), `Bazoš.sk` is essential since it holds **94% of total market supply** in that segment.
 
 #### 🔍 2. Small Price Gap Between `2-izbový` and `3-izbový` Flats (+170 € vs. +50 €)
 In Slovak real estate, room counts include the living room (`1-izbový` = 1 main room; `2-izbový` = 1 bedroom + living room; `3-izbový` = 2 bedrooms + living room).
 * Moving from a `1-izbový` (**580 €**) to a `2-izbový` (**750 €**) to get a separate bedroom adds **+170 €/mo (+29.3%)** at the median.
 * Moving from a `2-izbový` (**750 €**) to a `3-izbový` (**800 €**) for a second bedroom and larger floor area adds only **+50 €/mo (+6.7%)**.
 * High demand for `2-izbový` apartments (the largest segment at **38.5% of supply**) pushes their prices close to `3-izbový` units in residential districts like Klokočina and Chrenová.
+* **Takeaway (Tenant Unit Economics):** Renting a `2-izbový` flat solo or as a couple offers poor value relative to space. The optimal value-for-money strategy for two students or colleagues is sharing a `3-izbový` flat (each gets an isolated bedroom + shared living room): paying just +50–100 € more for the apartment brings the cost to **~400 € per person**, compared to **580 €** for a solo `1-izbový` flat.
 
 #### 🔍 3. Reposting & Duplicate Rates by Source (32.4% Overall)
 Out of 752 scraped ads, the deduplication engine flagged **244 duplicates**, with sharp differences across portals:
 * **`Spolubývanie.sk` — 62.5% duplicates** (65 of 104 ads are repeated reposts of the same rooms).
 * **`Nehnuteľnosti.sk` — 29.4% duplicates** (96 of 327 ads; multiple agencies listing the same property).
 * **`Bazoš.sk` — 25.9% duplicates** (84 of 324 ads; landlords deleting and re-uploading listings to bump them to the top of search results).
+* **Product Impact:** Without a deduplication engine, users waste a third of their time viewing the same apartments reposted by different agents, while market analytics become skewed toward multi-listed agency properties on `Nehnuteľnosti.sk`.
 
 ---
 
