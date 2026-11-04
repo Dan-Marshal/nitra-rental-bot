@@ -1063,6 +1063,18 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
         if rent_cands:
             effective_listed_price = rent_cands[0]
 
+    # Sanity guard: detect "price per person" / "per student" masquerading as whole apartment rent
+    norm_all = det.get("norm_all", "")
+    if subtype in ("2_izb", "3_izb", "4_izb", "5_plus_izb") and effective_listed_price < 450:
+        m_full = re.search(r"(?:alebo|spolu|cely\s+byt\s+(?:za)?)\s*(\d{3,4})\s*(?:eur|€)", norm_all)
+        if m_full:
+            full_price = int(m_full.group(1))
+            if full_price >= 500:
+                effective_listed_price = full_price
+        elif any(k in norm_all for k in ("osoba/mesiac", "osoba / mesiac", "za osobu", "na osobu", "za studenta", "pre studentov", "partiu")):
+            subtype = "bed_in_room"
+            db_housing_type = "shared"
+
     base_rent = effective_listed_price
     utilities_fee = util_amount  # Strictly None (SQL NULL) when not stated as a number
     total_monthly_price = effective_listed_price if effective_listed_price > 0 else None
