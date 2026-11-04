@@ -789,6 +789,19 @@ async def call_jev_classifier(
                     "bed_in_room": "Renting only a bed or spot inside a room shared with another roommate (miesto v 2-lôžkovej izbe, 2L/3L izba, lôžko v izbe).",
                 },
             },
+            "price_scope": {
+                "type": "choice",
+                "instructions": (
+                    "Determine whether the listed price ({listed_price_eur} €) is the total rental price "
+                    "for the entire property, or if it is a price per person, per student, or per bed. "
+                    "For example, if an ad for a 2/3/4-room flat lists 220 € or 250 € in the price box, but writes "
+                    "'220 eur/osoba/mesiac' or 'vhodné pre 4 študentov', the listed price is 'per_person'."
+                ),
+                "criteria": {
+                    "total_rent": "The listed price is the full monthly rent for the entire apartment, house, studio, or private room.",
+                    "per_person": "The listed price is stated per person, per student, or per bed (za osobu, na osobu, za lôžko, pre jedného študenta), while the entire flat costs more or is shared among multiple people.",
+                },
+            },
             "building_type": {
                 "type": "choice",
                 "instructions": (
@@ -930,6 +943,7 @@ async def call_jev_classifier(
                     "classification": _extract_jev_choice(answers, "classification", 0.50),
                     "property_kind": _extract_jev_choice(answers, "property_kind", 0.50),
                     "room_or_spot": _extract_jev_choice(answers, "room_or_spot", 0.50),
+                    "price_scope": _extract_jev_choice(answers, "price_scope", 0.50),
                     "building_type": _extract_jev_choice(answers, "building_type", 0.55),
                     "utilities": _extract_jev_choice(answers, "utilities", 0.55),
                     "deposit": _extract_jev_choice(answers, "deposit", 0.55),
@@ -1063,17 +1077,52 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
         if rent_cands:
             effective_listed_price = rent_cands[0]
 
-    # Sanity guard: detect "price per person" / "per student" masquerading as whole apartment rent
+    # Sanity guard & JEV price_scope: detect "price per person" / "per student" masquerading as whole apartment rent
     norm_all = det.get("norm_all", "")
-    if subtype in ("2_izb", "3_izb", "4_izb", "5_plus_izb") and effective_listed_price < 450:
-        m_full = re.search(r"(?:alebo|spolu|cely\s+byt\s+(?:za)?)\s*(\d{3,4})\s*(?:eur|€)", norm_all)
-        if m_full:
-            full_price = int(m_full.group(1))
-            if full_price >= 500:
-                effective_listed_price = full_price
-        elif any(k in norm_all for k in ("osoba/mesiac", "osoba / mesiac", "za osobu", "na osobu", "za studenta", "pre studentov", "partiu")):
+    jev_price_scope = jev.get("price_scope")
+
+    is_per_person_indicated = (jev_price_scope == "per_person") or (
+        subtype in ("2_izb", "3_izb", "4_izb", "5_plus_izb")
+        and effective_listed_price < 450
+        and any(
+            k in norm_all
+            for k in (
+                "osoba/mesiac",
+                "osoba / mesiac",
+                "za osobu",
+                "na osobu",
+                "za studenta",
+                "na studenta",
+                "pre studentov",
+                "pre 1 studenta",
+                "partiu",
+                "lozka",
+                "lozko",
+            )
+        )
+    )
+
+    if is_per_person_indicated:
+        # Check if the description provides the full whole-apartment price (e.g. 'Byt je pre štyroch/ 220 eur/ osoba/ mesiac alebo 880eur/ mesiac')
+        m_full = re.search(
+            r"(?:alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\s*(\d{3,4})\s*(?:eur|€)",
+            norm_all,
+        )
+        if m_full and int(m_full.group(1)) >= 450:
+            effective_listed_price = int(m_full.group(1))
+        else:
+            # If no full-flat price is provided, this is a student bed or shared spot, NOT an entire apartment
             subtype = "bed_in_room"
             db_housing_type = "shared"
+            rooms_total = None
+    elif subtype in ("2_izb", "3_izb", "4_izb", "5_plus_izb") and effective_listed_price < 450:
+        # Fallback check if text explicitly has a higher full-flat price
+        m_full = re.search(
+            r"(?:alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\s*(\d{3,4})\s*(?:eur|€)",
+            norm_all,
+        )
+        if m_full and int(m_full.group(1)) >= 450:
+            effective_listed_price = int(m_full.group(1))
 
     base_rent = effective_listed_price
     utilities_fee = util_amount  # Strictly None (SQL NULL) when not stated as a number
@@ -1186,6 +1235,7 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
 
     return {
         "classification": classification,
+        "price_scope": jev_price_scope or ("per_person" if is_per_person_indicated else "total_rent"),
         "housing_type": db_housing_type,
         "subtype": subtype,
         "room_layout": room_layout,
