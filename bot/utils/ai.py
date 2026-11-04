@@ -145,6 +145,9 @@ TAG_LIBRARY = {
             "deposit": "🔒 Залог (депозит)",
             "availability": "📅 Заселение",
             "furnished": "🛋️ Мебель",
+            "specs": "🏢 Характеристики",
+            "floor": "🏢 Этаж",
+            "condition": "🛠️ Состояние",
             "amenities": "✨ Удобства",
             "suitable": "👥 Подходит для",
         },
@@ -248,6 +251,9 @@ TAG_LIBRARY = {
             "deposit": "🔒 Застава",
             "availability": "📅 Заселення",
             "furnished": "🛋️ Меблі",
+            "specs": "🏢 Характеристики",
+            "floor": "🏢 Поверх",
+            "condition": "🛠️ Стан",
             "amenities": "✨ Зручності",
             "suitable": "👥 Підходить для",
         },
@@ -1288,14 +1294,25 @@ def render_from_tags(tags: dict, lang: str = "ru") -> tuple[str, str]:
 
     # 🛋️ Furniture, Condition & Floor
     furn_parts = []
-    if tags.get("furnished") in lib["furnished"]:
+    has_furn = tags.get("furnished") in lib["furnished"]
+    has_cond = tags.get("condition") in lib["condition_full"]
+    has_floor = bool(tags.get("floor"))
+    if has_furn:
         furn_parts.append(lib["furnished"][tags["furnished"]])
-    if tags.get("condition") in lib["condition_full"]:
+    if has_cond:
         furn_parts.append(lib["condition_full"][tags["condition"]])
-    if tags.get("floor"):
+    if has_floor:
         furn_parts.append(lib["floor_fmt"].format(floor=tags["floor"]))
     if furn_parts:
-        lines.append(f"{labels['furnished']}: {' • '.join(furn_parts)}")
+        if has_furn:
+            spec_label = labels["furnished"]
+        elif has_cond and has_floor:
+            spec_label = labels["specs"]
+        elif has_cond:
+            spec_label = labels["condition"]
+        else:
+            spec_label = labels["floor"]
+        lines.append(f"{spec_label}: {' • '.join(furn_parts)}")
 
     # ✨ Amenities
     am_labels = [lib["amenities"][a] for a in tags.get("amenities", []) if a in lib["amenities"]]

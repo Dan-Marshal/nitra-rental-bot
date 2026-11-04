@@ -192,7 +192,7 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
     gender_label_key = f"gender_{gender_req}_label"
     gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
 
-    has_structured_desc = has_ai_title or any(k in desc_clean for k in ("⚡", "🔒", "📅", "🛋️", "✨", "👥", "💡", "•"))
+    has_structured_desc = has_ai_title or any(k in desc_clean for k in ("⚡", "🔒", "📅", "🛋️", "🏢", "🛠️", "✨", "👥", "💡", "•"))
     if not desc_clean:
         desc_section = ""
     elif not has_structured_desc:
