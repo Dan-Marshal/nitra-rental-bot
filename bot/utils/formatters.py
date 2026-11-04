@@ -5,7 +5,7 @@ import re
 from aiogram import Bot
 from bot.locales import LOCALES
 from bot.parsers.base import strip_accents
-from bot.utils.dedup import get_listing_streets_and_districts
+from bot.utils.dedup import get_listing_streets_and_districts, get_street_info
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ STREET_TO_NEIGHBORHOOD = {
 
 def detect_neighborhood(title: str, description: str, location: str) -> str | None:
     """Scans location, title, and description (in priority order) for known Nitra neighborhoods,
-    falling back to known street mappings."""
+    falling back to nitra_streets.json (713 OSM streets) and curated street mappings."""
     # 1. Direct explicit neighborhood check (location -> title -> description)
     for part in (location or "", title or "", description or ""):
         for name, rx in NEIGHBORHOOD_PATTERNS:
@@ -83,6 +83,9 @@ def detect_neighborhood(title: str, description: str, location: str) -> str | No
     # 2. Fallback: derive neighborhood from recognized street
     _, streets = get_listing_streets_and_districts(title, description, location)
     for s in streets:
+        info = get_street_info(s)
+        if info and info.get("neighborhood"):
+            return info["neighborhood"]
         if s in STREET_TO_NEIGHBORHOOD:
             return STREET_TO_NEIGHBORHOOD[s]
 
@@ -145,25 +148,37 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
     if lang not in LOCALES:
         lang = "ru"
 
-    price = l.get("price", 0)
+    price = l.get("price") or 0
     location = html.escape(l.get("location") or "Nitra")
     source = html.escape((l.get("source") or "web").capitalize())
     url = l.get("url", "")
 
     # Pick localized title & description from AI translations or fall back to Slovak original
-    if lang == "ru" and l.get("title_ru") and l.get("description_ru"):
-        title = html.escape(l["title_ru"])
-        desc_clean = html.escape(l["description_ru"])
-    elif lang == "uk" and l.get("title_uk") and l.get("description_uk"):
-        title = html.escape(l["title_uk"])
-        desc_clean = html.escape(l["description_uk"])
-    else:
-        title = html.escape(l.get("title") or "")
-        desc = l.get("description") or ""
+    title = ""
+    desc_clean = ""
+    has_ai_title = False
+    if lang == "ru":
+        if l.get("title_ru"):
+            title = html.escape(l["title_ru"])
+            has_ai_title = True
+        if l.get("description_ru"):
+            desc_clean = html.escape(l["description_ru"])
+    elif lang == "uk":
+        if l.get("title_uk"):
+            title = html.escape(l["title_uk"])
+            has_ai_title = True
+        if l.get("description_uk"):
+            desc_clean = html.escape(l["description_uk"])
+
+    if not title:
+        title = html.escape(html.unescape(l.get("title") or ""))
+
+    if not desc_clean and not has_ai_title:
+        desc = html.unescape(l.get("description") or "")
         desc_clean = html.escape(" ".join(desc.split()))
         max_desc_len = 250 if is_channel else 200
         if len(desc_clean) > max_desc_len:
-            desc_clean = desc_clean[:max_desc_len] + "..."
+            desc_clean = desc_clean[:max_desc_len] + "..." 
 
     ht_label = housing_type_to_lang(l.get("housing_type", ""), lang)
     
@@ -172,13 +187,15 @@ def format_listing_message(l: dict, lang: str = "ru", is_channel: bool = False, 
     no_price_label = "Договорная" if lang == "ru" else ("Договірна" if lang == "uk" else "Dohodou")
     price_str = f"{price} € / {price_suffix}" if price > 0 else no_price_label
 
-    region = detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
+    region = l.get("neighborhood") or detect_neighborhood(l.get("title", ""), l.get("description", ""), l.get("location", ""))
     gender_req = "female" if l.get("girls_only") == 1 else (l.get("gender_requirement") or "any")
     gender_label_key = f"gender_{gender_req}_label"
     gender_str = LOCALES[lang].get(gender_label_key, LOCALES[lang].get("gender_any_label", "Для всех 🚻"))
 
-    has_structured_desc = any(k in desc_clean for k in ("⚡", "🔒", "📅", "🛋️", "✨", "👥", "💡", "•"))
-    if not has_structured_desc:
+    has_structured_desc = has_ai_title or any(k in desc_clean for k in ("⚡", "🔒", "📅", "🛋️", "✨", "👥", "💡", "•"))
+    if not desc_clean:
+        desc_section = ""
+    elif not has_structured_desc:
         desc_section = f"📝 <b>{LOCALES[lang]['field_desc']}:</b>\n<i>{desc_clean}</i>\n\n"
     else:
         desc_body = format_structured_bullets(desc_clean)

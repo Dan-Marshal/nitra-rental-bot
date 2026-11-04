@@ -13,7 +13,7 @@ The system collects listings from three major Slovak real estate portals, filter
 
 ## 📊 Market Analysis & Key Findings (Power BI)
 
-All metrics below are based on **491 verified, unique rental listings** (filtered from 752 raw scraped ads after removing **244 duplicate reposts** and 19 commercial/wanted ads).
+All metrics below are based on **491 unique rental listings** (filtered from 752 raw scraped ads after removing **244 duplicate reposts** and 17 commercial/wanted ads: 752 − 244 − 17 = 491).
 
 ![Nitra Rental Dashboard](docs/dashboard_preview.png)
 
@@ -34,14 +34,14 @@ All metrics below are based on **491 verified, unique rental listings** (filtere
 
 ### 2. Key Market Insights
 
-#### 🔍 1. Bazoš vs. Nehnuteľnosti Price Myth (Simpson's Paradox)
+#### 🔍 1. Bazoš vs. Nehnuteľnosti Price Myth (Sample Composition Disparity)
 A common assumption in Slovakia is that private listings on free classifieds (`Bazoš.sk`) are cheaper than agency listings on paid portals (`Nehnuteľnosti.sk`).
 * **Overall Aggregate:** Across all listings, the median rent on `Bazoš.sk` is **635 €**, compared to **700 €** on `Nehnuteľnosti.sk` (appearing 65 € cheaper).
 * **Category-Level Reality:** When broken down by identical apartment types (`total_price`), the price difference disappears completely:
   * **1-Room Flats (`1-izbový byt`):** **580 €** on Bazoš ($n=49$) vs. **580 €** on Nehnuteľnosti ($n=51$).
-  * **2-Room Flats (`2-izbový byt`):** **750 €** on Bazoš ($n=91$) vs. **750 €** on Nehnuteľnosti ($n=100$).
-* **Why the Overall Median Lies:** The 65 € gap is caused entirely by listing composition. Real estate agencies on paid `Nehnuteľnosti.sk` rarely list cheap studios (`garsónka`: only **2 ads** vs. **34 ads** on Bazoš), while posting nearly twice as many larger `3-izbový` apartments (**62 ads** vs. **36 ads**).
-* **Takeaway:** Searching only on `Bazoš.sk` hoping to save money is pointless for 1-room and 2-room apartments. However, for budget studios (`garsónka`), `Bazoš.sk` is essential since it holds **94% of total market supply** in that segment.
+  * **2-Room Flats (`2-izbový byt`):** **750 €** on Bazoš ($n=90$) vs. **750 €** on Nehnuteľnosti ($n=99$).
+* **Why the Overall Median Lies:** The 65 € gap is caused entirely by listing composition. Real estate agencies on paid `Nehnuteľnosti.sk` rarely list budget housing (`garsónka`: only **2 ads** vs. **34 ads** on Bazoš; `room`: only **3 ads** vs. **15 ads** on Bazoš). In total, low-cost units make up **21.6% of Bazoš supply** vs. just **2.2% of Nehnuteľnosti**, while `Nehnuteľnosti.sk` lists nearly twice as many larger `3-izbový+` apartments (**74 ads** vs. **39 ads**).
+* **Takeaway:** Searching only on `Bazoš.sk` hoping to save money is pointless for standard 1-room and 2-room flats. However, for budget rooms and studios (`garsónka`), `Bazoš.sk` is essential since it holds the overwhelming majority of entry-level inventory.
 
 #### 🔍 2. Small Price Gap Between `2-izbový` and `3-izbový` Flats (+170 € vs. +50 €)
 In Slovak real estate, room counts include the living room (`1-izbový` = 1 main room; `2-izbový` = 1 bedroom + living room; `3-izbový` = 2 bedrooms + living room).

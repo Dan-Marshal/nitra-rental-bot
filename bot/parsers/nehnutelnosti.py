@@ -90,12 +90,17 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     
                     # 2. Price
                     text_content = common.text
-                    price_matches = re.findall(r'(\d[\d\s]*)\s*€', text_content)
+                    price_matches = re.findall(r'(?<!\d)(\d{1,2}[ \t\xa0]\d{3}|\d{2,4})\s*€', text_content)
                     prices = []
                     for p in price_matches:
-                        val = int(p.replace(" ", "").replace("\xa0", ""))
-                        if val > 10:
-                            prices.append(val)
+                        try:
+                            clean_digits = re.sub(r'[^\d]', '', p)
+                            if clean_digits:
+                                val = int(clean_digits)
+                                if 10 < val <= 3500:
+                                    prices.append(val)
+                        except (ValueError, TypeError):
+                            continue
                     price = prices[0] if prices else 0
                     
                     # Price filters

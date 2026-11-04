@@ -43,6 +43,36 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS neighborhood TEXT DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_hash TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS tags_json JSONB DEFAULT NULL")
+        await conn.execute("""
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_name = 'listings' AND column_name = 'tags_json' AND data_type = 'text'
+                ) THEN
+                    ALTER TABLE listings
+                    ALTER COLUMN tags_json TYPE JSONB
+                    USING CASE WHEN tags_json IS NULL OR tags_json = '' THEN NULL ELSE tags_json::jsonb END;
+                END IF;
+            END $$;
+        """)
+
+        # Zillow / RESO Data Dictionary structured property & financial columns
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS subtype TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS building_type TEXT DEFAULT 'apartment_building'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS rooms_total INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS area_m2 INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS floor INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS street TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS utilities_status TEXT DEFAULT 'unknown'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS utilities_fee INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS total_monthly_price INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS deposit_status TEXT DEFAULT 'unknown'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS deposit_amount INTEGER DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS pets_policy TEXT DEFAULT 'unknown'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS furnished_status TEXT DEFAULT 'unknown'")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS property_condition TEXT DEFAULT 'unknown'")
 
         # 2. Table: users
         await conn.execute("""
@@ -94,6 +124,9 @@ async def init_db(db_path: str):
         # Performance indexes
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_published_channel ON listings(published_channel, first_seen)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_duplicate ON listings(is_duplicate, first_seen)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_tags_gin ON listings USING gin (tags_json)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_subtype ON listings(subtype)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_neighborhood ON listings(neighborhood)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")
 

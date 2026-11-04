@@ -64,12 +64,12 @@ def detect_housing_type(title: str, description: str) -> str:
     if any(k in text for k in ["samostatna izba", "nepriechodna izba", "prenajom izby", "volna izba"]):
         return "room"
         
-    # Check for studio
-    if any(k in text for k in ["garsonka", "1-garsonka", "garsónk"]):
+    # Check for studio / 1-room flat
+    if any(k in text for k in ["garsonka", "garzonka", "1-garsonka", "garsónk", "1-izbovy", "1 izbovy", "1,5-izbovy", "1.5-izbovy", "jednoizbov"]):
         return "studio"
         
-    # Check for apartment
-    if any(k in text for k in ["1-izbovy", "2-izbovy", "3-izbovy", "1 izbovy", "2 izbovy", "3 izbovy", "byt", "apartman"]):
+    # Check for 2+ room apartment
+    if any(k in text for k in ["2-izbovy", "3-izbovy", "4-izbovy", "2 izbovy", "3 izbovy", "4 izbovy", "dvojizbov", "trojizbov", "byt", "apartman"]):
         return "apartment"
         
     # Specific fallback rules

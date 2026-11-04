@@ -86,7 +86,7 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
         all_listings = []
         
         parsers = [
-            ("Bazos", lambda: fetch_bazos()),
+            ("Bazos", lambda: fetch_bazos(db_path)),
             ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path)),
             ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path))
         ]
@@ -130,7 +130,7 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                     logger.debug(f"Could not compute image_hash for {l.get('url')}: {img_err}")
             l["image_hash"] = image_hash
 
-            # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio
+            # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio + Jev Top-15
             is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
                 db_path=db_path,
                 source=l.get("source", ""),
@@ -163,20 +163,26 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
             inserted = await queries.add_listing(db_path, l)
             if inserted:
                 new_count += 1
-                # Run DeepSeek AI to analyze listing
+                # Run TypeSafe AI (Jev) + Regex stitcher to analyze listing
                 try:
-                    ai_data = await analyze_listing_with_ai(l["title"], l["description"])
+                    ai_data = await analyze_listing_with_ai(
+                        l["title"],
+                        l["description"],
+                        price=l.get("price", 0),
+                        location=l.get("location", ""),
+                        source=l.get("source", ""),
+                    )
                     if ai_data:
                         await queries.update_listing_ai_data(db_path, l["url"], ai_data)
                         # Update local item dict so notifications sent right after this use translated fields
                         l.update(ai_data)
-                        l["is_pets_allowed"] = 1 if ai_data.get("pets_allowed") else 0
-                        l["is_balcony"] = 1 if ai_data.get("has_balcony") else 0
+                        if ai_data.get("base_rent"):
+                            l["price"] = ai_data["base_rent"]
                         l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
                         if "housing_type" in ai_data:
                             l["housing_type"] = ai_data["housing_type"]
                 except Exception as ai_err:
-                    logger.error(f"Failed to process listing {l.get('url')} with DeepSeek: {ai_err}")
+                    logger.error(f"Failed to process listing {l.get('url')} with Jev AI: {ai_err}")
                 
         logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
         
@@ -219,29 +225,6 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
         if price > 1000:
             await queries.mark_published(db_path, l["id"])
             logger.info(f"Listing ID {l['id']} price ({price} €) exceeds channel limit (1000 €). Marked published and skipped.")
-            continue
-
-        # Last-mile dedup: re-check against all older listings right before posting
-        try:
-            is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
-                db_path=db_path,
-                source=l.get("source", ""),
-                title=l.get("title", ""),
-                description=l.get("description", ""),
-                price=price,
-                location=l.get("location", ""),
-                before_id=l["id"],
-                image_url=l.get("image_url", ""),
-                image_hash=l.get("image_hash"),
-            )
-        except Exception as dedup_err:
-
-            logger.error(f"Pre-publish dedup check failed for listing ID {l['id']}: {dedup_err}. Postponed.")
-            continue
-        if is_dup and orig_id and orig_id != l["id"]:
-            await queries.mark_as_duplicate(db_path, l["id"], orig_id)
-            await queries.update_original_repost_stats(db_path, orig_id, price)
-            logger.info(f"Listing ID {l['id']} is a repost of #{orig_id} ({sim_score:.1f}). Not published.")
             continue
 
         try:

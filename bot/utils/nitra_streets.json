@@ -1,0 +1,5049 @@
+{
+  "boroughs": {
+    "Staré Mesto": {
+      "lat": 48.3115,
+      "lon": 18.0865
+    },
+    "Chrenová": {
+      "lat": 48.3065,
+      "lon": 18.1075
+    },
+    "Klokočina": {
+      "lat": 48.2935,
+      "lon": 18.0565
+    },
+    "Čermáň": {
+      "lat": 48.2945,
+      "lon": 18.0755
+    },
+    "Zobor": {
+      "lat": 48.3325,
+      "lon": 18.0995
+    },
+    "Diely": {
+      "lat": 48.2995,
+      "lon": 18.0465
+    },
+    "Párovce": {
+      "lat": 48.3135,
+      "lon": 18.0745
+    },
+    "Kalvária": {
+      "lat": 48.3015,
+      "lon": 18.091
+    },
+    "Mlynárce": {
+      "lat": 48.3075,
+      "lon": 18.0495
+    },
+    "Dražovce": {
+      "lat": 48.353,
+      "lon": 18.0555
+    },
+    "Krškany": {
+      "lat": 48.2795,
+      "lon": 18.086
+    },
+    "Kynek": {
+      "lat": 48.321,
+      "lon": 18.043
+    },
+    "Janíkovce": {
+      "lat": 48.288,
+      "lon": 18.138
+    }
+  },
+  "streets": {
+    "1. maja": {
+      "name": "1. mája",
+      "short_key": "1. maja",
+      "neighborhood": "Krškany",
+      "lat": 48.274271,
+      "lon": 18.094799
+    },
+    "7. pesieho pluku": {
+      "name": "7. pešieho pluku",
+      "short_key": "7. pesieho pluku",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307134,
+      "lon": 18.084476
+    },
+    "8. maja": {
+      "name": "8. mája",
+      "short_key": "8. maja",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.299476,
+      "lon": 18.086287
+    },
+    "a. f. langa": {
+      "name": "A. F. Langa",
+      "short_key": "a. f. langa",
+      "neighborhood": "Diely",
+      "lat": 48.300573,
+      "lon": 18.049074
+    },
+    "a. datela": {
+      "name": "A. Ďateľa",
+      "short_key": "a. datela",
+      "neighborhood": "Janíkovce",
+      "lat": 48.283537,
+      "lon": 18.143305
+    },
+    "a. zarnova": {
+      "name": "A. Žarnova",
+      "short_key": "a. zarnova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.288211,
+      "lon": 18.133185
+    },
+    "adyho": {
+      "name": "Adyho",
+      "short_key": "adyho",
+      "neighborhood": "Chrenová",
+      "lat": 48.331302,
+      "lon": 18.127737
+    },
+    "agrokomplex": {
+      "name": "Agrokomplex",
+      "short_key": "agrokomplex",
+      "neighborhood": "Kalvária",
+      "lat": 48.306693,
+      "lon": 18.102451
+    },
+    "agatova": {
+      "name": "Agátová",
+      "short_key": "agatova",
+      "neighborhood": "Krškany",
+      "lat": 48.282366,
+      "lon": 18.104653
+    },
+    "akademicka": {
+      "name": "Akademická",
+      "short_key": "akademicka",
+      "neighborhood": "Kalvária",
+      "lat": 48.306699,
+      "lon": 18.099825
+    },
+    "alexyho": {
+      "name": "Alexyho",
+      "short_key": "alexyho",
+      "neighborhood": "Klokočina",
+      "lat": 48.307194,
+      "lon": 18.062785
+    },
+    "ambrova": {
+      "name": "Ambrova",
+      "short_key": "ambrova",
+      "neighborhood": "Dražovce",
+      "lat": 48.354704,
+      "lon": 18.060692
+    },
+    "andreja bieleka": {
+      "name": "Andreja Bieleka",
+      "short_key": "andreja bieleka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.295372,
+      "lon": 18.130515
+    },
+    "andreja sulgana": {
+      "name": "Andreja Šulgana",
+      "short_key": "andreja sulgana",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.311001,
+      "lon": 18.090243
+    },
+    "antona tocika": {
+      "name": "Antona Točíka",
+      "short_key": "antona tocika",
+      "neighborhood": "Diely",
+      "lat": 48.302202,
+      "lon": 18.047603
+    },
+    "astrova": {
+      "name": "Astrová",
+      "short_key": "astrova",
+      "neighborhood": "Zobor",
+      "lat": 48.342798,
+      "lon": 18.08529
+    },
+    "atlasova": {
+      "name": "Atlasová",
+      "short_key": "atlasova",
+      "neighborhood": "Dražovce",
+      "lat": 48.352809,
+      "lon": 18.057663
+    },
+    "attilova": {
+      "name": "Attilova",
+      "short_key": "attilova",
+      "neighborhood": "Chrenová",
+      "lat": 48.330056,
+      "lon": 18.123773
+    },
+    "autobusova stanica nitra": {
+      "name": "Autobusová stanica Nitra",
+      "short_key": "autobusova stanica nitra",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.303541,
+      "lon": 18.080493
+    },
+    "azalkova": {
+      "name": "Azalková",
+      "short_key": "azalkova",
+      "neighborhood": "Zobor",
+      "lat": 48.342772,
+      "lon": 18.082237
+    },
+    "b. nemcovej": {
+      "name": "B. Nemcovej",
+      "short_key": "b. nemcovej",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313998,
+      "lon": 18.090728
+    },
+    "bajkalska": {
+      "name": "Bajkalská",
+      "short_key": "bajkalska",
+      "neighborhood": "Chrenová",
+      "lat": 48.309688,
+      "lon": 18.111533
+    },
+    "bajzova": {
+      "name": "Bajzova",
+      "short_key": "bajzova",
+      "neighborhood": "Čermáň",
+      "lat": 48.289939,
+      "lon": 18.071107
+    },
+    "banicova": {
+      "name": "Baničova",
+      "short_key": "banicova",
+      "neighborhood": "Klokočina",
+      "lat": 48.299795,
+      "lon": 18.060468
+    },
+    "banska": {
+      "name": "Banská",
+      "short_key": "banska",
+      "neighborhood": "Kalvária",
+      "lat": 48.29823,
+      "lon": 18.087502
+    },
+    "bartokova": {
+      "name": "Bartókova",
+      "short_key": "bartokova",
+      "neighborhood": "Chrenová",
+      "lat": 48.330201,
+      "lon": 18.113915
+    },
+    "bazovskeho": {
+      "name": "Bazovského",
+      "short_key": "bazovskeho",
+      "neighborhood": "Klokočina",
+      "lat": 48.304989,
+      "lon": 18.061004
+    },
+    "bazova": {
+      "name": "Bazová",
+      "short_key": "bazova",
+      "neighborhood": "Kynek",
+      "lat": 48.340989,
+      "lon": 18.019779
+    },
+    "bazantia": {
+      "name": "Bažantia",
+      "short_key": "bazantia",
+      "neighborhood": "Zobor",
+      "lat": 48.330324,
+      "lon": 18.099116
+    },
+    "beethovenova": {
+      "name": "Beethovenova",
+      "short_key": "beethovenova",
+      "neighborhood": "Klokočina",
+      "lat": 48.301045,
+      "lon": 18.054611
+    },
+    "bellova": {
+      "name": "Bellova",
+      "short_key": "bellova",
+      "neighborhood": "Párovce",
+      "lat": 48.302512,
+      "lon": 18.055683
+    },
+    "belopotockeho": {
+      "name": "Belopotockého",
+      "short_key": "belopotockeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.35187,
+      "lon": 18.0558
+    },
+    "beniakova": {
+      "name": "Beniakova",
+      "short_key": "beniakova",
+      "neighborhood": "Chrenová",
+      "lat": 48.309241,
+      "lon": 18.116187
+    },
+    "benkova": {
+      "name": "Benkova",
+      "short_key": "benkova",
+      "neighborhood": "Klokočina",
+      "lat": 48.305781,
+      "lon": 18.064482
+    },
+    "bernolakova": {
+      "name": "Bernolákova",
+      "short_key": "bernolakova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.30833,
+      "lon": 18.080193
+    },
+    "biela": {
+      "name": "Biela",
+      "short_key": "biela",
+      "neighborhood": "Chrenová",
+      "lat": 48.311937,
+      "lon": 18.117664
+    },
+    "biovetska": {
+      "name": "Biovetská",
+      "short_key": "biovetska",
+      "neighborhood": "Krškany",
+      "lat": 48.275391,
+      "lon": 18.092131
+    },
+    "biringerova": {
+      "name": "Biringerova",
+      "short_key": "biringerova",
+      "neighborhood": "Chrenová",
+      "lat": 48.314836,
+      "lon": 18.11066
+    },
+    "bizetova": {
+      "name": "Bizetova",
+      "short_key": "bizetova",
+      "neighborhood": "Klokočina",
+      "lat": 48.299702,
+      "lon": 18.055196
+    },
+    "bohunova": {
+      "name": "Bohúňova",
+      "short_key": "bohunova",
+      "neighborhood": "Chrenová",
+      "lat": 48.310717,
+      "lon": 18.116738
+    },
+    "bojnicka": {
+      "name": "Bojnická",
+      "short_key": "bojnicka",
+      "neighborhood": "Zobor",
+      "lat": 48.337063,
+      "lon": 18.081576
+    },
+    "boleckova": {
+      "name": "Bolečkova",
+      "short_key": "boleckova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.31409,
+      "lon": 18.056279
+    },
+    "borodacova": {
+      "name": "Borodáčova",
+      "short_key": "borodacova",
+      "neighborhood": "Klokočina",
+      "lat": 48.30596,
+      "lon": 18.065827
+    },
+    "borovicova": {
+      "name": "Borovicová",
+      "short_key": "borovicova",
+      "neighborhood": "Krškany",
+      "lat": 48.282565,
+      "lon": 18.083704
+    },
+    "borova": {
+      "name": "Bórová",
+      "short_key": "borova",
+      "neighborhood": "Chrenová",
+      "lat": 48.330203,
+      "lon": 18.117742
+    },
+    "botanicka": {
+      "name": "Botanická",
+      "short_key": "botanicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.304897,
+      "lon": 18.099578
+    },
+    "bottova": {
+      "name": "Bottova",
+      "short_key": "bottova",
+      "neighborhood": "Klokočina",
+      "lat": 48.299479,
+      "lon": 18.074358
+    },
+    "bocna": {
+      "name": "Bočná",
+      "short_key": "bocna",
+      "neighborhood": "Kalvária",
+      "lat": 48.287228,
+      "lon": 18.087647
+    },
+    "braneckeho": {
+      "name": "Braneckého",
+      "short_key": "braneckeho",
+      "neighborhood": "Párovce",
+      "lat": 48.308252,
+      "lon": 18.073175
+    },
+    "bratislavska": {
+      "name": "Bratislavská",
+      "short_key": "bratislavska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.315011,
+      "lon": 18.063794
+    },
+    "brestova": {
+      "name": "Brestová",
+      "short_key": "brestova",
+      "neighborhood": "Zobor",
+      "lat": 48.331149,
+      "lon": 18.098459
+    },
+    "brezova": {
+      "name": "Brezová",
+      "short_key": "brezova",
+      "neighborhood": "Párovce",
+      "lat": 48.325429,
+      "lon": 18.082942
+    },
+    "brigadnicka": {
+      "name": "Brigádnická",
+      "short_key": "brigadnicka",
+      "neighborhood": "Krškany",
+      "lat": 48.282658,
+      "lon": 18.092777
+    },
+    "broskynova": {
+      "name": "Broskyňová",
+      "short_key": "broskynova",
+      "neighborhood": "Párovce",
+      "lat": 48.328597,
+      "lon": 18.090076
+    },
+    "bukova": {
+      "name": "Buková",
+      "short_key": "bukova",
+      "neighborhood": "Chrenová",
+      "lat": 48.306625,
+      "lon": 18.112956
+    },
+    "bulharska": {
+      "name": "Bulharská",
+      "short_key": "bulharska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.311441,
+      "lon": 18.066722
+    },
+    "burgundska": {
+      "name": "Burgundská",
+      "short_key": "burgundska",
+      "neighborhood": "Zobor",
+      "lat": 48.332177,
+      "lon": 18.102341
+    },
+    "bystra": {
+      "name": "Bystrá",
+      "short_key": "bystra",
+      "neighborhood": "Klokočina",
+      "lat": 48.294229,
+      "lon": 18.047315
+    },
+    "bartfayho": {
+      "name": "Bártfayho",
+      "short_key": "bartfayho",
+      "neighborhood": "Čermáň",
+      "lat": 48.289196,
+      "lon": 18.070242
+    },
+    "cabajska": {
+      "name": "Cabajská",
+      "short_key": "cabajska",
+      "neighborhood": "Čermáň",
+      "lat": 48.28956,
+      "lon": 18.073839
+    },
+    "cabanova": {
+      "name": "Cabanova",
+      "short_key": "cabanova",
+      "neighborhood": "Čermáň",
+      "lat": 48.292771,
+      "lon": 18.061037
+    },
+    "cez panske": {
+      "name": "Cez panské",
+      "short_key": "cez panske",
+      "neighborhood": "Dražovce",
+      "lat": 48.335548,
+      "lon": 18.050036
+    },
+    "chalupkova": {
+      "name": "Chalupkova",
+      "short_key": "chalupkova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.306026,
+      "lon": 18.086771
+    },
+    "chatarska": {
+      "name": "Chatárska",
+      "short_key": "chatarska",
+      "neighborhood": "Zobor",
+      "lat": 48.332755,
+      "lon": 18.102412
+    },
+    "chmelova dolina": {
+      "name": "Chmeľová dolina",
+      "short_key": "chmelova dolina",
+      "neighborhood": "Zobor",
+      "lat": 48.330926,
+      "lon": 18.091452
+    },
+    "chotarna": {
+      "name": "Chotárna",
+      "short_key": "chotarna",
+      "neighborhood": "Mlynárce",
+      "lat": 48.318683,
+      "lon": 18.051003
+    },
+    "chrenovska": {
+      "name": "Chrenovská",
+      "short_key": "chrenovska",
+      "neighborhood": "Chrenová",
+      "lat": 48.317792,
+      "lon": 18.10608
+    },
+    "chrenovsky most": {
+      "name": "Chrenovský most",
+      "short_key": "chrenovsky most",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.312393,
+      "lon": 18.09365
+    },
+    "chryzantemova": {
+      "name": "Chryzantémová",
+      "short_key": "chryzantemova",
+      "neighborhood": "Chrenová",
+      "lat": 48.33711,
+      "lon": 18.130187
+    },
+    "cintorinska": {
+      "name": "Cintorínska",
+      "short_key": "cintorinska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.314983,
+      "lon": 18.09517
+    },
+    "ciolkovskeho": {
+      "name": "Ciolkovského",
+      "short_key": "ciolkovskeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.341146,
+      "lon": 18.029591
+    },
+    "cirkevna": {
+      "name": "Cirkevná",
+      "short_key": "cirkevna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.255914,
+      "lon": 18.162617
+    },
+    "cirmanska": {
+      "name": "Cirmánska",
+      "short_key": "cirmanska",
+      "neighborhood": "Krškany",
+      "lat": 48.276877,
+      "lon": 18.099713
+    },
+    "clementisova": {
+      "name": "Clementisova",
+      "short_key": "clementisova",
+      "neighborhood": "Chrenová",
+      "lat": 48.315314,
+      "lon": 18.110906
+    },
+    "coboriho": {
+      "name": "Coboriho",
+      "short_key": "coboriho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.305293,
+      "lon": 18.082946
+    },
+    "corgonove schody": {
+      "name": "Corgoňove schody",
+      "short_key": "corgonove schody",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.317497,
+      "lon": 18.089421
+    },
+    "cvicna": {
+      "name": "Cvičná",
+      "short_key": "cvicna",
+      "neighborhood": "Zobor",
+      "lat": 48.342399,
+      "lon": 18.105508
+    },
+    "cyrilometodske namestie": {
+      "name": "Cyrilometodské námestie",
+      "short_key": "cyrilometodske namestie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310509,
+      "lon": 18.084723
+    },
+    "damborskeho": {
+      "name": "Damborského",
+      "short_key": "damborskeho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.306892,
+      "lon": 18.083375
+    },
+    "dialnicna": {
+      "name": "Diaľničná",
+      "short_key": "dialnicna",
+      "neighborhood": "Diely",
+      "lat": 48.292397,
+      "lon": 18.033886
+    },
+    "dlha": {
+      "name": "Dlhá",
+      "short_key": "dlha",
+      "neighborhood": "Chrenová",
+      "lat": 48.304404,
+      "lon": 18.117632
+    },
+    "do kamenolomu": {
+      "name": "Do kameňolomu",
+      "short_key": "do kamenolomu",
+      "neighborhood": "Chrenová",
+      "lat": 48.337229,
+      "lon": 18.128248
+    },
+    "dobsinskeho": {
+      "name": "Dobšinského",
+      "short_key": "dobsinskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.320719,
+      "lon": 18.097576
+    },
+    "dolezalova": {
+      "name": "Doležalova",
+      "short_key": "dolezalova",
+      "neighborhood": "Chrenová",
+      "lat": 48.319273,
+      "lon": 18.112615
+    },
+    "dolnohorska": {
+      "name": "Dolnohorská",
+      "short_key": "dolnohorska",
+      "neighborhood": "Zobor",
+      "lat": 48.332764,
+      "lon": 18.084447
+    },
+    "dolnozoborska": {
+      "name": "Dolnozoborská",
+      "short_key": "dolnozoborska",
+      "neighborhood": "Párovce",
+      "lat": 48.323964,
+      "lon": 18.092573
+    },
+    "dolnocermanska": {
+      "name": "Dolnočermánska",
+      "short_key": "dolnocermanska",
+      "neighborhood": "Čermáň",
+      "lat": 48.297606,
+      "lon": 18.067313
+    },
+    "dolna": {
+      "name": "Dolná",
+      "short_key": "dolna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.288052,
+      "lon": 18.134865
+    },
+    "dolne hony": {
+      "name": "Dolné Hony",
+      "short_key": "dolne hony",
+      "neighborhood": "Dražovce",
+      "lat": 48.335363,
+      "lon": 18.057982
+    },
+    "dopravne ihrisko": {
+      "name": "Dopravné ihrisko",
+      "short_key": "dopravne ihrisko",
+      "neighborhood": "Chrenová",
+      "lat": 48.314534,
+      "lon": 18.098994
+    },
+    "dr. j. budayho": {
+      "name": "Dr. J. Budayho",
+      "short_key": "dr. j. budayho",
+      "neighborhood": "Janíkovce",
+      "lat": 48.291855,
+      "lon": 18.131919
+    },
+    "drazovska": {
+      "name": "Dražovská",
+      "short_key": "drazovska",
+      "neighborhood": "Párovce",
+      "lat": 48.328342,
+      "lon": 18.08504
+    },
+    "drevena": {
+      "name": "Drevená",
+      "short_key": "drevena",
+      "neighborhood": "Chrenová",
+      "lat": 48.336964,
+      "lon": 18.133847
+    },
+    "drienova": {
+      "name": "Drieňová",
+      "short_key": "drienova",
+      "neighborhood": "Kynek",
+      "lat": 48.311192,
+      "lon": 18.03368
+    },
+    "drozdi chodnik": {
+      "name": "Drozdí chodník",
+      "short_key": "drozdi chodnik",
+      "neighborhood": "Chrenová",
+      "lat": 48.328348,
+      "lon": 18.103275
+    },
+    "druzstevna": {
+      "name": "Družstevná",
+      "short_key": "druzstevna",
+      "neighborhood": "Čermáň",
+      "lat": 48.2851,
+      "lon": 18.064353
+    },
+    "dubova": {
+      "name": "Dubová",
+      "short_key": "dubova",
+      "neighborhood": "Chrenová",
+      "lat": 48.316088,
+      "lon": 18.10665
+    },
+    "dubikova": {
+      "name": "Dubíkova",
+      "short_key": "dubikova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.315974,
+      "lon": 18.055602
+    },
+    "dunajska": {
+      "name": "Dunajská",
+      "short_key": "dunajska",
+      "neighborhood": "Klokočina",
+      "lat": 48.304448,
+      "lon": 18.053694
+    },
+    "dunajskeho": {
+      "name": "Dunajského",
+      "short_key": "dunajskeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.356241,
+      "lon": 18.019722
+    },
+    "dvorska": {
+      "name": "Dvorská",
+      "short_key": "dvorska",
+      "neighborhood": "Janíkovce",
+      "lat": 48.282353,
+      "lon": 18.142997
+    },
+    "dvorcanska": {
+      "name": "Dvorčanská",
+      "short_key": "dvorcanska",
+      "neighborhood": "Krškany",
+      "lat": 48.267263,
+      "lon": 18.092134
+    },
+    "dozsova": {
+      "name": "Dózsova",
+      "short_key": "dozsova",
+      "neighborhood": "Chrenová",
+      "lat": 48.332393,
+      "lon": 18.124288
+    },
+    "edisonova": {
+      "name": "Edisonova",
+      "short_key": "edisonova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.313917,
+      "lon": 18.045724
+    },
+    "egresova": {
+      "name": "Egrešová",
+      "short_key": "egresova",
+      "neighborhood": "Kynek",
+      "lat": 48.339253,
+      "lon": 18.022998
+    },
+    "elektrarenska": {
+      "name": "Elektrárenská",
+      "short_key": "elektrarenska",
+      "neighborhood": "Klokočina",
+      "lat": 48.295489,
+      "lon": 18.072409
+    },
+    "eugena filkorna": {
+      "name": "Eugena Filkorna",
+      "short_key": "eugena filkorna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.295906,
+      "lon": 18.13194
+    },
+    "eugena gajdara": {
+      "name": "Eugena Gajdára",
+      "short_key": "eugena gajdara",
+      "neighborhood": "Janíkovce",
+      "lat": 48.250452,
+      "lon": 18.165607
+    },
+    "fabianova": {
+      "name": "Fabiánova",
+      "short_key": "fabianova",
+      "neighborhood": "Diely",
+      "lat": 48.284449,
+      "lon": 18.010253
+    },
+    "fabricka": {
+      "name": "Fabrická",
+      "short_key": "fabricka",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307712,
+      "lon": 18.074782
+    },
+    "farska": {
+      "name": "Farská",
+      "short_key": "farska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31407,
+      "lon": 18.090454
+    },
+    "fatranska": {
+      "name": "Fatranská",
+      "short_key": "fatranska",
+      "neighborhood": "Chrenová",
+      "lat": 48.308974,
+      "lon": 18.107758
+    },
+    "fialkova": {
+      "name": "Fialková",
+      "short_key": "fialkova",
+      "neighborhood": "Párovce",
+      "lat": 48.318311,
+      "lon": 18.073379
+    },
+    "frana krala": {
+      "name": "Fraňa Kráľa",
+      "short_key": "frana krala",
+      "neighborhood": "Mlynárce",
+      "lat": 48.313069,
+      "lon": 18.060271
+    },
+    "frana mojtu": {
+      "name": "Fraňa Mojtu",
+      "short_key": "frana mojtu",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310886,
+      "lon": 18.090045
+    },
+    "frastacka": {
+      "name": "Fraštacká",
+      "short_key": "frastacka",
+      "neighborhood": "Čermáň",
+      "lat": 48.253084,
+      "lon": 18.016546
+    },
+    "funduse": {
+      "name": "Funduše",
+      "short_key": "funduse",
+      "neighborhood": "Čermáň",
+      "lat": 48.251584,
+      "lon": 18.015218
+    },
+    "furmanska": {
+      "name": "Furmanská",
+      "short_key": "furmanska",
+      "neighborhood": "Kynek",
+      "lat": 48.312325,
+      "lon": 18.043089
+    },
+    "fabryho": {
+      "name": "Fábryho",
+      "short_key": "fabryho",
+      "neighborhood": "Zobor",
+      "lat": 48.352875,
+      "lon": 18.160693
+    },
+    "fandlyho": {
+      "name": "Fándlyho",
+      "short_key": "fandlyho",
+      "neighborhood": "Chrenová",
+      "lat": 48.309488,
+      "lon": 18.117496
+    },
+    "gazdovska": {
+      "name": "Gazdovská",
+      "short_key": "gazdovska",
+      "neighborhood": "Chrenová",
+      "lat": 48.305812,
+      "lon": 18.11889
+    },
+    "gastanova": {
+      "name": "Gaštanová",
+      "short_key": "gastanova",
+      "neighborhood": "Párovce",
+      "lat": 48.334005,
+      "lon": 18.070775
+    },
+    "gemerska": {
+      "name": "Gemerská",
+      "short_key": "gemerska",
+      "neighborhood": "Chrenová",
+      "lat": 48.302232,
+      "lon": 18.117805
+    },
+    "gerhardtova": {
+      "name": "Gerhardtova",
+      "short_key": "gerhardtova",
+      "neighborhood": "Chrenová",
+      "lat": 48.307302,
+      "lon": 18.123991
+    },
+    "gladiolova": {
+      "name": "Gladiolová",
+      "short_key": "gladiolova",
+      "neighborhood": "Zobor",
+      "lat": 48.3383,
+      "lon": 18.081823
+    },
+    "golfova": {
+      "name": "Golfová",
+      "short_key": "golfova",
+      "neighborhood": "Kynek",
+      "lat": 48.337296,
+      "lon": 18.017649
+    },
+    "golianova": {
+      "name": "Golianova",
+      "short_key": "golianova",
+      "neighborhood": "Čermáň",
+      "lat": 48.296098,
+      "lon": 18.067224
+    },
+    "golianovska": {
+      "name": "Golianovská",
+      "short_key": "golianovska",
+      "neighborhood": "Janíkovce",
+      "lat": 48.286266,
+      "lon": 18.146604
+    },
+    "gorazdova": {
+      "name": "Gorazdova",
+      "short_key": "gorazdova",
+      "neighborhood": "Chrenová",
+      "lat": 48.308019,
+      "lon": 18.119269
+    },
+    "h. melickovej": {
+      "name": "H. Meličkovej",
+      "short_key": "h. melickovej",
+      "neighborhood": "Čermáň",
+      "lat": 48.287971,
+      "lon": 18.070223
+    },
+    "hamuljakova": {
+      "name": "Hamuljakova",
+      "short_key": "hamuljakova",
+      "neighborhood": "Dražovce",
+      "lat": 48.352599,
+      "lon": 18.060607
+    },
+    "hanulova": {
+      "name": "Hanulova",
+      "short_key": "hanulova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.303957,
+      "lon": 18.076513
+    },
+    "hany zelinovej": {
+      "name": "Hany Zelinovej",
+      "short_key": "hany zelinovej",
+      "neighborhood": "Klokočina",
+      "lat": 48.300006,
+      "lon": 18.068698
+    },
+    "hanacka": {
+      "name": "Hanácka",
+      "short_key": "hanacka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.28752,
+      "lon": 18.13968
+    },
+    "hattalova": {
+      "name": "Hattalova",
+      "short_key": "hattalova",
+      "neighborhood": "Klokočina",
+      "lat": 48.299601,
+      "lon": 18.073767
+    },
+    "havrania": {
+      "name": "Havrania",
+      "short_key": "havrania",
+      "neighborhood": "Zobor",
+      "lat": 48.333953,
+      "lon": 18.111957
+    },
+    "heckova": {
+      "name": "Hečkova",
+      "short_key": "heckova",
+      "neighborhood": "Chrenová",
+      "lat": 48.31043,
+      "lon": 18.119531
+    },
+    "hlavna": {
+      "name": "Hlavná",
+      "short_key": "hlavna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.282651,
+      "lon": 18.138584
+    },
+    "hlboka": {
+      "name": "Hlboká",
+      "short_key": "hlboka",
+      "neighborhood": "Klokočina",
+      "lat": 48.295403,
+      "lon": 18.076306
+    },
+    "hlohovecka": {
+      "name": "Hlohovecká",
+      "short_key": "hlohovecka",
+      "neighborhood": "Kynek",
+      "lat": 48.324403,
+      "lon": 18.032646
+    },
+    "hlohova": {
+      "name": "Hlohová",
+      "short_key": "hlohova",
+      "neighborhood": "Zobor",
+      "lat": 48.336982,
+      "lon": 18.106547
+    },
+    "hodalova": {
+      "name": "Hodálova",
+      "short_key": "hodalova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309937,
+      "lon": 18.089301
+    },
+    "hodzova": {
+      "name": "Hodžova",
+      "short_key": "hodzova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.302036,
+      "lon": 18.09059
+    },
+    "holleho": {
+      "name": "Hollého",
+      "short_key": "holleho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.30723,
+      "lon": 18.077296
+    },
+    "holotka": {
+      "name": "Holotka",
+      "short_key": "holotka",
+      "neighborhood": "Krškany",
+      "lat": 48.269573,
+      "lon": 18.09818
+    },
+    "holubyho": {
+      "name": "Holubyho",
+      "short_key": "holubyho",
+      "neighborhood": "Dražovce",
+      "lat": 48.352695,
+      "lon": 18.061284
+    },
+    "hontianska": {
+      "name": "Hontianska",
+      "short_key": "hontianska",
+      "neighborhood": "Chrenová",
+      "lat": 48.303105,
+      "lon": 18.117539
+    },
+    "horeckeho": {
+      "name": "Horeckého",
+      "short_key": "horeckeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.350549,
+      "lon": 18.064805
+    },
+    "hornohorska": {
+      "name": "Hornohorská",
+      "short_key": "hornohorska",
+      "neighborhood": "Zobor",
+      "lat": 48.338484,
+      "lon": 18.085444
+    },
+    "hornokynecka": {
+      "name": "Hornokynecká",
+      "short_key": "hornokynecka",
+      "neighborhood": "Kynek",
+      "lat": 48.308125,
+      "lon": 18.027521
+    },
+    "hornostavska": {
+      "name": "Hornostavská",
+      "short_key": "hornostavska",
+      "neighborhood": "Čermáň",
+      "lat": 48.308785,
+      "lon": 18.051223
+    },
+    "hornotabanska": {
+      "name": "Hornotabánska",
+      "short_key": "hornotabanska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309505,
+      "lon": 18.08342
+    },
+    "hornozoborska": {
+      "name": "Hornozoborská",
+      "short_key": "hornozoborska",
+      "neighborhood": "Zobor",
+      "lat": 48.33289,
+      "lon": 18.104456
+    },
+    "hornocermanska": {
+      "name": "Hornočermánska",
+      "short_key": "hornocermanska",
+      "neighborhood": "Čermáň",
+      "lat": 48.28974,
+      "lon": 18.064127
+    },
+    "horna": {
+      "name": "Horná",
+      "short_key": "horna",
+      "neighborhood": "Dražovce",
+      "lat": 48.350918,
+      "lon": 18.063573
+    },
+    "horne luky": {
+      "name": "Horné lúky",
+      "short_key": "horne luky",
+      "neighborhood": "Dražovce",
+      "lat": 48.347198,
+      "lon": 18.04888
+    },
+    "horny palanok": {
+      "name": "Horný Palánok",
+      "short_key": "horny palanok",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316058,
+      "lon": 18.089376
+    },
+    "horska": {
+      "name": "Horská",
+      "short_key": "horska",
+      "neighborhood": "Čermáň",
+      "lat": 48.293226,
+      "lon": 18.048681
+    },
+    "horakova": {
+      "name": "Horákova",
+      "short_key": "horakova",
+      "neighborhood": "Dražovce",
+      "lat": 48.348675,
+      "lon": 18.030196
+    },
+    "hospodarska": {
+      "name": "Hospodárska",
+      "short_key": "hospodarska",
+      "neighborhood": "Chrenová",
+      "lat": 48.321798,
+      "lon": 18.097582
+    },
+    "hozova": {
+      "name": "Hozova",
+      "short_key": "hozova",
+      "neighborhood": "Klokočina",
+      "lat": 48.29462,
+      "lon": 18.068863
+    },
+    "hrabova": {
+      "name": "Hrabová",
+      "short_key": "hrabova",
+      "neighborhood": "Dražovce",
+      "lat": 48.348333,
+      "lon": 18.074337
+    },
+    "hranicna": {
+      "name": "Hraničná",
+      "short_key": "hranicna",
+      "neighborhood": "Zobor",
+      "lat": 48.334692,
+      "lon": 18.103902
+    },
+    "hronskeho": {
+      "name": "Hronského",
+      "short_key": "hronskeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.355718,
+      "lon": 18.020189
+    },
+    "hroznova": {
+      "name": "Hroznová",
+      "short_key": "hroznova",
+      "neighborhood": "Zobor",
+      "lat": 48.33171,
+      "lon": 18.091911
+    },
+    "hribova": {
+      "name": "Hríbová",
+      "short_key": "hribova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.285302,
+      "lon": 18.134135
+    },
+    "hurbanova": {
+      "name": "Hurbanova",
+      "short_key": "hurbanova",
+      "neighborhood": "Čermáň",
+      "lat": 48.292507,
+      "lon": 18.064618
+    },
+    "hviezdna": {
+      "name": "Hviezdna",
+      "short_key": "hviezdna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309885,
+      "lon": 18.080503
+    },
+    "hviezdoslavova trieda": {
+      "name": "Hviezdoslavova trieda",
+      "short_key": "hviezdoslavova trieda",
+      "neighborhood": "Klokočina",
+      "lat": 48.301055,
+      "lon": 18.060145
+    },
+    "hydinarska": {
+      "name": "Hydinárska",
+      "short_key": "hydinarska",
+      "neighborhood": "Diely",
+      "lat": 48.284388,
+      "lon": 18.013449
+    },
+    "hajnicka": {
+      "name": "Hájnická",
+      "short_key": "hajnicka",
+      "neighborhood": "Diely",
+      "lat": 48.292106,
+      "lon": 18.03631
+    },
+    "hajova": {
+      "name": "Hájová",
+      "short_key": "hajova",
+      "neighborhood": "Diely",
+      "lat": 48.284251,
+      "lon": 18.010704
+    },
+    "hajska": {
+      "name": "Hájska",
+      "short_key": "hajska",
+      "neighborhood": "Kynek",
+      "lat": 48.315307,
+      "lon": 18.037737
+    },
+    "inovecka": {
+      "name": "Inovecká",
+      "short_key": "inovecka",
+      "neighborhood": "Klokočina",
+      "lat": 48.300728,
+      "lon": 18.071008
+    },
+    "ipelska": {
+      "name": "Ipeľská",
+      "short_key": "ipelska",
+      "neighborhood": "Chrenová",
+      "lat": 48.312558,
+      "lon": 18.121867
+    },
+    "ivana braunera": {
+      "name": "Ivana Braunera",
+      "short_key": "ivana braunera",
+      "neighborhood": "Diely",
+      "lat": 48.300613,
+      "lon": 18.050045
+    },
+    "j. c. hronskeho": {
+      "name": "J. C. Hronského",
+      "short_key": "j. c. hronskeho",
+      "neighborhood": "Janíkovce",
+      "lat": 48.287115,
+      "lon": 18.140578
+    },
+    "jablonova": {
+      "name": "Jabloňová",
+      "short_key": "jablonova",
+      "neighborhood": "Krškany",
+      "lat": 48.269831,
+      "lon": 18.098025
+    },
+    "jahodova": {
+      "name": "Jahodová",
+      "short_key": "jahodova",
+      "neighborhood": "Zobor",
+      "lat": 48.337178,
+      "lon": 18.112547
+    },
+    "jakuba haska": {
+      "name": "Jakuba Haška",
+      "short_key": "jakuba haska",
+      "neighborhood": "Čermáň",
+      "lat": 48.278792,
+      "lon": 18.072457
+    },
+    "janka krala": {
+      "name": "Janka Kráľa",
+      "short_key": "janka krala",
+      "neighborhood": "Párovce",
+      "lat": 48.312258,
+      "lon": 18.078043
+    },
+    "janka silana": {
+      "name": "Janka Silana",
+      "short_key": "janka silana",
+      "neighborhood": "Janíkovce",
+      "lat": 48.286248,
+      "lon": 18.142234
+    },
+    "janskeho": {
+      "name": "Jánskeho",
+      "short_key": "janskeho",
+      "neighborhood": "Párovce",
+      "lat": 48.325939,
+      "lon": 18.091771
+    },
+    "jarabinova": {
+      "name": "Jarabinová",
+      "short_key": "jarabinova",
+      "neighborhood": "Diely",
+      "lat": 48.309412,
+      "lon": 18.04617
+    },
+    "jarmocna": {
+      "name": "Jarmočná",
+      "short_key": "jarmocna",
+      "neighborhood": "Kalvária",
+      "lat": 48.298254,
+      "lon": 18.086115
+    },
+    "jarna": {
+      "name": "Jarná",
+      "short_key": "jarna",
+      "neighborhood": "Čermáň",
+      "lat": 48.28536,
+      "lon": 18.073667
+    },
+    "jarocka": {
+      "name": "Jarocká",
+      "short_key": "jarocka",
+      "neighborhood": "Diely",
+      "lat": 48.292386,
+      "lon": 18.019087
+    },
+    "jasenova": {
+      "name": "Jaseňová",
+      "short_key": "jasenova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313304,
+      "lon": 18.086485
+    },
+    "jaskynova": {
+      "name": "Jaskyňová",
+      "short_key": "jaskynova",
+      "neighborhood": "Kalvária",
+      "lat": 48.300632,
+      "lon": 18.09273
+    },
+    "jasna": {
+      "name": "Jasná",
+      "short_key": "jasna",
+      "neighborhood": "Čermáň",
+      "lat": 48.293262,
+      "lon": 18.061492
+    },
+    "jastrabia": {
+      "name": "Jastrabia",
+      "short_key": "jastrabia",
+      "neighborhood": "Zobor",
+      "lat": 48.335735,
+      "lon": 18.105783
+    },
+    "javorova": {
+      "name": "Javorová",
+      "short_key": "javorova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.3121,
+      "lon": 18.062643
+    },
+    "jazerna": {
+      "name": "Jazerná",
+      "short_key": "jazerna",
+      "neighborhood": "Párovce",
+      "lat": 48.327157,
+      "lon": 18.093469
+    },
+    "jazminova": {
+      "name": "Jazmínová",
+      "short_key": "jazminova",
+      "neighborhood": "Klokočina",
+      "lat": 48.297844,
+      "lon": 18.050174
+    },
+    "jedlikova": {
+      "name": "Jedlíkova",
+      "short_key": "jedlikova",
+      "neighborhood": "Klokočina",
+      "lat": 48.29571,
+      "lon": 18.058262
+    },
+    "jelenecka": {
+      "name": "Jelenecká",
+      "short_key": "jelenecka",
+      "neighborhood": "Zobor",
+      "lat": 48.334019,
+      "lon": 18.127884
+    },
+    "jelsova": {
+      "name": "Jelšová",
+      "short_key": "jelsova",
+      "neighborhood": "Párovce",
+      "lat": 48.3266,
+      "lon": 18.068787
+    },
+    "jesenskeho": {
+      "name": "Jesenského",
+      "short_key": "jesenskeho",
+      "neighborhood": "Párovce",
+      "lat": 48.318978,
+      "lon": 18.085607
+    },
+    "jevjakova": {
+      "name": "Jevjákova",
+      "short_key": "jevjakova",
+      "neighborhood": "Chrenová",
+      "lat": 48.308018,
+      "lon": 18.123812
+    },
+    "jozefa vuruma": {
+      "name": "Jozefa Vuruma",
+      "short_key": "jozefa vuruma",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313463,
+      "lon": 18.084054
+    },
+    "jurkovicova": {
+      "name": "Jurkovičova",
+      "short_key": "jurkovicova",
+      "neighborhood": "Klokočina",
+      "lat": 48.305388,
+      "lon": 18.064863
+    },
+    "jursky dvor": {
+      "name": "Jurský dvor",
+      "short_key": "jursky dvor",
+      "neighborhood": "Diely",
+      "lat": 48.293071,
+      "lon": 18.01662
+    },
+    "juzna": {
+      "name": "Južná",
+      "short_key": "juzna",
+      "neighborhood": "Čermáň",
+      "lat": 48.297117,
+      "lon": 18.072897
+    },
+    "juzny pramen": {
+      "name": "Južný prameň",
+      "short_key": "juzny pramen",
+      "neighborhood": "Čermáň",
+      "lat": 48.292771,
+      "lon": 18.044974
+    },
+    "jana domastu": {
+      "name": "Jána Domastu",
+      "short_key": "jana domastu",
+      "neighborhood": "Čermáň",
+      "lat": 48.250835,
+      "lon": 18.019003
+    },
+    "jana galbaveho": {
+      "name": "Jána Galbavého",
+      "short_key": "jana galbaveho",
+      "neighborhood": "Klokočina",
+      "lat": 48.300023,
+      "lon": 18.071231
+    },
+    "jana gustiniho": {
+      "name": "Jána Gustiniho",
+      "short_key": "jana gustiniho",
+      "neighborhood": "Janíkovce",
+      "lat": 48.295387,
+      "lon": 18.134409
+    },
+    "jana mila": {
+      "name": "Jána Mila",
+      "short_key": "jana mila",
+      "neighborhood": "Janíkovce",
+      "lat": 48.285071,
+      "lon": 18.141347
+    },
+    "jana mrvu": {
+      "name": "Jána Mrvu",
+      "short_key": "jana mrvu",
+      "neighborhood": "Čermáň",
+      "lat": 48.293655,
+      "lon": 18.065567
+    },
+    "jana zelenaka": {
+      "name": "Jána Zelenáka",
+      "short_key": "jana zelenaka",
+      "neighborhood": "Dražovce",
+      "lat": 48.352247,
+      "lon": 18.056912
+    },
+    "janosikova": {
+      "name": "Jánošíkova",
+      "short_key": "janosikova",
+      "neighborhood": "Kalvária",
+      "lat": 48.302259,
+      "lon": 18.091847
+    },
+    "jokaiho": {
+      "name": "Jókaiho",
+      "short_key": "jokaiho",
+      "neighborhood": "Zobor",
+      "lat": 48.348941,
+      "lon": 18.157765
+    },
+    "k potoku": {
+      "name": "K potoku",
+      "short_key": "k potoku",
+      "neighborhood": "Čermáň",
+      "lat": 48.250112,
+      "lon": 18.0215
+    },
+    "k rieke": {
+      "name": "K rieke",
+      "short_key": "k rieke",
+      "neighborhood": "Krškany",
+      "lat": 48.274386,
+      "lon": 18.102955
+    },
+    "kajsa": {
+      "name": "Kajsa",
+      "short_key": "kajsa",
+      "neighborhood": "Kynek",
+      "lat": 48.33583,
+      "lon": 18.034832
+    },
+    "kajsa ii": {
+      "name": "Kajsa II",
+      "short_key": "kajsa ii",
+      "neighborhood": "Dražovce",
+      "lat": 48.338715,
+      "lon": 18.034077
+    },
+    "kalinciakova": {
+      "name": "Kalinčiakova",
+      "short_key": "kalinciakova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.303952,
+      "lon": 18.089142
+    },
+    "kalvaria": {
+      "name": "Kalvária",
+      "short_key": "kalvaria",
+      "neighborhood": "Kalvária",
+      "lat": 48.298916,
+      "lon": 18.091453
+    },
+    "kalvarska": {
+      "name": "Kalvárska",
+      "short_key": "kalvarska",
+      "neighborhood": "Kalvária",
+      "lat": 48.300551,
+      "lon": 18.089683
+    },
+    "kalvarsky most": {
+      "name": "Kalvársky most",
+      "short_key": "kalvarsky most",
+      "neighborhood": "Kalvária",
+      "lat": 48.303336,
+      "lon": 18.092757
+    },
+    "kamenecka": {
+      "name": "Kamenecká",
+      "short_key": "kamenecka",
+      "neighborhood": "Diely",
+      "lat": 48.311862,
+      "lon": 18.044946
+    },
+    "kamenna": {
+      "name": "Kamenná",
+      "short_key": "kamenna",
+      "neighborhood": "Chrenová",
+      "lat": 48.328989,
+      "lon": 18.10418
+    },
+    "kanalova": {
+      "name": "Kanálová",
+      "short_key": "kanalova",
+      "neighborhood": "Dražovce",
+      "lat": 48.350594,
+      "lon": 18.053967
+    },
+    "kaplanova": {
+      "name": "Kaplanova",
+      "short_key": "kaplanova",
+      "neighborhood": "Dražovce",
+      "lat": 48.347536,
+      "lon": 18.026835
+    },
+    "kardinala korca": {
+      "name": "Kardinála Korca",
+      "short_key": "kardinala korca",
+      "neighborhood": "Janíkovce",
+      "lat": 48.294684,
+      "lon": 18.130671
+    },
+    "karpatska": {
+      "name": "Karpatská",
+      "short_key": "karpatska",
+      "neighborhood": "Chrenová",
+      "lat": 48.310282,
+      "lon": 18.111723
+    },
+    "kasalova": {
+      "name": "Kasalova",
+      "short_key": "kasalova",
+      "neighborhood": "Kalvária",
+      "lat": 48.300945,
+      "lon": 18.09007
+    },
+    "kasarenska": {
+      "name": "Kasárenská",
+      "short_key": "kasarenska",
+      "neighborhood": "Chrenová",
+      "lat": 48.319295,
+      "lon": 18.103897
+    },
+    "kavcova": {
+      "name": "Kavcova",
+      "short_key": "kavcova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.305994,
+      "lon": 18.074796
+    },
+    "klincekova": {
+      "name": "Klinčeková",
+      "short_key": "klincekova",
+      "neighborhood": "Zobor",
+      "lat": 48.339585,
+      "lon": 18.083134
+    },
+    "klokocinska": {
+      "name": "Klokočinská",
+      "short_key": "klokocinska",
+      "neighborhood": "Čermáň",
+      "lat": 48.289209,
+      "lon": 18.035282
+    },
+    "klondike singel": {
+      "name": "Klondike singel",
+      "short_key": "klondike singel",
+      "neighborhood": "Zobor",
+      "lat": 48.349187,
+      "lon": 18.116335
+    },
+    "kluchova": {
+      "name": "Kluchova",
+      "short_key": "kluchova",
+      "neighborhood": "Kalvária",
+      "lat": 48.301965,
+      "lon": 18.088859
+    },
+    "klastorska": {
+      "name": "Kláštorská",
+      "short_key": "klastorska",
+      "neighborhood": "Zobor",
+      "lat": 48.339254,
+      "lon": 18.090133
+    },
+    "kmetkova": {
+      "name": "Kmeťkova",
+      "short_key": "kmetkova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313677,
+      "lon": 18.092228
+    },
+    "kmetova": {
+      "name": "Kmeťova",
+      "short_key": "kmetova",
+      "neighborhood": "Klokočina",
+      "lat": 48.303846,
+      "lon": 18.052183
+    },
+    "knappova": {
+      "name": "Knappova",
+      "short_key": "knappova",
+      "neighborhood": "Krškany",
+      "lat": 48.259661,
+      "lon": 18.108678
+    },
+    "kocelova": {
+      "name": "Koceľova",
+      "short_key": "kocelova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313361,
+      "lon": 18.080421
+    },
+    "kochova": {
+      "name": "Kochova",
+      "short_key": "kochova",
+      "neighborhood": "Dražovce",
+      "lat": 48.351547,
+      "lon": 18.064984
+    },
+    "kodalyova": {
+      "name": "Kodályova",
+      "short_key": "kodalyova",
+      "neighborhood": "Chrenová",
+      "lat": 48.330131,
+      "lon": 18.112524
+    },
+    "kollarova": {
+      "name": "Kollárova",
+      "short_key": "kollarova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.308082,
+      "lon": 18.076313
+    },
+    "kolinanska": {
+      "name": "Kolíňanská",
+      "short_key": "kolinanska",
+      "neighborhood": "Zobor",
+      "lat": 48.348697,
+      "lon": 18.161264
+    },
+    "komenskeho": {
+      "name": "Komenského",
+      "short_key": "komenskeho",
+      "neighborhood": "Zobor",
+      "lat": 48.334889,
+      "lon": 18.092765
+    },
+    "konecna": {
+      "name": "Konečná",
+      "short_key": "konecna",
+      "neighborhood": "Chrenová",
+      "lat": 48.334766,
+      "lon": 18.135115
+    },
+    "kopanicka": {
+      "name": "Kopanická",
+      "short_key": "kopanicka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.289784,
+      "lon": 18.131959
+    },
+    "korytovska": {
+      "name": "Korytovská",
+      "short_key": "korytovska",
+      "neighborhood": "Dražovce",
+      "lat": 48.33992,
+      "lon": 18.032049
+    },
+    "korcekova": {
+      "name": "Korčekova",
+      "short_key": "korcekova",
+      "neighborhood": "Chrenová",
+      "lat": 48.309441,
+      "lon": 18.118356
+    },
+    "kossuthova": {
+      "name": "Kossúthova",
+      "short_key": "kossuthova",
+      "neighborhood": "Chrenová",
+      "lat": 48.330694,
+      "lon": 18.125393
+    },
+    "kostolna": {
+      "name": "Kostolná",
+      "short_key": "kostolna",
+      "neighborhood": "Krškany",
+      "lat": 48.274245,
+      "lon": 18.113238
+    },
+    "kovacikova": {
+      "name": "Kováčikova",
+      "short_key": "kovacikova",
+      "neighborhood": "Čermáň",
+      "lat": 48.292264,
+      "lon": 18.065918
+    },
+    "kozmonautov": {
+      "name": "Kozmonautov",
+      "short_key": "kozmonautov",
+      "neighborhood": "Chrenová",
+      "lat": 48.313181,
+      "lon": 18.106293
+    },
+    "kosicka": {
+      "name": "Košická",
+      "short_key": "kosicka",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.305504,
+      "lon": 18.077588
+    },
+    "krajna": {
+      "name": "Krajná",
+      "short_key": "krajna",
+      "neighborhood": "Chrenová",
+      "lat": 48.329134,
+      "lon": 18.120222
+    },
+    "kraskova": {
+      "name": "Kraskova",
+      "short_key": "kraskova",
+      "neighborhood": "Kalvária",
+      "lat": 48.299605,
+      "lon": 18.093828
+    },
+    "kremnicka": {
+      "name": "Kremnická",
+      "short_key": "kremnicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.307855,
+      "lon": 18.125261
+    },
+    "krivanska": {
+      "name": "Krivánska",
+      "short_key": "krivanska",
+      "neighborhood": "Chrenová",
+      "lat": 48.330281,
+      "lon": 18.11019
+    },
+    "kristalova": {
+      "name": "Krištáľová",
+      "short_key": "kristalova",
+      "neighborhood": "Klokočina",
+      "lat": 48.295624,
+      "lon": 18.04988
+    },
+    "krompasska": {
+      "name": "Krompašská",
+      "short_key": "krompasska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.315769,
+      "lon": 18.058129
+    },
+    "kratka": {
+      "name": "Krátka",
+      "short_key": "kratka",
+      "neighborhood": "Krškany",
+      "lat": 48.27196,
+      "lon": 18.086205
+    },
+    "kralovska cesta": {
+      "name": "Kráľovská cesta",
+      "short_key": "kralovska cesta",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31633,
+      "lon": 18.086188
+    },
+    "krikova": {
+      "name": "Kríková",
+      "short_key": "krikova",
+      "neighborhood": "Chrenová",
+      "lat": 48.312057,
+      "lon": 18.133286
+    },
+    "krizna": {
+      "name": "Krížna",
+      "short_key": "krizna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.287132,
+      "lon": 18.134168
+    },
+    "krcmeryho": {
+      "name": "Krčméryho",
+      "short_key": "krcmeryho",
+      "neighborhood": "Kalvária",
+      "lat": 48.297572,
+      "lon": 18.083414
+    },
+    "krskanska": {
+      "name": "Krškanská",
+      "short_key": "krskanska",
+      "neighborhood": "Krškany",
+      "lat": 48.284329,
+      "lon": 18.09083
+    },
+    "ku gaborke": {
+      "name": "Ku Gáborke",
+      "short_key": "ku gaborke",
+      "neighborhood": "Zobor",
+      "lat": 48.348918,
+      "lon": 18.155864
+    },
+    "ku skladke": {
+      "name": "Ku skládke",
+      "short_key": "ku skladke",
+      "neighborhood": "Čermáň",
+      "lat": 48.28411,
+      "lon": 18.070044
+    },
+    "kuhnova": {
+      "name": "Kuhnova",
+      "short_key": "kuhnova",
+      "neighborhood": "Chrenová",
+      "lat": 48.329172,
+      "lon": 18.122449
+    },
+    "kukucinova": {
+      "name": "Kukučínova",
+      "short_key": "kukucinova",
+      "neighborhood": "Kalvária",
+      "lat": 48.302925,
+      "lon": 18.090501
+    },
+    "kulturna": {
+      "name": "Kultúrna",
+      "short_key": "kulturna",
+      "neighborhood": "Dražovce",
+      "lat": 48.349078,
+      "lon": 18.056071
+    },
+    "kupecka": {
+      "name": "Kupecká",
+      "short_key": "kupecka",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31337,
+      "lon": 18.086565
+    },
+    "kvetna": {
+      "name": "Kvetná",
+      "short_key": "kvetna",
+      "neighborhood": "Chrenová",
+      "lat": 48.31992,
+      "lon": 18.108178
+    },
+    "kyjevska": {
+      "name": "Kyjevská",
+      "short_key": "kyjevska",
+      "neighborhood": "Chrenová",
+      "lat": 48.328691,
+      "lon": 18.111321
+    },
+    "kynecka": {
+      "name": "Kynecká",
+      "short_key": "kynecka",
+      "neighborhood": "Kynek",
+      "lat": 48.31588,
+      "lon": 18.037671
+    },
+    "kynek orlen - smer nr (r1a - prava)": {
+      "name": "Kynek Orlen - Smer NR (R1A - Pravá)",
+      "short_key": "kynek orlen - smer nr (r1a - prava)",
+      "neighborhood": "Kynek",
+      "lat": 48.315782,
+      "lon": 18.029907
+    },
+    "kynek score - smer ba (r1a - lava)": {
+      "name": "Kynek Score - Smer BA (R1A - Ľavá)",
+      "short_key": "kynek score - smer ba (r1a - lava)",
+      "neighborhood": "Kynek",
+      "lat": 48.316362,
+      "lon": 18.02974
+    },
+    "kupelna": {
+      "name": "Kúpeľná",
+      "short_key": "kupelna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.312649,
+      "lon": 18.090185
+    },
+    "kuria": {
+      "name": "Kúria",
+      "short_key": "kuria",
+      "neighborhood": "Janíkovce",
+      "lat": 48.284878,
+      "lon": 18.136523
+    },
+    "klucovskeho": {
+      "name": "Kľúčovského",
+      "short_key": "klucovskeho",
+      "neighborhood": "Zobor",
+      "lat": 48.329019,
+      "lon": 18.094202
+    },
+    "lanovy most": {
+      "name": "Lanový most",
+      "short_key": "lanovy most",
+      "neighborhood": "Zobor",
+      "lat": 48.342329,
+      "lon": 18.105714
+    },
+    "lehotska": {
+      "name": "Lehotská",
+      "short_key": "lehotska",
+      "neighborhood": "Kynek",
+      "lat": 48.314091,
+      "lon": 18.030921
+    },
+    "leharova": {
+      "name": "Lehárova",
+      "short_key": "leharova",
+      "neighborhood": "Chrenová",
+      "lat": 48.331536,
+      "lon": 18.123189
+    },
+    "lesna": {
+      "name": "Lesná",
+      "short_key": "lesna",
+      "neighborhood": "Chrenová",
+      "lat": 48.303986,
+      "lon": 18.121323
+    },
+    "letecka": {
+      "name": "Letecká",
+      "short_key": "letecka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.285135,
+      "lon": 18.137804
+    },
+    "letna": {
+      "name": "Letná",
+      "short_key": "letna",
+      "neighborhood": "Krškany",
+      "lat": 48.284193,
+      "lon": 18.091822
+    },
+    "levandulova": {
+      "name": "Levanduľová",
+      "short_key": "levandulova",
+      "neighborhood": "Zobor",
+      "lat": 48.337957,
+      "lon": 18.084081
+    },
+    "levicka": {
+      "name": "Levická",
+      "short_key": "levicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.313622,
+      "lon": 18.116273
+    },
+    "lidicka": {
+      "name": "Lidická",
+      "short_key": "lidicka",
+      "neighborhood": "Dražovce",
+      "lat": 48.35246,
+      "lon": 18.052047
+    },
+    "lieskova": {
+      "name": "Liesková",
+      "short_key": "lieskova",
+      "neighborhood": "Čermáň",
+      "lat": 48.287844,
+      "lon": 18.07642
+    },
+    "lipova": {
+      "name": "Lipová",
+      "short_key": "lipova",
+      "neighborhood": "Kalvária",
+      "lat": 48.304671,
+      "lon": 18.099222
+    },
+    "liptovska": {
+      "name": "Liptovská",
+      "short_key": "liptovska",
+      "neighborhood": "Chrenová",
+      "lat": 48.303156,
+      "lon": 18.116672
+    },
+    "lisztova": {
+      "name": "Lisztova",
+      "short_key": "lisztova",
+      "neighborhood": "Chrenová",
+      "lat": 48.331067,
+      "lon": 18.122218
+    },
+    "lomnicka": {
+      "name": "Lomnická",
+      "short_key": "lomnicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.315631,
+      "lon": 18.100627
+    },
+    "lukov dvor": {
+      "name": "Lukov dvor",
+      "short_key": "lukov dvor",
+      "neighborhood": "Diely",
+      "lat": 48.295154,
+      "lon": 18.043349
+    },
+    "lukovska": {
+      "name": "Lukovská",
+      "short_key": "lukovska",
+      "neighborhood": "Diely",
+      "lat": 48.292095,
+      "lon": 18.03687
+    },
+    "lukacova": {
+      "name": "Lukáčova",
+      "short_key": "lukacova",
+      "neighborhood": "Dražovce",
+      "lat": 48.354715,
+      "lon": 18.055082
+    },
+    "luzianska": {
+      "name": "Lužianska",
+      "short_key": "luzianska",
+      "neighborhood": "Dražovce",
+      "lat": 48.352954,
+      "lon": 18.05162
+    },
+    "lany": {
+      "name": "Lány",
+      "short_key": "lany",
+      "neighborhood": "Diely",
+      "lat": 48.281383,
+      "lon": 18.010793
+    },
+    "lateckovej": {
+      "name": "Látečkovej",
+      "short_key": "lateckovej",
+      "neighborhood": "Krškany",
+      "lat": 48.272877,
+      "lon": 18.095809
+    },
+    "lucna": {
+      "name": "Lúčna",
+      "short_key": "lucna",
+      "neighborhood": "Chrenová",
+      "lat": 48.321806,
+      "lon": 18.132762
+    },
+    "m. s. trnavskeho": {
+      "name": "M. S. Trnavského",
+      "short_key": "m. s. trnavskeho",
+      "neighborhood": "Čermáň",
+      "lat": 48.294149,
+      "lon": 18.069257
+    },
+    "maginova": {
+      "name": "Maginova",
+      "short_key": "maginova",
+      "neighborhood": "Chrenová",
+      "lat": 48.30957,
+      "lon": 18.120363
+    },
+    "majakovskeho": {
+      "name": "Majakovského",
+      "short_key": "majakovskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.319857,
+      "lon": 18.110081
+    },
+    "majerska": {
+      "name": "Majerská",
+      "short_key": "majerska",
+      "neighborhood": "Zobor",
+      "lat": 48.349232,
+      "lon": 18.151194
+    },
+    "malanta": {
+      "name": "Malanta",
+      "short_key": "malanta",
+      "neighborhood": "Chrenová",
+      "lat": 48.325986,
+      "lon": 18.14296
+    },
+    "malinova": {
+      "name": "Malinová",
+      "short_key": "malinova",
+      "neighborhood": "Dražovce",
+      "lat": 48.339459,
+      "lon": 18.054029
+    },
+    "mala": {
+      "name": "Malá",
+      "short_key": "mala",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316472,
+      "lon": 18.089559
+    },
+    "mala kamenna": {
+      "name": "Malá kamenná",
+      "short_key": "mala kamenna",
+      "neighborhood": "Chrenová",
+      "lat": 48.328852,
+      "lon": 18.105539
+    },
+    "mala podhajska": {
+      "name": "Malá podhájska",
+      "short_key": "mala podhajska",
+      "neighborhood": "Zobor",
+      "lat": 48.335108,
+      "lon": 18.100223
+    },
+    "mala strma": {
+      "name": "Malá strmá",
+      "short_key": "mala strma",
+      "neighborhood": "Zobor",
+      "lat": 48.332548,
+      "lon": 18.095491
+    },
+    "malikova": {
+      "name": "Malíkova",
+      "short_key": "malikova",
+      "neighborhood": "Chrenová",
+      "lat": 48.319398,
+      "lon": 18.105762
+    },
+    "mandlova": {
+      "name": "Mandľová",
+      "short_key": "mandlova",
+      "neighborhood": "Párovce",
+      "lat": 48.326158,
+      "lon": 18.089938
+    },
+    "margaretkova": {
+      "name": "Margarétková",
+      "short_key": "margaretkova",
+      "neighborhood": "Zobor",
+      "lat": 48.340218,
+      "lon": 18.079283
+    },
+    "marhulova": {
+      "name": "Marhuľová",
+      "short_key": "marhulova",
+      "neighborhood": "Dražovce",
+      "lat": 48.339915,
+      "lon": 18.025442
+    },
+    "marianska": {
+      "name": "Mariánska",
+      "short_key": "marianska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.312629,
+      "lon": 18.083847
+    },
+    "marianska dolina": {
+      "name": "Mariánska dolina",
+      "short_key": "marianska dolina",
+      "neighborhood": "Kalvária",
+      "lat": 48.300964,
+      "lon": 18.090455
+    },
+    "martinska dolina": {
+      "name": "Martinská dolina",
+      "short_key": "martinska dolina",
+      "neighborhood": "Chrenová",
+      "lat": 48.329391,
+      "lon": 18.106903
+    },
+    "massanyiho": {
+      "name": "Massányiho",
+      "short_key": "massanyiho",
+      "neighborhood": "Chrenová",
+      "lat": 48.33005,
+      "lon": 18.124882
+    },
+    "maticna": {
+      "name": "Matičná",
+      "short_key": "maticna",
+      "neighborhood": "Klokočina",
+      "lat": 48.296261,
+      "lon": 18.065183
+    },
+    "matusincova": {
+      "name": "Matušincova",
+      "short_key": "matusincova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.293202,
+      "lon": 18.133498
+    },
+    "medovkova": {
+      "name": "Medovková",
+      "short_key": "medovkova",
+      "neighborhood": "Diely",
+      "lat": 48.305141,
+      "lon": 18.040557
+    },
+    "medzi vodami": {
+      "name": "Medzi vodami",
+      "short_key": "medzi vodami",
+      "neighborhood": "Krškany",
+      "lat": 48.273941,
+      "lon": 18.104323
+    },
+    "mesacna": {
+      "name": "Mesačná",
+      "short_key": "mesacna",
+      "neighborhood": "Dražovce",
+      "lat": 48.348363,
+      "lon": 18.028449
+    },
+    "metodova": {
+      "name": "Metodova",
+      "short_key": "metodova",
+      "neighborhood": "Chrenová",
+      "lat": 48.32909,
+      "lon": 18.108769
+    },
+    "michala luknisa": {
+      "name": "Michala Lukniša",
+      "short_key": "michala luknisa",
+      "neighborhood": "Klokočina",
+      "lat": 48.296045,
+      "lon": 18.074444
+    },
+    "michala veresika": {
+      "name": "Michala Verešíka",
+      "short_key": "michala veresika",
+      "neighborhood": "Janíkovce",
+      "lat": 48.284757,
+      "lon": 18.135381
+    },
+    "mikova ves": {
+      "name": "Mikova ves",
+      "short_key": "mikova ves",
+      "neighborhood": "Chrenová",
+      "lat": 48.30383,
+      "lon": 18.121192
+    },
+    "mikoviniho": {
+      "name": "Mikovíniho",
+      "short_key": "mikoviniho",
+      "neighborhood": "Klokočina",
+      "lat": 48.303354,
+      "lon": 18.061266
+    },
+    "mikszathova": {
+      "name": "Mikszáthova",
+      "short_key": "mikszathova",
+      "neighborhood": "Chrenová",
+      "lat": 48.329274,
+      "lon": 18.123503
+    },
+    "misionarska": {
+      "name": "Misionárska",
+      "short_key": "misionarska",
+      "neighborhood": "Kalvária",
+      "lat": 48.299505,
+      "lon": 18.088913
+    },
+    "mlynska": {
+      "name": "Mlynská",
+      "short_key": "mlynska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.308543,
+      "lon": 18.086775
+    },
+    "mojmirova": {
+      "name": "Mojmírova",
+      "short_key": "mojmirova",
+      "neighborhood": "Čermáň",
+      "lat": 48.288578,
+      "lon": 18.067427
+    },
+    "mons. bartosiewicza": {
+      "name": "Mons. Bartosiewicza",
+      "short_key": "mons. bartosiewicza",
+      "neighborhood": "Zobor",
+      "lat": 48.336719,
+      "lon": 18.125451
+    },
+    "mons. vagnera": {
+      "name": "Mons. Vagnera",
+      "short_key": "mons. vagnera",
+      "neighborhood": "Klokočina",
+      "lat": 48.296162,
+      "lon": 18.054899
+    },
+    "morusova": {
+      "name": "Morušová",
+      "short_key": "morusova",
+      "neighborhood": "Zobor",
+      "lat": 48.330121,
+      "lon": 18.097593
+    },
+    "moskovska": {
+      "name": "Moskovská",
+      "short_key": "moskovska",
+      "neighborhood": "Chrenová",
+      "lat": 48.328249,
+      "lon": 18.112279
+    },
+    "mostna": {
+      "name": "Mostná",
+      "short_key": "mostna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.315925,
+      "lon": 18.090778
+    },
+    "moyzesova": {
+      "name": "Moyzesova",
+      "short_key": "moyzesova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.303137,
+      "lon": 18.090328
+    },
+    "mrazova": {
+      "name": "Mrázova",
+      "short_key": "mrazova",
+      "neighborhood": "Dražovce",
+      "lat": 48.354631,
+      "lon": 18.056446
+    },
+    "mudrochova": {
+      "name": "Mudrochova",
+      "short_key": "mudrochova",
+      "neighborhood": "Čermáň",
+      "lat": 48.289344,
+      "lon": 18.06927
+    },
+    "mudronova": {
+      "name": "Mudroňova",
+      "short_key": "mudronova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307376,
+      "lon": 18.078247
+    },
+    "murgasova": {
+      "name": "Murgašova",
+      "short_key": "murgasova",
+      "neighborhood": "Čermáň",
+      "lat": 48.289073,
+      "lon": 18.077869
+    },
+    "muraniho": {
+      "name": "Murániho",
+      "short_key": "muraniho",
+      "neighborhood": "Klokočina",
+      "lat": 48.306414,
+      "lon": 18.049299
+    },
+    "muranska": {
+      "name": "Muránska",
+      "short_key": "muranska",
+      "neighborhood": "Janíkovce",
+      "lat": 48.303672,
+      "lon": 18.171057
+    },
+    "muskatova": {
+      "name": "Muškátová",
+      "short_key": "muskatova",
+      "neighborhood": "Čermáň",
+      "lat": 48.281424,
+      "lon": 18.059244
+    },
+    "myrtina": {
+      "name": "Myrtina",
+      "short_key": "myrtina",
+      "neighborhood": "Krškany",
+      "lat": 48.252038,
+      "lon": 18.112663
+    },
+    "masiarska": {
+      "name": "Mäsiarska",
+      "short_key": "masiarska",
+      "neighborhood": "Krškany",
+      "lat": 48.286391,
+      "lon": 18.088859
+    },
+    "na holotke": {
+      "name": "Na Holotke",
+      "short_key": "na holotke",
+      "neighborhood": "Dražovce",
+      "lat": 48.359206,
+      "lon": 18.023136
+    },
+    "na katrusi": {
+      "name": "Na Katruši",
+      "short_key": "na katrusi",
+      "neighborhood": "Krškany",
+      "lat": 48.281867,
+      "lon": 18.083774
+    },
+    "na predmosti": {
+      "name": "Na Predmostí",
+      "short_key": "na predmosti",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.318026,
+      "lon": 18.090559
+    },
+    "na priehon": {
+      "name": "Na Priehon",
+      "short_key": "na priehon",
+      "neighborhood": "Krškany",
+      "lat": 48.270594,
+      "lon": 18.093015
+    },
+    "na dolinu": {
+      "name": "Na dolinu",
+      "short_key": "na dolinu",
+      "neighborhood": "Kynek",
+      "lat": 48.310772,
+      "lon": 18.027534
+    },
+    "na gruntoch": {
+      "name": "Na gruntoch",
+      "short_key": "na gruntoch",
+      "neighborhood": "Dražovce",
+      "lat": 48.350642,
+      "lon": 18.066835
+    },
+    "na hlinach": {
+      "name": "Na hlinách",
+      "short_key": "na hlinach",
+      "neighborhood": "Krškany",
+      "lat": 48.281706,
+      "lon": 18.089115
+    },
+    "na horke": {
+      "name": "Na hôrke",
+      "short_key": "na horke",
+      "neighborhood": "Klokočina",
+      "lat": 48.304502,
+      "lon": 18.048786
+    },
+    "na ihrisko": {
+      "name": "Na ihrisko",
+      "short_key": "na ihrisko",
+      "neighborhood": "Dražovce",
+      "lat": 48.356462,
+      "lon": 18.024845
+    },
+    "na lukach": {
+      "name": "Na lúkach",
+      "short_key": "na lukach",
+      "neighborhood": "Klokočina",
+      "lat": 48.297633,
+      "lon": 18.049239
+    },
+    "na pasienkoch": {
+      "name": "Na pasienkoch",
+      "short_key": "na pasienkoch",
+      "neighborhood": "Párovce",
+      "lat": 48.329794,
+      "lon": 18.059713
+    },
+    "na paziti": {
+      "name": "Na pažiti",
+      "short_key": "na paziti",
+      "neighborhood": "Janíkovce",
+      "lat": 48.256563,
+      "lon": 18.155309
+    },
+    "na strelnici": {
+      "name": "Na strelnici",
+      "short_key": "na strelnici",
+      "neighborhood": "Chrenová",
+      "lat": 48.331542,
+      "lon": 18.118332
+    },
+    "na strani": {
+      "name": "Na stráni",
+      "short_key": "na strani",
+      "neighborhood": "Diely",
+      "lat": 48.298066,
+      "lon": 18.048799
+    },
+    "na vrsku": {
+      "name": "Na vŕšku",
+      "short_key": "na vrsku",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313234,
+      "lon": 18.085105
+    },
+    "na ceresnovom vrchu": {
+      "name": "Na Čerešňovom vrchu",
+      "short_key": "na ceresnovom vrchu",
+      "neighborhood": "Klokočina",
+      "lat": 48.298953,
+      "lon": 18.05248
+    },
+    "nad hrabinou": {
+      "name": "Nad Hrabinou",
+      "short_key": "nad hrabinou",
+      "neighborhood": "Kynek",
+      "lat": 48.309647,
+      "lon": 18.030052
+    },
+    "nad banou": {
+      "name": "Nad baňou",
+      "short_key": "nad banou",
+      "neighborhood": "Párovce",
+      "lat": 48.327036,
+      "lon": 18.085947
+    },
+    "nad potokom": {
+      "name": "Nad potokom",
+      "short_key": "nad potokom",
+      "neighborhood": "Kynek",
+      "lat": 48.310119,
+      "lon": 18.037894
+    },
+    "nad vinicami": {
+      "name": "Nad vinicami",
+      "short_key": "nad vinicami",
+      "neighborhood": "Chrenová",
+      "lat": 48.327669,
+      "lon": 18.119248
+    },
+    "nagyova": {
+      "name": "Nagyova",
+      "short_key": "nagyova",
+      "neighborhood": "Zobor",
+      "lat": 48.349978,
+      "lon": 18.163661
+    },
+    "napervillska": {
+      "name": "Napervillská",
+      "short_key": "napervillska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.318554,
+      "lon": 18.095409
+    },
+    "narcisova": {
+      "name": "Narcisová",
+      "short_key": "narcisova",
+      "neighborhood": "Párovce",
+      "lat": 48.320051,
+      "lon": 18.073897
+    },
+    "nedbalova": {
+      "name": "Nedbalova",
+      "short_key": "nedbalova",
+      "neighborhood": "Klokočina",
+      "lat": 48.296353,
+      "lon": 18.064146
+    },
+    "nejedleho": {
+      "name": "Nejedlého",
+      "short_key": "nejedleho",
+      "neighborhood": "Dražovce",
+      "lat": 48.347805,
+      "lon": 18.030464
+    },
+    "nevadzova": {
+      "name": "Nevädzová",
+      "short_key": "nevadzova",
+      "neighborhood": "Zobor",
+      "lat": 48.335812,
+      "lon": 18.080296
+    },
+    "nezabudkova": {
+      "name": "Nezábudková",
+      "short_key": "nezabudkova",
+      "neighborhood": "Krškany",
+      "lat": 48.273626,
+      "lon": 18.093611
+    },
+    "nitrianska": {
+      "name": "Nitrianska",
+      "short_key": "nitrianska",
+      "neighborhood": "Krškany",
+      "lat": 48.261704,
+      "lon": 18.108195
+    },
+    "novocabajska": {
+      "name": "Novocabajská",
+      "short_key": "novocabajska",
+      "neighborhood": "Čermáň",
+      "lat": 48.274622,
+      "lon": 18.052195
+    },
+    "novomeskeho": {
+      "name": "Novomeského",
+      "short_key": "novomeskeho",
+      "neighborhood": "Klokočina",
+      "lat": 48.298589,
+      "lon": 18.061747
+    },
+    "novozamocka": {
+      "name": "Novozámocká",
+      "short_key": "novozamocka",
+      "neighborhood": "Krškany",
+      "lat": 48.279552,
+      "lon": 18.092452
+    },
+    "nova": {
+      "name": "Nová",
+      "short_key": "nova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.283202,
+      "lon": 18.122491
+    },
+    "nova osada": {
+      "name": "Nová osada",
+      "short_key": "nova osada",
+      "neighborhood": "Kynek",
+      "lat": 48.315135,
+      "lon": 18.033781
+    },
+    "novy dvor": {
+      "name": "Nový dvor",
+      "short_key": "novy dvor",
+      "neighborhood": "Janíkovce",
+      "lat": 48.298693,
+      "lon": 18.171402
+    },
+    "nabrezie mladeze": {
+      "name": "Nábrežie mládeže",
+      "short_key": "mladeze",
+      "neighborhood": "Chrenová",
+      "lat": 48.311703,
+      "lon": 18.095353
+    },
+    "nabrezie za hydrocentralou": {
+      "name": "Nábrežie za hydrocentrálou",
+      "short_key": "za hydrocentralou",
+      "neighborhood": "Párovce",
+      "lat": 48.322194,
+      "lon": 18.083594
+    },
+    "nalepkova": {
+      "name": "Nálepkova",
+      "short_key": "nalepkova",
+      "neighborhood": "Kalvária",
+      "lat": 48.299275,
+      "lon": 18.088266
+    },
+    "namestie 1. maja": {
+      "name": "Námestie 1. mája",
+      "short_key": "1. maja",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.30815,
+      "lon": 18.08311
+    },
+    "namestie jana pavla ii.": {
+      "name": "Námestie Jána Pavla II.",
+      "short_key": "jana pavla ii.",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.317567,
+      "lon": 18.087893
+    },
+    "namestie kralovnej pokoja": {
+      "name": "Námestie Kráľovnej pokoja",
+      "short_key": "kralovnej pokoja",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.306908,
+      "lon": 18.08165
+    },
+    "necseyho": {
+      "name": "Nécseyho",
+      "short_key": "necseyho",
+      "neighborhood": "Chrenová",
+      "lat": 48.321739,
+      "lon": 18.095083
+    },
+    "obecna": {
+      "name": "Obecná",
+      "short_key": "obecna",
+      "neighborhood": "Chrenová",
+      "lat": 48.334344,
+      "lon": 18.127495
+    },
+    "obezna": {
+      "name": "Obežná",
+      "short_key": "obezna",
+      "neighborhood": "Dražovce",
+      "lat": 48.348925,
+      "lon": 18.027722
+    },
+    "odpocivadlo pohranice juh": {
+      "name": "Odpočívadlo Pohranice juh",
+      "short_key": "odpocivadlo pohranice juh",
+      "neighborhood": "Chrenová",
+      "lat": 48.316403,
+      "lon": 18.165993
+    },
+    "odpocivadlo pohranice sever": {
+      "name": "Odpočívadlo Pohranice sever",
+      "short_key": "odpocivadlo pohranice sever",
+      "neighborhood": "Chrenová",
+      "lat": 48.317892,
+      "lon": 18.166369
+    },
+    "okruzna": {
+      "name": "Okružná",
+      "short_key": "okruzna",
+      "neighborhood": "Janíkovce",
+      "lat": 48.289738,
+      "lon": 18.136147
+    },
+    "olivova": {
+      "name": "Olivová",
+      "short_key": "olivova",
+      "neighborhood": "Čermáň",
+      "lat": 48.28175,
+      "lon": 18.014033
+    },
+    "oravska": {
+      "name": "Oravská",
+      "short_key": "oravska",
+      "neighborhood": "Chrenová",
+      "lat": 48.319303,
+      "lon": 18.115177
+    },
+    "orechov dvor": {
+      "name": "Orechov dvor",
+      "short_key": "orechov dvor",
+      "neighborhood": "Krškany",
+      "lat": 48.273943,
+      "lon": 18.073317
+    },
+    "orechova": {
+      "name": "Orechová",
+      "short_key": "orechova",
+      "neighborhood": "Zobor",
+      "lat": 48.33186,
+      "lon": 18.10109
+    },
+    "orgovanova": {
+      "name": "Orgovánová",
+      "short_key": "orgovanova",
+      "neighborhood": "Čermáň",
+      "lat": 48.282418,
+      "lon": 18.064939
+    },
+    "orlia": {
+      "name": "Orlia",
+      "short_key": "orlia",
+      "neighborhood": "Zobor",
+      "lat": 48.335744,
+      "lon": 18.10601
+    },
+    "oskorusova": {
+      "name": "Oskorušová",
+      "short_key": "oskorusova",
+      "neighborhood": "Zobor",
+      "lat": 48.334179,
+      "lon": 18.094891
+    },
+    "osvaldova": {
+      "name": "Osvaldova",
+      "short_key": "osvaldova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.308033,
+      "lon": 18.081245
+    },
+    "ovocinarska": {
+      "name": "Ovocinárska",
+      "short_key": "ovocinarska",
+      "neighborhood": "Kynek",
+      "lat": 48.3108,
+      "lon": 18.039403
+    },
+    "ovocna": {
+      "name": "Ovocná",
+      "short_key": "ovocna",
+      "neighborhood": "Chrenová",
+      "lat": 48.332024,
+      "lon": 18.128022
+    },
+    "p. benickeho": {
+      "name": "P. Benického",
+      "short_key": "p. benickeho",
+      "neighborhood": "Kalvária",
+      "lat": 48.297696,
+      "lon": 18.087634
+    },
+    "palackeho": {
+      "name": "Palackého",
+      "short_key": "palackeho",
+      "neighborhood": "Kalvária",
+      "lat": 48.303058,
+      "lon": 18.08905
+    },
+    "palanok": {
+      "name": "Palánok",
+      "short_key": "palanok",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310062,
+      "lon": 18.082653
+    },
+    "palarikova": {
+      "name": "Palárikova",
+      "short_key": "palarikova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309871,
+      "lon": 18.087918
+    },
+    "panska dolina": {
+      "name": "Panská dolina",
+      "short_key": "panska dolina",
+      "neighborhood": "Chrenová",
+      "lat": 48.325985,
+      "lon": 18.101246
+    },
+    "parkove nabrezie": {
+      "name": "Parkové nábrežie",
+      "short_key": "parkove nabrezie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316585,
+      "lon": 18.086727
+    },
+    "partizanska": {
+      "name": "Partizánska",
+      "short_key": "partizanska",
+      "neighborhood": "Diely",
+      "lat": 48.304465,
+      "lon": 18.056469
+    },
+    "pavla straussa": {
+      "name": "Pavla Straussa",
+      "short_key": "pavla straussa",
+      "neighborhood": "Klokočina",
+      "lat": 48.302412,
+      "lon": 18.065298
+    },
+    "pavucia": {
+      "name": "Pavúčia",
+      "short_key": "pavucia",
+      "neighborhood": "Zobor",
+      "lat": 48.342297,
+      "lon": 18.105605
+    },
+    "pazitna": {
+      "name": "Pažitná",
+      "short_key": "pazitna",
+      "neighborhood": "Diely",
+      "lat": 48.302377,
+      "lon": 18.04433
+    },
+    "pekna": {
+      "name": "Pekná",
+      "short_key": "pekna",
+      "neighborhood": "Dražovce",
+      "lat": 48.35086,
+      "lon": 18.061228
+    },
+    "petzwalova": {
+      "name": "Petzwalova",
+      "short_key": "petzwalova",
+      "neighborhood": "Klokočina",
+      "lat": 48.296819,
+      "lon": 18.057149
+    },
+    "petofiho": {
+      "name": "Petöfiho",
+      "short_key": "petofiho",
+      "neighborhood": "Chrenová",
+      "lat": 48.329609,
+      "lon": 18.123976
+    },
+    "pezinska": {
+      "name": "Pezinská",
+      "short_key": "pezinska",
+      "neighborhood": "Diely",
+      "lat": 48.306866,
+      "lon": 18.059556
+    },
+    "piaristicka": {
+      "name": "Piaristická",
+      "short_key": "piaristicka",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309603,
+      "lon": 18.084058
+    },
+    "pieskova": {
+      "name": "Piesková",
+      "short_key": "pieskova",
+      "neighborhood": "Párovce",
+      "lat": 48.312897,
+      "lon": 18.074227
+    },
+    "piestanska": {
+      "name": "Piešťanská",
+      "short_key": "piestanska",
+      "neighborhood": "Diely",
+      "lat": 48.306787,
+      "lon": 18.054668
+    },
+    "pivonkova": {
+      "name": "Pivonková",
+      "short_key": "pivonkova",
+      "neighborhood": "Zobor",
+      "lat": 48.3426,
+      "lon": 18.086562
+    },
+    "pivovarska": {
+      "name": "Pivovarská",
+      "short_key": "pivovarska",
+      "neighborhood": "Kalvária",
+      "lat": 48.300145,
+      "lon": 18.082314
+    },
+    "platanova": {
+      "name": "Platanová",
+      "short_key": "platanova",
+      "neighborhood": "Párovce",
+      "lat": 48.323966,
+      "lon": 18.093541
+    },
+    "plynarenska": {
+      "name": "Plynárenská",
+      "short_key": "plynarenska",
+      "neighborhood": "Chrenová",
+      "lat": 48.313207,
+      "lon": 18.120279
+    },
+    "pod borinou": {
+      "name": "Pod Borinou",
+      "short_key": "pod borinou",
+      "neighborhood": "Kalvária",
+      "lat": 48.297004,
+      "lon": 18.087946
+    },
+    "pod gastanicou": {
+      "name": "Pod Gaštanicou",
+      "short_key": "pod gastanicou",
+      "neighborhood": "Diely",
+      "lat": 48.305133,
+      "lon": 18.038105
+    },
+    "pod hrabinou": {
+      "name": "Pod Hrabinou",
+      "short_key": "pod hrabinou",
+      "neighborhood": "Diely",
+      "lat": 48.30762,
+      "lon": 18.039735
+    },
+    "pod katrusou": {
+      "name": "Pod Katrušou",
+      "short_key": "pod katrusou",
+      "neighborhood": "Krškany",
+      "lat": 48.284722,
+      "lon": 18.085397
+    },
+    "pod lupkou": {
+      "name": "Pod Lupkou",
+      "short_key": "pod lupkou",
+      "neighborhood": "Zobor",
+      "lat": 48.336293,
+      "lon": 18.08
+    },
+    "pod novosadmi": {
+      "name": "Pod Novosadmi",
+      "short_key": "pod novosadmi",
+      "neighborhood": "Chrenová",
+      "lat": 48.306747,
+      "lon": 18.123539
+    },
+    "pod oresinou": {
+      "name": "Pod Orešinou",
+      "short_key": "pod oresinou",
+      "neighborhood": "Diely",
+      "lat": 48.308112,
+      "lon": 18.038939
+    },
+    "pod plieskou": {
+      "name": "Pod Plieškou",
+      "short_key": "pod plieskou",
+      "neighborhood": "Dražovce",
+      "lat": 48.348941,
+      "lon": 18.070783
+    },
+    "pod sokolom": {
+      "name": "Pod Sokolom",
+      "short_key": "pod sokolom",
+      "neighborhood": "Chrenová",
+      "lat": 48.329892,
+      "lon": 18.115573
+    },
+    "pod tobolou": {
+      "name": "Pod Tobolou",
+      "short_key": "pod tobolou",
+      "neighborhood": "Krškany",
+      "lat": 48.283689,
+      "lon": 18.083291
+    },
+    "pod zlatym brehom": {
+      "name": "Pod Zlatým brehom",
+      "short_key": "pod zlatym brehom",
+      "neighborhood": "Chrenová",
+      "lat": 48.327661,
+      "lon": 18.097911
+    },
+    "pod agatmi": {
+      "name": "Pod agátmi",
+      "short_key": "pod agatmi",
+      "neighborhood": "Zobor",
+      "lat": 48.347654,
+      "lon": 18.153224
+    },
+    "pod brezami": {
+      "name": "Pod brezami",
+      "short_key": "pod brezami",
+      "neighborhood": "Diely",
+      "lat": 48.308937,
+      "lon": 18.039139
+    },
+    "pod briezkom": {
+      "name": "Pod briežkom",
+      "short_key": "pod briezkom",
+      "neighborhood": "Diely",
+      "lat": 48.304153,
+      "lon": 18.043079
+    },
+    "pod bucinou": {
+      "name": "Pod bučinou",
+      "short_key": "pod bucinou",
+      "neighborhood": "Diely",
+      "lat": 48.306432,
+      "lon": 18.038703
+    },
+    "pod hlinikom": {
+      "name": "Pod hliníkom",
+      "short_key": "pod hlinikom",
+      "neighborhood": "Dražovce",
+      "lat": 48.355767,
+      "lon": 18.018808
+    },
+    "pod horou": {
+      "name": "Pod horou",
+      "short_key": "pod horou",
+      "neighborhood": "Zobor",
+      "lat": 48.353252,
+      "lon": 18.161387
+    },
+    "pod hajom": {
+      "name": "Pod hájom",
+      "short_key": "pod hajom",
+      "neighborhood": "Diely",
+      "lat": 48.304729,
+      "lon": 18.039967
+    },
+    "pod kaplnkou": {
+      "name": "Pod kaplnkou",
+      "short_key": "pod kaplnkou",
+      "neighborhood": "Diely",
+      "lat": 48.302452,
+      "lon": 18.04083
+    },
+    "pod kostolikom": {
+      "name": "Pod kostolíkom",
+      "short_key": "pod kostolikom",
+      "neighborhood": "Dražovce",
+      "lat": 48.354748,
+      "lon": 18.054673
+    },
+    "pod lesom": {
+      "name": "Pod lesom",
+      "short_key": "pod lesom",
+      "neighborhood": "Zobor",
+      "lat": 48.338193,
+      "lon": 18.11096
+    },
+    "pod lipkami": {
+      "name": "Pod lipkami",
+      "short_key": "pod lipkami",
+      "neighborhood": "Čermáň",
+      "lat": 48.249758,
+      "lon": 18.023574
+    },
+    "pod panskym lesom": {
+      "name": "Pod pánskym lesom",
+      "short_key": "pod panskym lesom",
+      "neighborhood": "Chrenová",
+      "lat": 48.33204,
+      "lon": 18.115989
+    },
+    "pod trnkami": {
+      "name": "Pod trnkami",
+      "short_key": "pod trnkami",
+      "neighborhood": "Kynek",
+      "lat": 48.311586,
+      "lon": 18.034588
+    },
+    "pod vinohradmi": {
+      "name": "Pod vinohradmi",
+      "short_key": "pod vinohradmi",
+      "neighborhood": "Janíkovce",
+      "lat": 48.282647,
+      "lon": 18.14111
+    },
+    "pod vodojemom": {
+      "name": "Pod vodojemom",
+      "short_key": "pod vodojemom",
+      "neighborhood": "Chrenová",
+      "lat": 48.329545,
+      "lon": 18.11702
+    },
+    "pod sipkami": {
+      "name": "Pod šípkami",
+      "short_key": "pod sipkami",
+      "neighborhood": "Kynek",
+      "lat": 48.308833,
+      "lon": 18.028268
+    },
+    "pod zibricou": {
+      "name": "Pod Žibricou",
+      "short_key": "pod zibricou",
+      "neighborhood": "Zobor",
+      "lat": 48.351128,
+      "lon": 18.160057
+    },
+    "podbelova": {
+      "name": "Podbeľová",
+      "short_key": "podbelova",
+      "neighborhood": "Diely",
+      "lat": 48.301734,
+      "lon": 18.045056
+    },
+    "podhorska": {
+      "name": "Podhorská",
+      "short_key": "podhorska",
+      "neighborhood": "Zobor",
+      "lat": 48.329058,
+      "lon": 18.098766
+    },
+    "podhajska": {
+      "name": "Podhájska",
+      "short_key": "podhajska",
+      "neighborhood": "Zobor",
+      "lat": 48.33519,
+      "lon": 18.101216
+    },
+    "podjavorinskej": {
+      "name": "Podjavorinskej",
+      "short_key": "podjavorinskej",
+      "neighborhood": "Čermáň",
+      "lat": 48.290563,
+      "lon": 18.068183
+    },
+    "podzamska": {
+      "name": "Podzámska",
+      "short_key": "podzamska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316482,
+      "lon": 18.08929
+    },
+    "pohranicka": {
+      "name": "Pohranická",
+      "short_key": "pohranicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.345873,
+      "lon": 18.161128
+    },
+    "pokojna": {
+      "name": "Pokojná",
+      "short_key": "pokojna",
+      "neighborhood": "Čermáň",
+      "lat": 48.293734,
+      "lon": 18.051281
+    },
+    "poniklecova": {
+      "name": "Poniklecová",
+      "short_key": "poniklecova",
+      "neighborhood": "Zobor",
+      "lat": 48.340207,
+      "lon": 18.079683
+    },
+    "ponicanova": {
+      "name": "Poničanova",
+      "short_key": "ponicanova",
+      "neighborhood": "Čermáň",
+      "lat": 48.288464,
+      "lon": 18.070435
+    },
+    "popradska": {
+      "name": "Popradská",
+      "short_key": "popradska",
+      "neighborhood": "Diely",
+      "lat": 48.305941,
+      "lon": 18.055002
+    },
+    "potocna": {
+      "name": "Potočná",
+      "short_key": "potocna",
+      "neighborhood": "Kynek",
+      "lat": 48.317088,
+      "lon": 18.038446
+    },
+    "potravinarska": {
+      "name": "Potravinárska",
+      "short_key": "potravinarska",
+      "neighborhood": "Čermáň",
+      "lat": 48.294204,
+      "lon": 18.075362
+    },
+    "povazska": {
+      "name": "Považská",
+      "short_key": "povazska",
+      "neighborhood": "Diely",
+      "lat": 48.303968,
+      "lon": 18.052517
+    },
+    "pocasie": {
+      "name": "Počašie",
+      "short_key": "pocasie",
+      "neighborhood": "Dražovce",
+      "lat": 48.353633,
+      "lon": 18.026434
+    },
+    "polna": {
+      "name": "Poľná",
+      "short_key": "polna",
+      "neighborhood": "Čermáň",
+      "lat": 48.283771,
+      "lon": 18.030641
+    },
+    "polovnicka": {
+      "name": "Poľovnícka",
+      "short_key": "polovnicka",
+      "neighborhood": "Zobor",
+      "lat": 48.335723,
+      "lon": 18.108928
+    },
+    "polovnikov": {
+      "name": "Poľovníkov",
+      "short_key": "polovnikov",
+      "neighborhood": "Diely",
+      "lat": 48.282424,
+      "lon": 18.009161
+    },
+    "pramenista": {
+      "name": "Pramenistá",
+      "short_key": "pramenista",
+      "neighborhood": "Klokočina",
+      "lat": 48.295197,
+      "lon": 18.04745
+    },
+    "prazska": {
+      "name": "Pražská",
+      "short_key": "prazska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.311471,
+      "lon": 18.058626
+    },
+    "presovska": {
+      "name": "Prešovská",
+      "short_key": "presovska",
+      "neighborhood": "Diely",
+      "lat": 48.308156,
+      "lon": 18.053499
+    },
+    "pri brezovom haji": {
+      "name": "Pri Brezovom háji",
+      "short_key": "pri brezovom haji",
+      "neighborhood": "Chrenová",
+      "lat": 48.317772,
+      "lon": 18.100704
+    },
+    "pri dobrotke": {
+      "name": "Pri Dobrotke",
+      "short_key": "pri dobrotke",
+      "neighborhood": "Dražovce",
+      "lat": 48.352381,
+      "lon": 18.049779
+    },
+    "pri dolci": {
+      "name": "Pri Dolci",
+      "short_key": "pri dolci",
+      "neighborhood": "Janíkovce",
+      "lat": 48.288157,
+      "lon": 18.139772
+    },
+    "pri jelsine": {
+      "name": "Pri Jelšine",
+      "short_key": "pri jelsine",
+      "neighborhood": "Dražovce",
+      "lat": 48.337642,
+      "lon": 18.064101
+    },
+    "pri lese": {
+      "name": "Pri lese",
+      "short_key": "pri lese",
+      "neighborhood": "Čermáň",
+      "lat": 48.291802,
+      "lon": 18.038733
+    },
+    "pri perinovej studni": {
+      "name": "Pri Perinovej studni",
+      "short_key": "pri perinovej studni",
+      "neighborhood": "Dražovce",
+      "lat": 48.353818,
+      "lon": 18.057414
+    },
+    "pri starom potoku": {
+      "name": "Pri Starom potoku",
+      "short_key": "pri starom potoku",
+      "neighborhood": "Janíkovce",
+      "lat": 48.249753,
+      "lon": 18.167022
+    },
+    "pri cvicisku": {
+      "name": "Pri cvičisku",
+      "short_key": "pri cvicisku",
+      "neighborhood": "Chrenová",
+      "lat": 48.320138,
+      "lon": 18.111559
+    },
+    "pri hostinci": {
+      "name": "Pri hostinci",
+      "short_key": "pri hostinci",
+      "neighborhood": "Janíkovce",
+      "lat": 48.254561,
+      "lon": 18.161923
+    },
+    "pri jazere i.": {
+      "name": "Pri jazere I.",
+      "short_key": "pri jazere i.",
+      "neighborhood": "Janíkovce",
+      "lat": 48.259402,
+      "lon": 18.153755
+    },
+    "pri jazierku": {
+      "name": "Pri jazierku",
+      "short_key": "pri jazierku",
+      "neighborhood": "Párovce",
+      "lat": 48.327913,
+      "lon": 18.092852
+    },
+    "pri kaplnke": {
+      "name": "Pri kaplnke",
+      "short_key": "pri kaplnke",
+      "neighborhood": "Zobor",
+      "lat": 48.345824,
+      "lon": 18.149742
+    },
+    "pri kastieli": {
+      "name": "Pri kaštieli",
+      "short_key": "pri kastieli",
+      "neighborhood": "Kynek",
+      "lat": 48.312749,
+      "lon": 18.036549
+    },
+    "pri lipe": {
+      "name": "Pri lipe",
+      "short_key": "pri lipe",
+      "neighborhood": "Kynek",
+      "lat": 48.313792,
+      "lon": 18.035447
+    },
+    "pri mlyne": {
+      "name": "Pri mlyne",
+      "short_key": "pri mlyne",
+      "neighborhood": "Krškany",
+      "lat": 48.275625,
+      "lon": 18.101773
+    },
+    "pri prameni": {
+      "name": "Pri prameni",
+      "short_key": "pri prameni",
+      "neighborhood": "Zobor",
+      "lat": 48.350727,
+      "lon": 18.158077
+    },
+    "pri strelnici": {
+      "name": "Pri strelnici",
+      "short_key": "pri strelnici",
+      "neighborhood": "Chrenová",
+      "lat": 48.312153,
+      "lon": 18.114633
+    },
+    "pri studnicke": {
+      "name": "Pri studničke",
+      "short_key": "pri studnicke",
+      "neighborhood": "Janíkovce",
+      "lat": 48.293976,
+      "lon": 18.137566
+    },
+    "pri synagoge": {
+      "name": "Pri synagóge",
+      "short_key": "pri synagoge",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.311419,
+      "lon": 18.086321
+    },
+    "pri trati": {
+      "name": "Pri trati",
+      "short_key": "pri trati",
+      "neighborhood": "Kynek",
+      "lat": 48.328418,
+      "lon": 18.036321
+    },
+    "pri zungove": {
+      "name": "Pri zungove",
+      "short_key": "pri zungove",
+      "neighborhood": "Krškany",
+      "lat": 48.272105,
+      "lon": 18.1049
+    },
+    "pri cervenom krizi": {
+      "name": "Pri Červenom kríži",
+      "short_key": "pri cervenom krizi",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307088,
+      "lon": 18.078697
+    },
+    "pri skole": {
+      "name": "Pri škole",
+      "short_key": "pri skole",
+      "neighborhood": "Dražovce",
+      "lat": 48.351492,
+      "lon": 18.060849
+    },
+    "pribinovo namestie": {
+      "name": "Pribinovo námestie",
+      "short_key": "pribinovo namestie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316373,
+      "lon": 18.08772
+    },
+    "priechodna": {
+      "name": "Priechodná",
+      "short_key": "priechodna",
+      "neighborhood": "Čermáň",
+      "lat": 48.292411,
+      "lon": 18.063194
+    },
+    "priehradna": {
+      "name": "Priehradná",
+      "short_key": "priehradna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.313815,
+      "lon": 18.081058
+    },
+    "priemyselna": {
+      "name": "Priemyselná",
+      "short_key": "priemyselna",
+      "neighborhood": "Kalvária",
+      "lat": 48.289444,
+      "lon": 18.088343
+    },
+    "priezracna": {
+      "name": "Priezračná",
+      "short_key": "priezracna",
+      "neighborhood": "Čermáň",
+      "lat": 48.293015,
+      "lon": 18.047806
+    },
+    "prvosienkova": {
+      "name": "Prvosienková",
+      "short_key": "prvosienkova",
+      "neighborhood": "Zobor",
+      "lat": 48.334981,
+      "lon": 18.080219
+    },
+    "prudova": {
+      "name": "Prúdová",
+      "short_key": "prudova",
+      "neighborhood": "Dražovce",
+      "lat": 48.350303,
+      "lon": 18.026784
+    },
+    "parovska": {
+      "name": "Párovská",
+      "short_key": "parovska",
+      "neighborhood": "Párovce",
+      "lat": 48.310146,
+      "lon": 18.079746
+    },
+    "pupavova": {
+      "name": "Púpavová",
+      "short_key": "pupavova",
+      "neighborhood": "Čermáň",
+      "lat": 48.278803,
+      "lon": 18.052749
+    },
+    "putnicka": {
+      "name": "Pútnická",
+      "short_key": "putnicka",
+      "neighborhood": "Kalvária",
+      "lat": 48.299662,
+      "lon": 18.091404
+    },
+    "rabcekova": {
+      "name": "Rabčekova",
+      "short_key": "rabcekova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.285596,
+      "lon": 18.142118
+    },
+    "radlinskeho": {
+      "name": "Radlinského",
+      "short_key": "radlinskeho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.312084,
+      "lon": 18.08893
+    },
+    "radova": {
+      "name": "Radová",
+      "short_key": "radova",
+      "neighborhood": "Chrenová",
+      "lat": 48.326968,
+      "lon": 18.109839
+    },
+    "radosinska": {
+      "name": "Radošinská",
+      "short_key": "radosinska",
+      "neighborhood": "Dražovce",
+      "lat": 48.354067,
+      "lon": 18.028246
+    },
+    "rakytova": {
+      "name": "Rakytová",
+      "short_key": "rakytova",
+      "neighborhood": "Krškany",
+      "lat": 48.28194,
+      "lon": 18.093429
+    },
+    "rastislavova": {
+      "name": "Rastislavova",
+      "short_key": "rastislavova",
+      "neighborhood": "Dražovce",
+      "lat": 48.337492,
+      "lon": 18.032984
+    },
+    "ratkosova": {
+      "name": "Ratkošova",
+      "short_key": "ratkosova",
+      "neighborhood": "Zobor",
+      "lat": 48.334067,
+      "lon": 18.100574
+    },
+    "rekreacna": {
+      "name": "Rekreačná",
+      "short_key": "rekreacna",
+      "neighborhood": "Zobor",
+      "lat": 48.335892,
+      "lon": 18.096569
+    },
+    "remeselnicka": {
+      "name": "Remeselnícka",
+      "short_key": "remeselnicka",
+      "neighborhood": "Mlynárce",
+      "lat": 48.314823,
+      "lon": 18.057888
+    },
+    "repkova": {
+      "name": "Repková",
+      "short_key": "repkova",
+      "neighborhood": "Chrenová",
+      "lat": 48.306323,
+      "lon": 18.121834
+    },
+    "repikova": {
+      "name": "Repíková",
+      "short_key": "repikova",
+      "neighborhood": "Kynek",
+      "lat": 48.309193,
+      "lon": 18.028879
+    },
+    "richtara peregrina": {
+      "name": "Richtára Peregrina",
+      "short_key": "richtara peregrina",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.304981,
+      "lon": 18.086024
+    },
+    "riecna": {
+      "name": "Riečna",
+      "short_key": "riecna",
+      "neighborhood": "Kalvária",
+      "lat": 48.301638,
+      "lon": 18.08984
+    },
+    "robotnicka": {
+      "name": "Robotnícka",
+      "short_key": "robotnicka",
+      "neighborhood": "Kalvária",
+      "lat": 48.300979,
+      "lon": 18.09178
+    },
+    "rosinskeho": {
+      "name": "Rosinského",
+      "short_key": "rosinskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.325621,
+      "lon": 18.107212
+    },
+    "rovna": {
+      "name": "Rovná",
+      "short_key": "rovna",
+      "neighborhood": "Párovce",
+      "lat": 48.326984,
+      "lon": 18.088353
+    },
+    "royova": {
+      "name": "Royova",
+      "short_key": "royova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.283663,
+      "lon": 18.144981
+    },
+    "rozmarinova": {
+      "name": "Rozmarínová",
+      "short_key": "rozmarinova",
+      "neighborhood": "Zobor",
+      "lat": 48.34176,
+      "lon": 18.074709
+    },
+    "rolnicka": {
+      "name": "Roľnícka",
+      "short_key": "rolnicka",
+      "neighborhood": "Krškany",
+      "lat": 48.272724,
+      "lon": 18.102054
+    },
+    "rudolfa hanaka": {
+      "name": "Rudolfa Hanáka",
+      "short_key": "rudolfa hanaka",
+      "neighborhood": "Chrenová",
+      "lat": 48.31456,
+      "lon": 18.120427
+    },
+    "rulandska": {
+      "name": "Rulandská",
+      "short_key": "rulandska",
+      "neighborhood": "Diely",
+      "lat": 48.309618,
+      "lon": 18.042876
+    },
+    "ruzova": {
+      "name": "Ružová",
+      "short_key": "ruzova",
+      "neighborhood": "Zobor",
+      "lat": 48.297864,
+      "lon": 18.076279
+    },
+    "rybnicna": {
+      "name": "Rybničná",
+      "short_key": "rybnicna",
+      "neighborhood": "Klokočina",
+      "lat": 48.295467,
+      "lon": 18.046869
+    },
+    "rybarska": {
+      "name": "Rybárska",
+      "short_key": "rybarska",
+      "neighborhood": "Párovce",
+      "lat": 48.312519,
+      "lon": 18.066421
+    },
+    "rybarska cesta": {
+      "name": "Rybárska cesta",
+      "short_key": "rybarska cesta",
+      "neighborhood": "Janíkovce",
+      "lat": 48.261108,
+      "lon": 18.156366
+    },
+    "razusova": {
+      "name": "Rázusova",
+      "short_key": "razusova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.297702,
+      "lon": 18.084348
+    },
+    "ribezlova": {
+      "name": "Ríbezľová",
+      "short_key": "ribezlova",
+      "neighborhood": "Dražovce",
+      "lat": 48.336708,
+      "lon": 18.067024
+    },
+    "rynska": {
+      "name": "Rýnska",
+      "short_key": "rynska",
+      "neighborhood": "Diely",
+      "lat": 48.307644,
+      "lon": 18.045989
+    },
+    "sadova": {
+      "name": "Sadová",
+      "short_key": "sadova",
+      "neighborhood": "Chrenová",
+      "lat": 48.306615,
+      "lon": 18.121092
+    },
+    "samova": {
+      "name": "Samova",
+      "short_key": "samova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.315958,
+      "lon": 18.0868
+    },
+    "sasinkova": {
+      "name": "Sasinkova",
+      "short_key": "sasinkova",
+      "neighborhood": "Dražovce",
+      "lat": 48.34543,
+      "lon": 18.027471
+    },
+    "schurmannova": {
+      "name": "Schurmannova",
+      "short_key": "schurmannova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31345,
+      "lon": 18.081661
+    },
+    "selenec": {
+      "name": "Selenec",
+      "short_key": "selenec",
+      "neighborhood": "Chrenová",
+      "lat": 48.3085,
+      "lon": 18.134196
+    },
+    "severna": {
+      "name": "Severná",
+      "short_key": "severna",
+      "neighborhood": "Dražovce",
+      "lat": 48.35419,
+      "lon": 18.05841
+    },
+    "sihot": {
+      "name": "Sihoť",
+      "short_key": "sihot",
+      "neighborhood": "Párovce",
+      "lat": 48.319972,
+      "lon": 18.084403
+    },
+    "silvanska": {
+      "name": "Silvánska",
+      "short_key": "silvanska",
+      "neighborhood": "Zobor",
+      "lat": 48.334096,
+      "lon": 18.08957
+    },
+    "sirotkova": {
+      "name": "Sirôtková",
+      "short_key": "sirotkova",
+      "neighborhood": "Zobor",
+      "lat": 48.333116,
+      "lon": 18.110963
+    },
+    "sitnianska": {
+      "name": "Sitnianska",
+      "short_key": "sitnianska",
+      "neighborhood": "Chrenová",
+      "lat": 48.310745,
+      "lon": 18.110156
+    },
+    "skalna": {
+      "name": "Skalná",
+      "short_key": "skalna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310116,
+      "lon": 18.085296
+    },
+    "skautska": {
+      "name": "Skautská",
+      "short_key": "skautska",
+      "neighborhood": "Zobor",
+      "lat": 48.334374,
+      "lon": 18.092794
+    },
+    "slamkova": {
+      "name": "Slamkova",
+      "short_key": "slamkova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.292932,
+      "lon": 18.130629
+    },
+    "slancikovej": {
+      "name": "Slančíkovej",
+      "short_key": "slancikovej",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.311008,
+      "lon": 18.095171
+    },
+    "slivkova": {
+      "name": "Slivková",
+      "short_key": "slivkova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.316774,
+      "lon": 18.049096
+    },
+    "slnecnicova": {
+      "name": "Slnečnicová",
+      "short_key": "slnecnicova",
+      "neighborhood": "Diely",
+      "lat": 48.287692,
+      "lon": 18.01
+    },
+    "slnecna": {
+      "name": "Slnečná",
+      "short_key": "slnecna",
+      "neighborhood": "Chrenová",
+      "lat": 48.302797,
+      "lon": 18.079381
+    },
+    "sladkovicova": {
+      "name": "Sládkovičova",
+      "short_key": "sladkovicova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31289,
+      "lon": 18.091534
+    },
+    "slavicie chodniky": {
+      "name": "Slávičie chodníky",
+      "short_key": "slavicie chodniky",
+      "neighborhood": "Zobor",
+      "lat": 48.333308,
+      "lon": 18.10115
+    },
+    "smetanova": {
+      "name": "Smetanova",
+      "short_key": "smetanova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.305194,
+      "lon": 18.087715
+    },
+    "smrekova": {
+      "name": "Smreková",
+      "short_key": "smrekova",
+      "neighborhood": "Dražovce",
+      "lat": 48.344151,
+      "lon": 18.037206
+    },
+    "snezienkova": {
+      "name": "Snežienková",
+      "short_key": "snezienkova",
+      "neighborhood": "Zobor",
+      "lat": 48.335378,
+      "lon": 18.096826
+    },
+    "sojcia": {
+      "name": "Sojčia",
+      "short_key": "sojcia",
+      "neighborhood": "Zobor",
+      "lat": 48.334014,
+      "lon": 18.108364
+    },
+    "sokolia": {
+      "name": "Sokolia",
+      "short_key": "sokolia",
+      "neighborhood": "Zobor",
+      "lat": 48.335916,
+      "lon": 18.109203
+    },
+    "spisska": {
+      "name": "Spišská",
+      "short_key": "spisska",
+      "neighborhood": "Chrenová",
+      "lat": 48.304207,
+      "lon": 18.115779
+    },
+    "spojovacia": {
+      "name": "Spojovacia",
+      "short_key": "spojovacia",
+      "neighborhood": "Kalvária",
+      "lat": 48.304173,
+      "lon": 18.088158
+    },
+    "stanicna": {
+      "name": "Staničná",
+      "short_key": "stanicna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.302725,
+      "lon": 18.08021
+    },
+    "staromlynska": {
+      "name": "Staromlynská",
+      "short_key": "staromlynska",
+      "neighborhood": "Krškany",
+      "lat": 48.286736,
+      "lon": 18.09061
+    },
+    "stara veterna": {
+      "name": "Stará veterná",
+      "short_key": "stara veterna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310943,
+      "lon": 18.083113
+    },
+    "stavbarska": {
+      "name": "Stavbárska",
+      "short_key": "stavbarska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310059,
+      "lon": 18.077611
+    },
+    "stodolova": {
+      "name": "Stodolova",
+      "short_key": "stodolova",
+      "neighborhood": "Čermáň",
+      "lat": 48.288354,
+      "lon": 18.068974
+    },
+    "stracia": {
+      "name": "Stračia",
+      "short_key": "stracia",
+      "neighborhood": "Kalvária",
+      "lat": 48.297932,
+      "lon": 18.092958
+    },
+    "strieborna": {
+      "name": "Strieborná",
+      "short_key": "strieborna",
+      "neighborhood": "Čermáň",
+      "lat": 48.292879,
+      "lon": 18.06442
+    },
+    "strma": {
+      "name": "Strmá",
+      "short_key": "strma",
+      "neighborhood": "Zobor",
+      "lat": 48.32973,
+      "lon": 18.093634
+    },
+    "stromova": {
+      "name": "Stromová",
+      "short_key": "stromova",
+      "neighborhood": "Diely",
+      "lat": 48.286805,
+      "lon": 18.011705
+    },
+    "studena": {
+      "name": "Studená",
+      "short_key": "studena",
+      "neighborhood": "Chrenová",
+      "lat": 48.324544,
+      "lon": 18.096736
+    },
+    "studnicna": {
+      "name": "Studničná",
+      "short_key": "studnicna",
+      "neighborhood": "Klokočina",
+      "lat": 48.294756,
+      "lon": 18.049676
+    },
+    "sv. benadika": {
+      "name": "Sv. Beňadika",
+      "short_key": "sv. benadika",
+      "neighborhood": "Párovce",
+      "lat": 48.329218,
+      "lon": 18.086938
+    },
+    "sv. bystrika": {
+      "name": "Sv. Bystríka",
+      "short_key": "sv. bystrika",
+      "neighborhood": "Janíkovce",
+      "lat": 48.284966,
+      "lon": 18.135178
+    },
+    "sv. huberta": {
+      "name": "Sv. Huberta",
+      "short_key": "sv. huberta",
+      "neighborhood": "Diely",
+      "lat": 48.283064,
+      "lon": 18.011987
+    },
+    "sv. klimenta": {
+      "name": "Sv. Klimenta",
+      "short_key": "sv. klimenta",
+      "neighborhood": "Janíkovce",
+      "lat": 48.285198,
+      "lon": 18.13523
+    },
+    "svahova": {
+      "name": "Svahová",
+      "short_key": "svahova",
+      "neighborhood": "Chrenová",
+      "lat": 48.335712,
+      "lon": 18.126818
+    },
+    "svetla": {
+      "name": "Svetlá",
+      "short_key": "svetla",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.308784,
+      "lon": 18.076584
+    },
+    "svatoplukova": {
+      "name": "Svätoplukova",
+      "short_key": "svatoplukova",
+      "neighborhood": "Chrenová",
+      "lat": 48.32485,
+      "lon": 18.098254
+    },
+    "svatoplukovo namestie": {
+      "name": "Svätoplukovo námestie",
+      "short_key": "svatoplukovo namestie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.314514,
+      "lon": 18.088446
+    },
+    "svatourbanska": {
+      "name": "Svätourbanská",
+      "short_key": "svatourbanska",
+      "neighborhood": "Zobor",
+      "lat": 48.32789,
+      "lon": 18.096723
+    },
+    "sikarska": {
+      "name": "Síkarská",
+      "short_key": "sikarska",
+      "neighborhood": "Krškany",
+      "lat": 48.269456,
+      "lon": 18.08609
+    },
+    "sulovska": {
+      "name": "Súľovská",
+      "short_key": "sulovska",
+      "neighborhood": "Kalvária",
+      "lat": 48.293708,
+      "lon": 18.085975
+    },
+    "tabakova": {
+      "name": "Tabaková",
+      "short_key": "tabakova",
+      "neighborhood": "Párovce",
+      "lat": 48.324237,
+      "lon": 18.092912
+    },
+    "tabanska pasaz": {
+      "name": "Tabánska pasáž",
+      "short_key": "tabanska pasaz",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.309256,
+      "lon": 18.083898
+    },
+    "tajovskeho": {
+      "name": "Tajovského",
+      "short_key": "tajovskeho",
+      "neighborhood": "Klokočina",
+      "lat": 48.301139,
+      "lon": 18.076077
+    },
+    "tatarkova": {
+      "name": "Tatarkova",
+      "short_key": "tatarkova",
+      "neighborhood": "Chrenová",
+      "lat": 48.329978,
+      "lon": 18.110362
+    },
+    "tatranska": {
+      "name": "Tatranská",
+      "short_key": "tatranska",
+      "neighborhood": "Kynek",
+      "lat": 48.331359,
+      "lon": 18.037084
+    },
+    "tehelna": {
+      "name": "Tehelná",
+      "short_key": "tehelna",
+      "neighborhood": "Čermáň",
+      "lat": 48.292455,
+      "lon": 18.074248
+    },
+    "tekovska": {
+      "name": "Tekovská",
+      "short_key": "tekovska",
+      "neighborhood": "Chrenová",
+      "lat": 48.303317,
+      "lon": 18.117301
+    },
+    "telgartska": {
+      "name": "Telgártska",
+      "short_key": "telgartska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.314811,
+      "lon": 18.05532
+    },
+    "teslova": {
+      "name": "Teslova",
+      "short_key": "teslova",
+      "neighborhood": "Dražovce",
+      "lat": 48.351238,
+      "lon": 18.023575
+    },
+    "ticha": {
+      "name": "Tichá",
+      "short_key": "ticha",
+      "neighborhood": "Zobor",
+      "lat": 48.333905,
+      "lon": 18.094614
+    },
+    "tokajska": {
+      "name": "Tokajská",
+      "short_key": "tokajska",
+      "neighborhood": "Zobor",
+      "lat": 48.308304,
+      "lon": 18.047197
+    },
+    "tolsteho": {
+      "name": "Tolstého",
+      "short_key": "tolsteho",
+      "neighborhood": "Chrenová",
+      "lat": 48.329367,
+      "lon": 18.110803
+    },
+    "topolova": {
+      "name": "Topoľová",
+      "short_key": "topolova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.317511,
+      "lon": 18.088223
+    },
+    "topolcianska": {
+      "name": "Topoľčianska",
+      "short_key": "topolcianska",
+      "neighborhood": "Dražovce",
+      "lat": 48.34423,
+      "lon": 18.064227
+    },
+    "tormosska": {
+      "name": "Tormošská",
+      "short_key": "tormosska",
+      "neighborhood": "Chrenová",
+      "lat": 48.306685,
+      "lon": 18.120956
+    },
+    "traverz": {
+      "name": "Traverz",
+      "short_key": "traverz",
+      "neighborhood": "Zobor",
+      "lat": 48.342315,
+      "lon": 18.105731
+    },
+    "trieda andreja hlinku": {
+      "name": "Trieda Andreja Hlinku",
+      "short_key": "andreja hlinku",
+      "neighborhood": "Chrenová",
+      "lat": 48.312232,
+      "lon": 18.101401
+    },
+    "trnavska": {
+      "name": "Trnavská",
+      "short_key": "trnavska",
+      "neighborhood": "Kynek",
+      "lat": 48.315598,
+      "lon": 18.030952
+    },
+    "tribecska": {
+      "name": "Tríbečská",
+      "short_key": "tribecska",
+      "neighborhood": "Chrenová",
+      "lat": 48.308755,
+      "lon": 18.106109
+    },
+    "tulipanova": {
+      "name": "Tulipánová",
+      "short_key": "tulipanova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.279973,
+      "lon": 18.059104
+    },
+    "turisticka": {
+      "name": "Turistická",
+      "short_key": "turisticka",
+      "neighborhood": "Zobor",
+      "lat": 48.335557,
+      "lon": 18.098329
+    },
+    "turzova": {
+      "name": "Turzova",
+      "short_key": "turzova",
+      "neighborhood": "Diely",
+      "lat": 48.283594,
+      "lon": 18.010235
+    },
+    "turcianska": {
+      "name": "Turčianska",
+      "short_key": "turcianska",
+      "neighborhood": "Chrenová",
+      "lat": 48.302713,
+      "lon": 18.115896
+    },
+    "trnista": {
+      "name": "Tŕnistá",
+      "short_key": "trnista",
+      "neighborhood": "Zobor",
+      "lat": 48.335113,
+      "lon": 18.09127
+    },
+    "ulicka": {
+      "name": "Ulička",
+      "short_key": "ulicka",
+      "neighborhood": "Čermáň",
+      "lat": 48.2823,
+      "lon": 18.014853
+    },
+    "univerzitny most": {
+      "name": "Univerzitný most",
+      "short_key": "univerzitny most",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307597,
+      "lon": 18.089417
+    },
+    "urbancova": {
+      "name": "Urbancova",
+      "short_key": "urbancova",
+      "neighborhood": "Zobor",
+      "lat": 48.333215,
+      "lon": 18.093502
+    },
+    "urbanova": {
+      "name": "Urbanova",
+      "short_key": "urbanova",
+      "neighborhood": "Dražovce",
+      "lat": 48.357152,
+      "lon": 18.01976
+    },
+    "urbankova": {
+      "name": "Urbánkova",
+      "short_key": "urbankova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.30462,
+      "lon": 18.0746
+    },
+    "urbarska": {
+      "name": "Urbárska",
+      "short_key": "urbarska",
+      "neighborhood": "Krškany",
+      "lat": 48.25268,
+      "lon": 18.112277
+    },
+    "vajanskeho": {
+      "name": "Vajanského",
+      "short_key": "vajanskeho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.307669,
+      "lon": 18.080215
+    },
+    "vansovej": {
+      "name": "Vansovej",
+      "short_key": "vansovej",
+      "neighborhood": "Chrenová",
+      "lat": 48.328407,
+      "lon": 18.109794
+    },
+    "vasinova": {
+      "name": "Vašinova",
+      "short_key": "vasinova",
+      "neighborhood": "Chrenová",
+      "lat": 48.320437,
+      "lon": 18.114326
+    },
+    "veltlinska": {
+      "name": "Veltlínska",
+      "short_key": "veltlinska",
+      "neighborhood": "Chrenová",
+      "lat": 48.328213,
+      "lon": 18.100368
+    },
+    "vendelinska": {
+      "name": "Vendelínska",
+      "short_key": "vendelinska",
+      "neighborhood": "Chrenová",
+      "lat": 48.324586,
+      "lon": 18.099537
+    },
+    "venusina": {
+      "name": "Venušina",
+      "short_key": "venusina",
+      "neighborhood": "Dražovce",
+      "lat": 48.352994,
+      "lon": 18.026625
+    },
+    "veterinarska": {
+      "name": "Veterinárska",
+      "short_key": "veterinarska",
+      "neighborhood": "Párovce",
+      "lat": 48.32815,
+      "lon": 18.085868
+    },
+    "veterna": {
+      "name": "Veterná",
+      "short_key": "veterna",
+      "neighborhood": "Diely",
+      "lat": 48.286161,
+      "lon": 18.01197
+    },
+    "vihorlatska": {
+      "name": "Vihorlatská",
+      "short_key": "vihorlatska",
+      "neighborhood": "Chrenová",
+      "lat": 48.307135,
+      "lon": 18.107743
+    },
+    "vikarska": {
+      "name": "Vikárska",
+      "short_key": "vikarska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.315011,
+      "lon": 18.08342
+    },
+    "vinicky": {
+      "name": "Viničky",
+      "short_key": "vinicky",
+      "neighborhood": "Diely",
+      "lat": 48.308599,
+      "lon": 18.048576
+    },
+    "vinicna": {
+      "name": "Viničná",
+      "short_key": "vinicna",
+      "neighborhood": "Zobor",
+      "lat": 48.341457,
+      "lon": 18.138058
+    },
+    "vinohradnicka": {
+      "name": "Vinohradnícka",
+      "short_key": "vinohradnicka",
+      "neighborhood": "Párovce",
+      "lat": 48.328542,
+      "lon": 18.090241
+    },
+    "vinohradska cesta": {
+      "name": "Vinohradská cesta",
+      "short_key": "vinohradska cesta",
+      "neighborhood": "Janíkovce",
+      "lat": 48.258727,
+      "lon": 18.165473
+    },
+    "vinarska": {
+      "name": "Vinárska",
+      "short_key": "vinarska",
+      "neighborhood": "Kynek",
+      "lat": 48.328126,
+      "lon": 18.032754
+    },
+    "visnova": {
+      "name": "Višňová",
+      "short_key": "visnova",
+      "neighborhood": "Dražovce",
+      "lat": 48.340484,
+      "lon": 18.056345
+    },
+    "vodna": {
+      "name": "Vodná",
+      "short_key": "vodna",
+      "neighborhood": "Párovce",
+      "lat": 48.313934,
+      "lon": 18.075184
+    },
+    "vodarenska": {
+      "name": "Vodárenská",
+      "short_key": "vodarenska",
+      "neighborhood": "Kynek",
+      "lat": 48.329516,
+      "lon": 18.038563
+    },
+    "vrania": {
+      "name": "Vrania",
+      "short_key": "vrania",
+      "neighborhood": "Zobor",
+      "lat": 48.334902,
+      "lon": 18.105756
+    },
+    "vrbova": {
+      "name": "Vŕbová",
+      "short_key": "vrbova",
+      "neighborhood": "Kalvária",
+      "lat": 48.301224,
+      "lon": 18.086414
+    },
+    "vrabelska": {
+      "name": "Vrábeľská",
+      "short_key": "vrabelska",
+      "neighborhood": "Chrenová",
+      "lat": 48.312128,
+      "lon": 18.122889
+    },
+    "vtacia": {
+      "name": "Vtáčia",
+      "short_key": "vtacia",
+      "neighborhood": "Zobor",
+      "lat": 48.342348,
+      "lon": 18.105624
+    },
+    "vyhliadkova": {
+      "name": "Vyhliadková",
+      "short_key": "vyhliadkova",
+      "neighborhood": "Zobor",
+      "lat": 48.336749,
+      "lon": 18.098138
+    },
+    "vysoka": {
+      "name": "Vysoká",
+      "short_key": "vysoka",
+      "neighborhood": "Zobor",
+      "lat": 48.336694,
+      "lon": 18.102713
+    },
+    "vychodna": {
+      "name": "Východná",
+      "short_key": "vychodna",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.316326,
+      "lon": 18.088697
+    },
+    "vystavna": {
+      "name": "Výstavná",
+      "short_key": "vystavna",
+      "neighborhood": "Chrenová",
+      "lat": 48.309452,
+      "lon": 18.103937
+    },
+    "vystupova": {
+      "name": "Výstupová",
+      "short_key": "vystupova",
+      "neighborhood": "Zobor",
+      "lat": 48.34237,
+      "lon": 18.105727
+    },
+    "willermova": {
+      "name": "Willermova",
+      "short_key": "willermova",
+      "neighborhood": "Janíkovce",
+      "lat": 48.290577,
+      "lon": 18.132851
+    },
+    "wilsonovo nabrezie": {
+      "name": "Wilsonovo nábrežie",
+      "short_key": "wilsonovo nabrezie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.302925,
+      "lon": 18.092769
+    },
+    "wolfganga kempelena": {
+      "name": "Wolfganga Kempelena",
+      "short_key": "wolfganga kempelena",
+      "neighborhood": "Klokočina",
+      "lat": 48.295513,
+      "lon": 18.053246
+    },
+    "za ferenitkou": {
+      "name": "Za Ferenitkou",
+      "short_key": "za ferenitkou",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.314664,
+      "lon": 18.092625
+    },
+    "za humnami": {
+      "name": "Za humnami",
+      "short_key": "za humnami",
+      "neighborhood": "Chrenová",
+      "lat": 48.314806,
+      "lon": 18.109008
+    },
+    "za ihriskom": {
+      "name": "Za ihriskom",
+      "short_key": "za ihriskom",
+      "neighborhood": "Čermáň",
+      "lat": 48.249436,
+      "lon": 18.0206
+    },
+    "za kastielom": {
+      "name": "Za kaštieľom",
+      "short_key": "za kastielom",
+      "neighborhood": "Diely",
+      "lat": 48.295669,
+      "lon": 18.043328
+    },
+    "za skolkou": {
+      "name": "Za škôlkou",
+      "short_key": "za skolkou",
+      "neighborhood": "Chrenová",
+      "lat": 48.333088,
+      "lon": 18.125984
+    },
+    "zelena": {
+      "name": "Zelená",
+      "short_key": "zelena",
+      "neighborhood": "Čermáň",
+      "lat": 48.286649,
+      "lon": 18.084778
+    },
+    "zimna": {
+      "name": "Zimná",
+      "short_key": "zimna",
+      "neighborhood": "Krškany",
+      "lat": 48.282398,
+      "lon": 18.084839
+    },
+    "zlatomoravecka": {
+      "name": "Zlatomoravecká",
+      "short_key": "zlatomoravecka",
+      "neighborhood": "Chrenová",
+      "lat": 48.318839,
+      "lon": 18.114804
+    },
+    "zlievarenska": {
+      "name": "Zlievarenská",
+      "short_key": "zlievarenska",
+      "neighborhood": "Krškany",
+      "lat": 48.285039,
+      "lon": 18.085379
+    },
+    "zoborska": {
+      "name": "Zoborská",
+      "short_key": "zoborska",
+      "neighborhood": "Chrenová",
+      "lat": 48.327658,
+      "lon": 18.117048
+    },
+    "zoborsky most": {
+      "name": "Zoborský most",
+      "short_key": "zoborsky most",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31749,
+      "lon": 18.093787
+    },
+    "zvolenska": {
+      "name": "Zvolenská",
+      "short_key": "zvolenska",
+      "neighborhood": "Diely",
+      "lat": 48.30455,
+      "lon": 18.055864
+    },
+    "zvoncekova": {
+      "name": "Zvončeková",
+      "short_key": "zvoncekova",
+      "neighborhood": "Zobor",
+      "lat": 48.33424,
+      "lon": 18.09946
+    },
+    "zaborskeho": {
+      "name": "Záborského",
+      "short_key": "zaborskeho",
+      "neighborhood": "Krškany",
+      "lat": 48.268909,
+      "lon": 18.10047
+    },
+    "zahradkarska": {
+      "name": "Záhradkárska",
+      "short_key": "zahradkarska",
+      "neighborhood": "Zobor",
+      "lat": 48.333364,
+      "lon": 18.098884
+    },
+    "zahradna": {
+      "name": "Záhradná",
+      "short_key": "zahradna",
+      "neighborhood": "Kalvária",
+      "lat": 48.298465,
+      "lon": 18.093758
+    },
+    "zahradnicka": {
+      "name": "Záhradnícka",
+      "short_key": "zahradnicka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.250382,
+      "lon": 18.166769
+    },
+    "zamocka": {
+      "name": "Zámocká",
+      "short_key": "zamocka",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.317306,
+      "lon": 18.088736
+    },
+    "zamoyskeho": {
+      "name": "Zámoyského",
+      "short_key": "zamoyskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.345581,
+      "lon": 18.155514
+    },
+    "zavodnikova": {
+      "name": "Závodníkova",
+      "short_key": "zavodnikova",
+      "neighborhood": "Kynek",
+      "lat": 48.331908,
+      "lon": 18.035059
+    },
+    "uzka": {
+      "name": "Úzka",
+      "short_key": "uzka",
+      "neighborhood": "Janíkovce",
+      "lat": 48.296056,
+      "lon": 18.124158
+    },
+    "cajkovskeho": {
+      "name": "Čajkovského",
+      "short_key": "cajkovskeho",
+      "neighborhood": "Klokočina",
+      "lat": 48.302367,
+      "lon": 18.058387
+    },
+    "cakankova": {
+      "name": "Čakanková",
+      "short_key": "cakankova",
+      "neighborhood": "Diely",
+      "lat": 48.293668,
+      "lon": 18.031468
+    },
+    "cavojskeho": {
+      "name": "Čavojského",
+      "short_key": "cavojskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.30834,
+      "lon": 18.11691
+    },
+    "ceresnova": {
+      "name": "Čerešňová",
+      "short_key": "ceresnova",
+      "neighborhood": "Párovce",
+      "lat": 48.32963,
+      "lon": 18.070109
+    },
+    "cermanske namestie": {
+      "name": "Čermánske námestie",
+      "short_key": "cermanske namestie",
+      "neighborhood": "Klokočina",
+      "lat": 48.296932,
+      "lon": 18.071902
+    },
+    "cernicova": {
+      "name": "Černicová",
+      "short_key": "cernicova",
+      "neighborhood": "Zobor",
+      "lat": 48.336794,
+      "lon": 18.090469
+    },
+    "cervenova": {
+      "name": "Červenova",
+      "short_key": "cervenova",
+      "neighborhood": "Klokočina",
+      "lat": 48.299434,
+      "lon": 18.071392
+    },
+    "cesko-slovenskej armady": {
+      "name": "Česko-slovenskej armády",
+      "short_key": "cesko-slovenskej armady",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.306594,
+      "lon": 18.08706
+    },
+    "cecinova": {
+      "name": "Čečinová",
+      "short_key": "cecinova",
+      "neighborhood": "Diely",
+      "lat": 48.2924,
+      "lon": 18.034993
+    },
+    "culenova": {
+      "name": "Čulenova",
+      "short_key": "culenova",
+      "neighborhood": "Klokočina",
+      "lat": 48.296738,
+      "lon": 18.074923
+    },
+    "dumbierska": {
+      "name": "Ďumbierska",
+      "short_key": "dumbierska",
+      "neighborhood": "Chrenová",
+      "lat": 48.306135,
+      "lon": 18.109748
+    },
+    "durkova": {
+      "name": "Ďurková",
+      "short_key": "durkova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.314012,
+      "lon": 18.083669
+    },
+    "durcanskeho": {
+      "name": "Ďurčanského",
+      "short_key": "durcanskeho",
+      "neighborhood": "Chrenová",
+      "lat": 48.314081,
+      "lon": 18.111747
+    },
+    "laliova": {
+      "name": "Ľaliová",
+      "short_key": "laliova",
+      "neighborhood": "Zobor",
+      "lat": 48.341674,
+      "lon": 18.086088
+    },
+    "ludovita okanika": {
+      "name": "Ľudovíta Okánika",
+      "short_key": "ludovita okanika",
+      "neighborhood": "Chrenová",
+      "lat": 48.312584,
+      "lon": 18.097664
+    },
+    "ludovita culaka": {
+      "name": "Ľudovíta Čuláka",
+      "short_key": "ludovita culaka",
+      "neighborhood": "Čermáň",
+      "lat": 48.293846,
+      "lon": 18.067597
+    },
+    "safranova": {
+      "name": "Šafranová",
+      "short_key": "safranova",
+      "neighborhood": "Zobor",
+      "lat": 48.333059,
+      "lon": 18.085066
+    },
+    "safarikova": {
+      "name": "Šafárikova",
+      "short_key": "safarikova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.305117,
+      "lon": 18.08833
+    },
+    "salviova": {
+      "name": "Šalviová",
+      "short_key": "salviova",
+      "neighborhood": "Diely",
+      "lat": 48.298574,
+      "lon": 18.048417
+    },
+    "siroka": {
+      "name": "Široká",
+      "short_key": "siroka",
+      "neighborhood": "Kalvária",
+      "lat": 48.288022,
+      "lon": 18.087095
+    },
+    "skolska": {
+      "name": "Školská",
+      "short_key": "skolska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.31083,
+      "lon": 18.085057
+    },
+    "skultetyho": {
+      "name": "Škultétyho",
+      "short_key": "skultetyho",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.29762,
+      "lon": 18.062903
+    },
+    "sopronska": {
+      "name": "Šoproňská",
+      "short_key": "sopronska",
+      "neighborhood": "Chrenová",
+      "lat": 48.336724,
+      "lon": 18.135501
+    },
+    "spitalska": {
+      "name": "Špitálska",
+      "short_key": "spitalska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.302923,
+      "lon": 18.085723
+    },
+    "sportova": {
+      "name": "Športová",
+      "short_key": "sportova",
+      "neighborhood": "Mlynárce",
+      "lat": 48.321113,
+      "lon": 18.057191
+    },
+    "stefanikova trieda": {
+      "name": "Štefánikova trieda",
+      "short_key": "stefanikova trieda",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.304448,
+      "lon": 18.083843
+    },
+    "stepnicka": {
+      "name": "Štepnická",
+      "short_key": "stepnicka",
+      "neighborhood": "Čermáň",
+      "lat": 48.25123,
+      "lon": 18.013028
+    },
+    "stiavnicka": {
+      "name": "Štiavnická",
+      "short_key": "stiavnicka",
+      "neighborhood": "Chrenová",
+      "lat": 48.306837,
+      "lon": 18.141554
+    },
+    "strkova": {
+      "name": "Štrková",
+      "short_key": "strkova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.306987,
+      "lon": 18.077831
+    },
+    "sturova": {
+      "name": "Štúrova",
+      "short_key": "sturova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.310842,
+      "lon": 18.06966
+    },
+    "sulekova": {
+      "name": "Šulekova",
+      "short_key": "sulekova",
+      "neighborhood": "Dražovce",
+      "lat": 48.353395,
+      "lon": 18.062337
+    },
+    "sumavska": {
+      "name": "Šumavská",
+      "short_key": "sumavska",
+      "neighborhood": "Čermáň",
+      "lat": 48.289322,
+      "lon": 18.071934
+    },
+    "suranska": {
+      "name": "Šuranská",
+      "short_key": "suranska",
+      "neighborhood": "Čermáň",
+      "lat": 48.293398,
+      "lon": 18.079694
+    },
+    "svabinskeho": {
+      "name": "Švabinského",
+      "short_key": "svabinskeho",
+      "neighborhood": "Dražovce",
+      "lat": 48.354015,
+      "lon": 18.058075
+    },
+    "svantnerova": {
+      "name": "Švantnerova",
+      "short_key": "svantnerova",
+      "neighborhood": "Dražovce",
+      "lat": 48.349823,
+      "lon": 18.029506
+    },
+    "svecova": {
+      "name": "Švecova",
+      "short_key": "svecova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.304516,
+      "lon": 18.07405
+    },
+    "sipkova": {
+      "name": "Šípková",
+      "short_key": "sipkova",
+      "neighborhood": "Čermáň",
+      "lat": 48.29132,
+      "lon": 18.070469
+    },
+    "sipova": {
+      "name": "Šípová",
+      "short_key": "sipova",
+      "neighborhood": "Chrenová",
+      "lat": 48.319163,
+      "lon": 18.107366
+    },
+    "sudolska": {
+      "name": "Šúdolská",
+      "short_key": "sudolska",
+      "neighborhood": "Diely",
+      "lat": 48.305817,
+      "lon": 18.043481
+    },
+    "scasneho": {
+      "name": "Ščasného",
+      "short_key": "scasneho",
+      "neighborhood": "Dražovce",
+      "lat": 48.351127,
+      "lon": 18.059275
+    },
+    "zabia": {
+      "name": "Žabia",
+      "short_key": "zabia",
+      "neighborhood": "Chrenová",
+      "lat": 48.306064,
+      "lon": 18.124343
+    },
+    "zdiarska": {
+      "name": "Ždiarska",
+      "short_key": "zdiarska",
+      "neighborhood": "Chrenová",
+      "lat": 48.306418,
+      "lon": 18.114175
+    },
+    "zelezniciarska": {
+      "name": "Železničiarska",
+      "short_key": "zelezniciarska",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.302779,
+      "lon": 18.076525
+    },
+    "zeliarska": {
+      "name": "Želiarska",
+      "short_key": "zeliarska",
+      "neighborhood": "Chrenová",
+      "lat": 48.306143,
+      "lon": 18.121055
+    },
+    "zibricka": {
+      "name": "Žibrická",
+      "short_key": "zibricka",
+      "neighborhood": "Chrenová",
+      "lat": 48.331086,
+      "lon": 18.110597
+    },
+    "zilinska": {
+      "name": "Žilinská",
+      "short_key": "zilinska",
+      "neighborhood": "Mlynárce",
+      "lat": 48.307562,
+      "lon": 18.059626
+    },
+    "zitavska": {
+      "name": "Žitavská",
+      "short_key": "zitavska",
+      "neighborhood": "Chrenová",
+      "lat": 48.311687,
+      "lon": 18.121916
+    },
+    "zitna": {
+      "name": "Žitná",
+      "short_key": "zitna",
+      "neighborhood": "Chrenová",
+      "lat": 48.30643,
+      "lon": 18.122628
+    },
+    "zupne namestie": {
+      "name": "Župné námestie",
+      "short_key": "zupne namestie",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.315489,
+      "lon": 18.085443
+    },
+    "okanika": {
+      "name": "Ľudovíta Okánika",
+      "short_key": "okanika",
+      "neighborhood": "Chrenová",
+      "lat": 48.3081,
+      "lon": 18.1012
+    },
+    "andreja hlinku": {
+      "name": "Trieda Andreja Hlinku",
+      "short_key": "andreja hlinku",
+      "neighborhood": "Chrenová",
+      "lat": 48.3075,
+      "lon": 18.0985
+    },
+    "stefanikova": {
+      "name": "Štefánikova trieda",
+      "short_key": "stefanikova",
+      "neighborhood": "Staré Mesto",
+      "lat": 48.3092,
+      "lon": 18.0874
+    }
+  }
+}

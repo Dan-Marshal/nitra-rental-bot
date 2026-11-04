@@ -18,6 +18,8 @@ BOT_TOKEN: str = os.getenv("BOT_TOKEN", "")
 CHANNEL_ID: str = os.getenv("CHANNEL_ID", "@NitraPrenajom")
 WEBAPP_URL: str = os.getenv("WEBAPP_URL", "https://nitra-rental-bot.onrender.com/webapp/filters")
 DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
+TYPESAFE_API_KEY: str = os.getenv("TYPESAFE_API_KEY", "")
+JEV_MODEL: str = os.getenv("JEV_MODEL", "jev-latest")
 BAZOS_PROXY: str = os.getenv("BAZOS_PROXY", "")
 
 

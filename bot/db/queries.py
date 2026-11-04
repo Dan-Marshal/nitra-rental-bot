@@ -82,7 +82,7 @@ async def add_listing(db_path: str, listing: dict) -> bool:
 
 
 async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
-    """Updates listing translations and features extracted by AI."""
+    """Updates listing translations and structured Zillow/RESO features extracted by Jev + Regex."""
     sql = """
         UPDATE listings
         SET title_ru = $1,
@@ -94,9 +94,33 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             is_demanded = $7,
             housing_type = $8,
             girls_only = $9,
-            gender_requirement = $10
-        WHERE url = $11
+            gender_requirement = $10,
+            tags_json = $11::jsonb,
+            subtype = $12,
+            building_type = $13,
+            rooms_total = $14,
+            area_m2 = $15,
+            floor = $16,
+            street = $17,
+            neighborhood = COALESCE($18, neighborhood),
+            price = COALESCE($19, price),
+            utilities_status = $20,
+            utilities_fee = $21,
+            total_monthly_price = $22,
+            deposit_status = $23,
+            deposit_amount = $24,
+            pets_policy = $25,
+            furnished_status = $26,
+            property_condition = $27
+        WHERE url = $28
     """
+    is_pets = ai_data.get("is_pets_allowed")
+    if is_pets is None:
+        is_pets = 1 if ai_data.get("pets_allowed") else 0
+    is_balc = ai_data.get("is_balcony")
+    if is_balc is None:
+        is_balc = 1 if ai_data.get("has_balcony") else 0
+
     async with db_connection(db_path) as conn:
         await conn.execute(
             sql,
@@ -104,12 +128,29 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             ai_data.get("description_ru", ""),
             ai_data.get("title_uk", ""),
             ai_data.get("description_uk", ""),
-            1 if ai_data.get("pets_allowed") else 0,
-            1 if ai_data.get("has_balcony") else 0,
+            is_pets,
+            is_balc,
             1 if ai_data.get("classification") in ("demand", "spam") else 0,
             ai_data.get("housing_type", "unknown"),
             1 if ai_data.get("gender_requirement") == "female" else 0,
             ai_data.get("gender_requirement", "any"),
+            ai_data.get("tags_json"),
+            ai_data.get("subtype"),
+            ai_data.get("building_type", "apartment_building"),
+            ai_data.get("rooms_total"),
+            ai_data.get("area_m2"),
+            ai_data.get("floor"),
+            ai_data.get("street"),
+            ai_data.get("neighborhood"),
+            ai_data.get("base_rent"),
+            ai_data.get("utilities_status", "unknown"),
+            ai_data.get("utilities_fee"),
+            ai_data.get("total_monthly_price"),
+            ai_data.get("deposit_status", "unknown"),
+            ai_data.get("deposit_amount"),
+            ai_data.get("pets_policy", "unknown"),
+            ai_data.get("furnished_status", "unknown"),
+            ai_data.get("property_condition", "unknown"),
             url
         )
 
@@ -140,38 +181,31 @@ async def find_duplicate_candidate(
 ) -> tuple[bool, int | None, float]:
     """
     Checks if a listing is a duplicate of any existing listing.
-    1. Candidates: price delta <= 30 EUR, active within last `days` by COALESCE(last_seen, first_seen).
-       Already-flagged reposts are candidates too: serial reposters reword the text, so the latest repost
-       is usually the closest match. `before_id` restricts candidates to older rows (publisher re-check).
-    2. Compares with each candidate (newest first) via `bot.utils.dedup.compare_listings`:
-       - Vetoes on explicit contradictions: Spolubyvanie room type / gender (female vs male), room count,
-         area, floor, location column, street, district.
-       - Same phone number (same kind of offer, price ±15 €) → duplicate.
-       - Same photo for flats (Bazos/Nehnutelnosti: identical URL or dHash distance <= 5) → duplicate.
-       - Spolubyvanie: confirmed same street (price ±5 €) → duplicate; broad zone requires text sim >= 60%.
-       - Same street + text >= 75%; title >= 90% + text >= 60% (not for Spolubyvanie pairs);
-         text >= 82% + title >= 70%.
-    3. The match is resolved to the root original of its cluster, so `duplicate_of` always points
-       to a non-duplicate row and the root's `last_seen` keeps it inside the search window.
+    1. Candidates: relative price window (<= 10% for flats, <= 5% for rooms), active within last `days`
+       by COALESCE(last_seen, first_seen).
+    2. Compares with each candidate (newest first) via `bot.utils.dedup.compare_listings` + Jev Top-15.
+    3. The match is resolved to the root original of its cluster.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
-    from bot.utils.dedup import build_features, compare_listings
+    from bot.utils.dedup import build_features, compare_listings, calculate_similarity, verify_top_candidates_with_jev
 
     new_f = build_features(source, title, description, price, location, image_url, image_hash)
 
     target_price = price or 0
+    max_pct = 0.05 if new_f["is_spolu"] else 0.10
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     sql = """
         SELECT id, source, title, description, price, location, image_url, image_hash
         FROM listings
-        WHERE ABS(price - $1) <= 30
+        WHERE ABS(price - $1) <= GREATEST(price, $1) * $4
           AND COALESCE(last_seen, first_seen::timestamptz) >= $2
           AND ($3::int IS NULL OR id < $3)
         ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        candidates = await conn.fetch(sql, target_price, cutoff, before_id)
+        candidates = await conn.fetch(sql, target_price, cutoff, before_id, max_pct)
+        gray_zone_candidates: list[tuple[int, dict, float]] = []
 
         for cand in candidates:
             cand_f = build_features(
@@ -184,6 +218,21 @@ async def find_duplicate_candidate(
                 root_id = await conn.fetchval(_ROOT_SQL, cand["id"])
                 logger.debug("Dedup match with #%s (root #%s) via %s (score %.1f)", cand["id"], root_id, reason, score)
                 return True, root_id, score
+
+            # If not vetoed and has meaningful text similarity, collect for Jev Top-15 check
+            c_sim = calculate_similarity(new_f["clean"], cand_f["clean"])
+            if not reason.startswith("veto:") and c_sim >= 48.0:
+                gray_zone_candidates.append((cand["id"], cand_f, c_sim))
+
+        if gray_zone_candidates:
+            gray_zone_candidates.sort(key=lambda x: x[2], reverse=True)
+            jev_dup, matched_cid, jev_score, _ = await verify_top_candidates_with_jev(
+                new_f, gray_zone_candidates[:15]
+            )
+            if jev_dup and matched_cid is not None:
+                root_id = await conn.fetchval(_ROOT_SQL, matched_cid)
+                logger.info("Jev Top-15 Dedup match with #%s (root #%s, prob %.1f%%)", matched_cid, root_id, jev_score)
+                return True, root_id, jev_score
 
     return False, None, 0.0
 

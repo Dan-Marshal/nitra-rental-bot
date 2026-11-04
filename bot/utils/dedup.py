@@ -8,6 +8,8 @@ exercises exactly the same code as production.
 """
 
 import html
+import json
+from pathlib import Path
 import re
 import unicodedata
 
@@ -64,7 +66,9 @@ NITRA_STREETS = [
     "priehradná", "priehradna", "na hôrke", "na horke", "dolnohorská", "dolnohorska",
     "bellova", "polygon", "wilsonovo nábrežie", "wilsonovo nabrezie", "dunajská", "dunajska",
     "podzámska", "podzamska", "ždiarska", "zdiarska", "fraňa mojtu", "frana mojtu",
-    "župné námestie", "zupne namestie", "župné", "zupne"
+    "župné námestie", "zupne namestie", "župné", "zupne", "široká", "siroka",
+    "pivovarská", "pivovarska", "tehelná", "tehelna", "cintorínska", "cintorinska",
+    "šúdolská", "sudolska", "slnečná pláň", "slnecna plan", "na slnečnej pláni", "na slnecnej plani"
 ]
 
 
@@ -73,11 +77,16 @@ _WORD_CHARS = r"\wáäčďéíĺľňóôŕšťúýž"
 
 def _street_pattern(s: str) -> re.Pattern:
     """Word-boundary pattern that also accepts Slovak case endings: 'potravinárska' matches 'Potravinárskej',
-    'kmeťova' matches 'Kmeťovej'."""
+    'kmeťova' matches 'Kmeťovej'. Guards 'južná' and 'slnečná' against common non-street phrases."""
     if s[-1] in "aá" and " " not in s[-3:]:
         body = re.escape(s[:-1]) + r"(?:á|a|ej|ou|u|ú)"
     else:
         body = re.escape(s)
+    if s in ("južná", "juzna", "slnečná", "slnecna"):
+        return re.compile(
+            rf"(?<![{_WORD_CHARS}]){body}(?![{_WORD_CHARS}])(?!\s+(?:stran|orient|izb|byt|kuchyn|obyvac|teras|balkon|lodzi|plan|pláň))",
+            re.IGNORECASE,
+        )
     return re.compile(rf"(?<![{_WORD_CHARS}]){body}(?![{_WORD_CHARS}])")
 
 
@@ -89,6 +98,7 @@ _STREET_ALIASES = {
     "orbis": "piaristicka",
     "taban": "palanok",
     "zelene dvory": "hornostavska",
+    "slnecna plan": "na slnecnej plani",
 }
 
 # Generic words that must not count as a shared location token
@@ -109,8 +119,42 @@ def normalize_text(s: str) -> str:
     return " ".join(t.split())
 
 
+# ── OpenStreetMap Nitra Streets Dictionary (713 streets + coordinates) ──
+
+_OSM_STREETS_DB: dict[str, dict] = {}
+_OSM_SHORT_INDEX: dict[str, dict] = {}
+_OSM_EXTRA_RES: list[tuple[str, re.Pattern, re.Pattern]] = []
+
+try:
+    _osm_path = Path(__file__).resolve().parent / "nitra_streets.json"
+    if _osm_path.exists():
+        _osm_raw = json.loads(_osm_path.read_text(encoding="utf-8"))
+        _OSM_STREETS_DB = _osm_raw.get("streets", {})
+        _core_norm = {strip_accents(s) for s in NITRA_STREETS}
+        for _k, _info in _OSM_STREETS_DB.items():
+            _OSM_SHORT_INDEX[_k] = _info
+            _sk = _info.get("short_key")
+            if _sk and _sk not in _OSM_SHORT_INDEX:
+                _OSM_SHORT_INDEX[_sk] = _info
+            # Build guarded regexes for additional OSM streets not in core NITRA_STREETS
+            if _sk and len(_sk) >= 4 and _sk not in _core_norm and _sk not in _LOCATION_STOPWORDS:
+                _name_low = (_info.get("name") or _sk).lower()
+                if _name_low[-1] in "aá" and " " not in _name_low[-3:]:
+                    _body = re.escape(strip_accents(_name_low[:-1])) + r"(?:a|ej|ou|u)"
+                else:
+                    _body = re.escape(_sk)
+                _rx_plain = re.compile(rf"(?<![a-z0-9]){_body}(?![a-z0-9])")
+                _rx_ctx = re.compile(
+                    rf"(?:\bul(?:ic[aiouy]?|\.)\s+{_body}\b|\bna\s+ulici\s+{_body}\b|\b{_body}\s+ul(?:ic[aiouy]?|\.))",
+                    re.IGNORECASE,
+                )
+                _OSM_EXTRA_RES.append((_sk, _rx_plain, _rx_ctx))
+except Exception:
+    pass
+
+
 def _canonical_street(s: str) -> str:
-    if "okánik" in s:
+    if "okánik" in s or "okanik" in s:
         return "okánika"
     if "hlinku" in s:
         return "andreja hlinku"
@@ -126,11 +170,30 @@ def _canonical_street(s: str) -> str:
     return _STREET_ALIASES.get(key, key)
 
 
-def extract_location_entities(text: str) -> tuple[set[str], set[str]]:
+def get_street_info(street_key: str) -> dict | None:
+    """Returns {'name', 'short_key', 'neighborhood', 'lat', 'lon'} from nitra_streets.json for any street key."""
+    if not street_key:
+        return None
+    canon = _canonical_street(street_key.lower())
+    norm = strip_accents(canon)
+    return _OSM_SHORT_INDEX.get(norm) or _OSM_SHORT_INDEX.get(canon)
+
+
+def extract_location_entities(text: str, is_location_col: bool = False) -> tuple[set[str], set[str]]:
     """Extracts known districts and normalized street keys from text (word-boundary matching)."""
     t = (text or "").lower()
     districts = {strip_accents(d) for d in NITRA_DISTRICTS if d in t}
     streets = {_canonical_street(s) for s, rx in _STREET_RES if rx.search(t)}
+    if not streets and _OSM_EXTRA_RES:
+        t_norm = strip_accents(t)
+        if is_location_col:
+            for sk, rx_plain, _ in _OSM_EXTRA_RES:
+                if rx_plain.search(t_norm):
+                    streets.add(sk)
+        elif "ul" in t_norm:
+            for sk, _, rx_ctx in _OSM_EXTRA_RES:
+                if rx_ctx.search(t_norm):
+                    streets.add(sk)
     return districts, streets
 
 
@@ -141,7 +204,7 @@ def get_listing_streets_and_districts(title: str, description: str, location: st
     2. Title (secondary explicit street)
     3. Full text fallback
     """
-    loc_districts, loc_streets = extract_location_entities(location or "")
+    loc_districts, loc_streets = extract_location_entities(location or "", is_location_col=True)
     if loc_streets:
         all_districts, _ = extract_location_entities(f"{title or ''} {location or ''}")
         return all_districts, loc_streets
@@ -214,20 +277,36 @@ def areas_conflict(a: float | None, b: float | None) -> bool:
     return abs(a - b) > max(4.0, 0.15 * max(a, b))
 
 
-_FLOOR_RE = re.compile(r"(?<!\d)(\d{1,2})\s*\.\s*posch", re.IGNORECASE)
+_FLOOR_RE = re.compile(
+    r"(?:(?<!\d)(\d{1,2})\s*(?:\.|/\s*\d{1,2})\s*posch|poschod(?:ie|ia|í|i)\s*[:\-]?\s*(\d{1,2})\b)",
+    re.IGNORECASE,
+)
 
 
 def extract_floor(title: str, description: str = "") -> int | None:
     m = _FLOOR_RE.search(normalize_text(f"{title or ''} {description or ''}"))
-    return int(m.group(1)) if m else None
+    if not m:
+        return None
+    val = m.group(1) or m.group(2)
+    return int(val) if val else None
 
 
 _SPOLU_ROOM_TYPE_RE = re.compile(r"(\d)\s*L\s*izb", re.IGNORECASE)
+_DESC_SHARED_BED_RE = re.compile(
+    r"(?:\bv\s*([234])\s*[-.]?\s*lozkov\w*\s+izb|\b(dvoj|troj)lozkov\w*\s+izb)",
+    re.IGNORECASE,
+)
 
 
-def extract_spolu_room_type(title: str) -> int | None:
-    """Spolubyvanie room type: 'Ponúkam 2 miesta/1L izba' → 1 (single room). The '2 miesta' part is just
-    how many places are free right now and is intentionally ignored."""
+def extract_spolu_room_type(title: str, description: str = "") -> int | None:
+    """Spolubyvanie room type: 1 = separate 1-bed room (1L izba), 2+ = shared multi-bed room (bed spot).
+    Checks description first in case author left default '1L izba' in title but wrote '1 miesto v 2 lôžkovej izbe'."""
+    norm_d = strip_accents(normalize_text(description).lower())
+    md = _DESC_SHARED_BED_RE.search(norm_d)
+    if md:
+        if md.group(1):
+            return int(md.group(1))
+        return 2 if md.group(2) == "dvoj" else 3
     m = _SPOLU_ROOM_TYPE_RE.search(title or "")
     return int(m.group(1)) if m else None
 
@@ -381,9 +460,17 @@ def build_features(
         "rooms": None if is_spolu else extract_room_count(title, description),
         "area": None if is_spolu else extract_area(title, description),
         "floor": None if is_spolu else extract_floor(title, description),
-        "room_type": extract_spolu_room_type(title) if is_spolu else None,
+        "room_type": extract_spolu_room_type(title, description) if is_spolu else None,
         "gender": extract_gender(description) if is_spolu else None,
     }
+
+
+def price_diff_pct(p1: int, p2: int) -> float:
+    """Relative price difference in percent: |p1 - p2| / max(p1, p2) * 100."""
+    hi = max(p1 or 0, p2 or 0)
+    if hi <= 0:
+        return 0.0
+    return abs((p1 or 0) - (p2 or 0)) / hi * 100.0
 
 
 def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
@@ -392,8 +479,10 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
     Returns (is_duplicate, score, reason). Vetoes are checked first: any explicit contradiction
     between the two listings blocks the merge. Missing data never vetoes (fail-open).
     """
-    p_diff = abs(a["price"] - b["price"])
-    if p_diff > 30:
+    p_pct = price_diff_pct(a["price"], b["price"])
+    both_spolu = a["is_spolu"] and b["is_spolu"]
+    max_price_pct = 5.0 if both_spolu else 10.0
+    if p_pct > max_price_pct:
         return False, 0.0, "veto:price"
 
     # ── Vetoes ──
@@ -417,7 +506,8 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
         return False, 0.0, "veto:district"
 
     # ── Same phone number ──
-    if a["phones"] & b["phones"] and a["is_spolu"] == b["is_spolu"] and p_diff <= 15:
+    phone_pct_limit = 3.5 if both_spolu else 6.0
+    if a["phones"] & b["phones"] and a["is_spolu"] == b["is_spolu"] and p_pct <= phone_pct_limit:
         if a["is_spolu"]:
             return True, 100.0, "same_phone"
         else:
@@ -433,32 +523,24 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
             if same_street or has_photo_match or max(c_sim, t_sim) >= 40.0:
                 return True, 100.0, "same_phone"
 
-
     # ── Same photos (for flats: Bazos & Nehnutelnosti) ──
     if not a["is_spolu"] and not b["is_spolu"]:
-        # 1. Identical / clean image URL match
-        if a["clean_img"] and b["clean_img"] and a["clean_img"] == b["clean_img"] and p_diff <= 30:
+        # 1. Identical / clean image URL match (within 10% price window)
+        if a["clean_img"] and b["clean_img"] and a["clean_img"] == b["clean_img"] and p_pct <= 10.0:
             return True, 100.0, "same_image_url"
-        # 2. Perceptual dHash match (difference <= 5 bits out of 64)
+        # 2. Perceptual dHash match (difference <= 5 bits out of 64, within 10% price window)
         img_dist = image_hash_distance(a.get("image_hash"), b.get("image_hash"))
-        if img_dist is not None and img_dist <= 5 and p_diff <= 30:
+        if img_dist is not None and img_dist <= 5 and p_pct <= 10.0:
             return True, 100.0, "same_image_hash"
 
-    # ── Spolubyvanie rules ──
-    if a["is_spolu"] and b["is_spolu"]:
-        # Specific confirmed street (Viničky, Tokajská, Murániho, Petzwalova, Golianova, Novomeského)
-        if same_street and p_diff <= 5 and a["room_type"] is not None and a["room_type"] == b["room_type"]:
-            return True, 100.0, "spolu:same_street_room"
-
-        # Broad zone (Centrum, or same location token without confirmed street): require text similarity
+    # ── Spolubyvanie rules (strict: rooms all have similar prices, so require c_sim >= 75% for auto-merge) ──
+    if both_spolu:
         same_loc = bool(a["loc_tokens"] and a["loc_tokens"] == b["loc_tokens"])
         c_sim = calculate_similarity(a["clean"], b["clean"])
-        if (same_loc and p_diff <= 5
+        if ((same_street or same_loc) and p_pct <= 3.5
                 and a["room_type"] is not None and a["room_type"] == b["room_type"]
-                and c_sim >= 65.0):
-            return True, c_sim, "spolu:broad_zone_text"
-
-
+                and c_sim >= 75.0):
+            return True, c_sim, "spolu:same_street_text"
 
     if len(a["clean"]) < 25 or len(b["clean"]) < 25:
         return False, 0.0, "skip:text_too_short"
@@ -467,22 +549,158 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
     t_sim = calculate_similarity(a["title"], b["title"])
     score = max(c_sim, t_sim)
 
-    # 1. Confirmed same street + close price + real text overlap (title alone is not enough)
-    if same_street and p_diff <= 20 and c_sim >= 75.0:
+    # 1. Confirmed same street + standard price window (<= 6%) + real text overlap (>= 75%)
+    if not both_spolu and same_street and p_pct <= 6.0 and c_sim >= 75.0:
         return True, score, "same_street"
 
-    # 1b. Confirmed same street + practically identical title + practically same price.
+    # 1b. Confirmed same street + practically identical title (>= 95%) + strict price window (<= 3%).
     #     Covers portals where the scraped description is junk (agency bio, 'XY s.r.o. 2 izbový byt Prenájom').
-    if same_street and t_sim >= 95.0 and p_diff <= 10:
+    if not both_spolu and same_street and t_sim >= 95.0 and p_pct <= 3.0:
         return True, score, "same_street_title"
 
-    # 2. Near-identical title + close price + some text overlap.
+    # 2. Near-identical title + strict price window (<= 3.5%) + some text overlap (>= 60%).
     #    Never for two Spolubyvanie listings: their titles are a fixed template ('Ponúkam 1 miesto/1L izba').
-    if not (a["is_spolu"] and b["is_spolu"]) and t_sim >= 90.0 and p_diff <= 15 and c_sim >= 60.0:
+    if not both_spolu and t_sim >= 90.0 and p_pct <= 3.5 and c_sim >= 60.0:
         return True, score, "title"
 
-    # 3. High full-text similarity + close price + reasonable title overlap
-    if c_sim >= 82.0 and p_diff <= 20 and t_sim >= 70.0:
+    # 3. High full-text similarity + standard price window (<= 6%) + reasonable title overlap
+    if not both_spolu and c_sim >= 82.0 and p_pct <= 6.0 and t_sim >= 70.0:
         return True, score, "text"
 
+    # 4. Near-identical copy-paste (c_sim >= 92% and t_sim >= 85%) with price adjustment up to 10%
+    if not both_spolu and c_sim >= 92.0 and t_sim >= 85.0 and p_pct <= 10.0:
+        return True, score, "text_price_drop"
+
     return False, score, "no_match"
+
+
+# ── Jev Top-15 Probabilistic Deduplicator ───────────────────────────
+
+async def verify_top_candidates_with_jev(
+    target_f: dict,
+    scored_candidates: list[tuple[int, dict, float]],
+    threshold: float = 0.80,
+) -> tuple[bool, int | None, float, dict[int, float]]:
+    """
+    Evaluates a target listing against up to 15 most similar non-vetoed candidates
+    in a single parallel pass via TypeSafe AI's Jev (`POST /v1/systemone`).
+
+    `scored_candidates`: list of (candidate_id, candidate_features, text_sim_score)
+                         sorted by descending text_sim_score (up to 15 items).
+    Returns:
+        (is_duplicate, matched_candidate_id, best_prob_pct, all_probabilities_by_id)
+    """
+    from bot import config
+    import httpx
+
+    api_key = getattr(config, "TYPESAFE_API_KEY", "") or ""
+    if not api_key or not scored_candidates:
+        return False, None, 0.0, {}
+
+    top_cands = scored_candidates[:15]
+
+    candidates_state = {}
+    questions = {}
+    choice_criteria = {
+        "none": "The target listing is a distinct, unique rental property and does NOT match any candidate."
+    }
+
+    for cid, cf, sim in top_cands:
+        key = f"cand_{cid}"
+        candidates_state[key] = {
+            "id": cid,
+            "source": cf.get("source"),
+            "price_eur": cf.get("price"),
+            "rooms": cf.get("rooms"),
+            "area_m2": cf.get("area"),
+            "floor": cf.get("floor"),
+            "streets": sorted(cf.get("streets") or []),
+            "districts": sorted(cf.get("districts") or []),
+            "title": cf.get("title", "")[:160],
+            "text": cf.get("clean", "")[:600],
+            "fuzzy_score": round(sim, 1),
+        }
+        questions[f"dup_{cid}"] = {
+            "type": "noul",
+            "instructions": (
+                f"Are 'target' and '{key}' offering the exact same physical rental unit "
+                f"(apartment or room), even if reworded, reposted later, or listed by a different agency? "
+                f"Be strict: two different apartments in the same building or street are NOT duplicates."
+            ),
+        }
+        choice_criteria[key] = f"Target is the exact same physical property as {key} (ID #{cid})."
+
+    questions["best_match"] = {
+        "type": "choice",
+        "instructions": (
+            "Select which candidate represents the exact same physical rental unit as 'target', "
+            "or select 'none' if 'target' is a different property."
+        ),
+        "criteria": choice_criteria,
+    }
+
+    payload = {
+        "model": getattr(config, "JEV_MODEL", "jev-latest") or "jev-latest",
+        "state": {
+            "target": {
+                "source": target_f.get("source"),
+                "price_eur": target_f.get("price"),
+                "rooms": target_f.get("rooms"),
+                "area_m2": target_f.get("area"),
+                "floor": target_f.get("floor"),
+                "streets": sorted(target_f.get("streets") or []),
+                "districts": sorted(target_f.get("districts") or []),
+                "title": target_f.get("title", "")[:160],
+                "text": target_f.get("clean", "")[:800],
+            },
+            "candidates": candidates_state,
+        },
+        "questions": questions,
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=18.0) as client:
+            resp = await client.post("https://api.typesafe.ai/v1/systemone", headers=headers, json=payload)
+            if resp.status_code != 200:
+                return False, None, 0.0, {}
+
+            data = resp.json()
+            answers = data.get("answers") or data.get("results") or data
+            if not isinstance(answers, dict):
+                return False, None, 0.0, {}
+
+            probs_by_id: dict[int, float] = {}
+            for cid, _, _ in top_cands:
+                ans = answers.get(f"dup_{cid}")
+                p = 0.0
+                if isinstance(ans, (int, float)):
+                    p = float(ans)
+                elif isinstance(ans, dict):
+                    val = ans.get("noul")
+                    if val is None:
+                        val = ans.get("true", ans.get("probability", 0.0))
+                    try:
+                        p = float(val)
+                    except (TypeError, ValueError):
+                        p = 0.0
+                probs_by_id[cid] = round(p, 4)
+
+            if not probs_by_id:
+                return False, None, 0.0, {}
+
+            best_cid = max(probs_by_id, key=probs_by_id.get)
+            best_prob = probs_by_id[best_cid]
+
+            # Rooms (Spolubývanie) have short generic texts and uniform prices, so require >= 87% confidence
+            effective_threshold = max(threshold, 0.87) if target_f.get("is_spolu") else threshold
+            if best_prob >= effective_threshold:
+                return True, best_cid, round(best_prob * 100.0, 1), probs_by_id
+
+            return False, None, round(best_prob * 100.0, 1), probs_by_id
+    except Exception:
+        return False, None, 0.0, {}

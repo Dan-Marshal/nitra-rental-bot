@@ -6,8 +6,10 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from bs4 import BeautifulSoup
-from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, BAZOS_PROXY
+from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, BAZOS_PROXY, DB_PATH
 from bot.parsers.base import detect_housing_type, is_excluded, is_girls_only, is_demand_listing
+from bot.db import queries as db_queries
+import html
 
 logger = logging.getLogger(__name__)
 
@@ -73,15 +75,15 @@ async def fetch_rss_with_failover(url: str, proxies: list[str], start_idx: int) 
 
     return None, idx
 
-async def fetch_bazos() -> list[dict]:
+async def fetch_bazos(db_path: str = DB_PATH) -> list[dict]:
     """Fetches Nitra rental listings from official Bazoš RSS feeds with proxy failover."""
-    queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy', '4-izbovy']
+    search_queries = ['izba', 'garsonka', '1-izbovy', '2-izbovy', '3-izbovy', '4-izbovy']
     listings_dict = {}
 
     proxies = get_bazos_proxies()
     active_idx = 0
 
-    for q in queries:
+    for q in search_queries:
         limit = 450 if q == 'izba' else 3000
         # Target official Bazoš RSS with Nitra zip 94901 and radius 5 km
         url = f"https://www.bazos.sk/rss.php?hledat={q}&rubriky=reality&hlokalita=94901&humkreis=5&cenaod=&cenado={limit}"
@@ -109,6 +111,9 @@ async def fetch_bazos() -> list[dict]:
                     continue
                 link = link_tag.text.strip()
                 if link in listings_dict:
+                    continue
+
+                if db_path and await db_queries.listing_exists(db_path, link):
                     continue
 
                 # 2. Date check (skip older than 7 days)
@@ -151,6 +156,28 @@ async def fetch_bazos() -> list[dict]:
                 if img_tag:
                     img_tag.decompose()
                 description = soup.get_text().strip()
+
+                # Fetch full description & full title from detail page for new listings
+                try:
+                    await asyncio.sleep(1.0)
+                    detail_resp, active_idx = await fetch_rss_with_failover(link, proxies, active_idx)
+                    if detail_resp and detail_resp.status_code == 200:
+                        detail_soup = BeautifulSoup(detail_resp.text, "html.parser")
+                        desc_div = detail_soup.find("div", class_="popisdetail")
+                        if desc_div:
+                            full_desc = desc_div.get_text("\n", strip=True)
+                            if len(full_desc) > len(description):
+                                description = full_desc
+                        title_h1 = detail_soup.find("h1", class_="nadpisdetail")
+                        if title_h1 and title_h1.get_text(strip=True):
+                            full_title = title_h1.get_text(strip=True)
+                            if len(full_title) > len(title):
+                                title = full_title
+                except Exception as detail_err:
+                    logger.debug(f"Could not fetch Bazoš detail page for {link}: {detail_err}")
+
+                description = html.unescape(description).strip()
+                title = html.unescape(title).strip()
 
                 # 5. Skip demand listings
                 if is_demand_listing(title, description):
