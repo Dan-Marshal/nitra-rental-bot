@@ -278,7 +278,7 @@ def areas_conflict(a: float | None, b: float | None) -> bool:
 
 
 _FLOOR_RE = re.compile(
-    r"(?:(?<!\d)(\d{1,2})\s*(?:\.|/\s*\d{1,2})\s*posch|poschod(?:ie|ia|í|i)\s*[:\-]?\s*(\d{1,2})\b)",
+    r"(?:(?<!\d)(\d{1,2})\s*(?:\.|/\s*\d{1,2})\s*(?:posch|podla[zž])|(?:poschod(?:ie|ia|í|i)|podla[zž](?:ie|ia|í|i)?)\s*[:\-]?\s*(\d{1,2})\b)",
     re.IGNORECASE,
 )
 

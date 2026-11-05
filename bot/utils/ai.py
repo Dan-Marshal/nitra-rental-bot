@@ -321,7 +321,7 @@ def _has_negated_balcony(norm_text: str) -> bool:
 
 
 _EURO_AMOUNT_RE = re.compile(
-    r"(?<!\d)(\d{2,4})\s*(?:€|eur\b|e\b|,-)",
+    r"(?<!\d)(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*(?:€|eur\b|e\b|,-)",
     re.IGNORECASE,
 )
 
@@ -340,9 +340,11 @@ def extract_candidate_euro_amounts(text: str, base_price: int = 0) -> list[int]:
     norm = strip_accents(normalize_text(text).lower())
     found = []
     for m in _EURO_AMOUNT_RE.finditer(norm):
-        val = int(m.group(1))
-        if 15 <= val <= 4000 and val not in found:
-            found.append(val)
+        raw_val = re.sub(r"[^\d]", "", m.group(1))
+        if raw_val:
+            val = int(raw_val)
+            if 15 <= val <= 4000 and val not in found:
+                found.append(val)
     return found[:8]
 
 
@@ -1105,11 +1107,13 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
     if is_per_person_indicated:
         # Check if the description provides the full whole-apartment price (e.g. 'Byt je pre štyroch/ 220 eur/ osoba/ mesiac alebo 880eur/ mesiac')
         m_full = re.search(
-            r"(?:alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\s*(\d{3,4})\s*(?:eur|€)",
+            r"(?:cena|prenajom|najom|najomne|alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\D{0,20}?(\d{1,2}[. \t\xa0]\d{3}|\d{3,4})\s*(?:eur|€)",
             norm_all,
         )
-        if m_full and int(m_full.group(1)) >= 450:
-            effective_listed_price = int(m_full.group(1))
+        if m_full:
+            found_p = int(re.sub(r"[^\d]", "", m_full.group(1)))
+            if found_p >= 450:
+                effective_listed_price = found_p
         else:
             # If no full-flat price is provided, this is a student bed or shared spot, NOT an entire apartment
             subtype = "bed_in_room"
@@ -1117,12 +1121,19 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
             rooms_total = None
     elif subtype in ("2_izb", "3_izb", "4_izb", "5_plus_izb") and effective_listed_price < 450:
         # Fallback check if text explicitly has a higher full-flat price
+        # (e.g. scraper grabbed a broken partial number like 200 instead of 1200)
         m_full = re.search(
-            r"(?:alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\s*(\d{3,4})\s*(?:eur|€)",
+            r"(?:cena|prenajom|najom|najomne|alebo|spolu|cely\s+byt\s+(?:za)?|komplet\s+za)\D{0,20}?(\d{1,2}[. \t\xa0]\d{3}|\d{3,4})\s*(?:eur|€)",
             norm_all,
         )
-        if m_full and int(m_full.group(1)) >= 450:
-            effective_listed_price = int(m_full.group(1))
+        if m_full:
+            found_p = int(re.sub(r"[^\d]", "", m_full.group(1)))
+            if found_p >= 450:
+                effective_listed_price = found_p
+        elif det.get("candidate_amounts"):
+            valid_rents = [a for a in det["candidate_amounts"] if 450 <= a <= 3500]
+            if valid_rents:
+                effective_listed_price = valid_rents[0]
 
     base_rent = effective_listed_price
     utilities_fee = util_amount  # Strictly None (SQL NULL) when not stated as a number

@@ -88,16 +88,20 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     titles = [h.text.strip() for h in h2s if h.text.strip()]
                     title = max(titles, key=len) if titles else "Prenájom v Nitre"
                     
-                    # 2. Price
-                    text_content = common.text
-                    price_matches = re.findall(r'(?<!\d)(\d{1,2}[ \t\xa0]\d{3}|\d{2,4})\s*€', text_content)
+                    # 2. Price (extract from card with separator to avoid digit concatenation)
+                    text_content = common.get_text(separator=" ")
+                    price_matches = re.findall(
+                        r'(?<!\d)(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*(?:€|eur\b)(?!\s*/\s*m[²2])',
+                        text_content,
+                        re.IGNORECASE,
+                    )
                     prices = []
                     for p in price_matches:
                         try:
                             clean_digits = re.sub(r'[^\d]', '', p)
                             if clean_digits:
                                 val = int(clean_digits)
-                                if 10 < val <= 3500:
+                                if 10 < val <= 3500 and val not in prices:
                                     prices.append(val)
                         except (ValueError, TypeError):
                             continue
@@ -131,43 +135,63 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     filtered_imgs = [src for src in img_srcs if "unitedclassifieds.sk" in src or "nehnutelnosti.sk" in src]
                     image = filtered_imgs[0] if filtered_imgs else ""
                     
-                    # 5. Fetch full description from detailed page
+                    # 5. Fetch full description and verify canonical price from detailed page
                     description = ""
                     detailed_desc = ""
-                    try:
-                        # Add a tiny delay to avoid rate limiting
-                        await asyncio.sleep(0.5)
-                        detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
-                        if detail_response.status_code == 200:
-                            # 1. First try parsing actual DOM element for description
-                            detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
-                            desc_tag = detail_soup.find(id='detail-description') or detail_soup.find(id='description')
-                            if desc_tag and len(desc_tag.text.strip()) > 30:
-                                detailed_desc = desc_tag.text.strip()
-                            else:
-                                # 2. Fallback: Search for description in Next.js streaming serialization
-                                matches = re.findall(r'\\"description\\": \\"(.*?)\\"', detail_response.text)
-                                if not matches:
-                                    matches = re.findall(r'"description":\s*"(.*?)"', detail_response.text)
-                                if not matches:
-                                    matches = re.findall(r'\\\"description\\\":\s*\\\"(.*?)\\\"', detail_response.text)
-                                    
-                                if matches:
-                                    clean_matches = [
-                                        m for m in matches 
-                                        if "nehnuteľnosti.sk je inovatívny" not in m.lower() 
-                                        and "konečný pôsobí ako ceo" not in m.lower()
-                                        and "reality a nehnuteľnosti v realitnej" not in m.lower()
-                                    ]
-                                    if clean_matches:
-                                        best_match = max(clean_matches, key=len)
-                                        try:
-                                            escaped_match = best_match.replace('"', '\\"')
-                                            detailed_desc = json.loads(f'"{escaped_match}"')
-                                        except Exception:
-                                            detailed_desc = best_match.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
-                    except Exception as detail_err:
-                        logger.warning(f"Could not parse detailed description for {link}: {detail_err}")
+                    for detail_attempt in range(2):
+                        try:
+                            await asyncio.sleep(0.4)
+                            detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
+                            if detail_response.status_code == 200:
+                                # A. Check if detailed page has canonical price (from Next.js state or meta tag)
+                                m_det_p = (
+                                    re.search(r'\\"price\\":\s*\\"(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*€', detail_response.text)
+                                    or re.search(r'"price":\s*"(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*€', detail_response.text)
+                                    or re.search(r'<meta\s+name="description"\s+content="[^"]*?(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*€/mes', detail_response.text)
+                                )
+                                if m_det_p:
+                                    try:
+                                        p_val = int(re.sub(r'[^\d]', '', m_det_p.group(1)))
+                                        if 10 < p_val <= 3500:
+                                            price = p_val
+                                    except (ValueError, TypeError):
+                                        pass
+
+                                # B. First try parsing actual DOM element for description
+                                detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
+                                desc_tag = detail_soup.find(id='detail-description') or detail_soup.find(id='description')
+                                if desc_tag and len(desc_tag.text.strip()) > 30:
+                                    detailed_desc = desc_tag.text.strip()
+                                    break
+                                else:
+                                    # 2. Fallback: Search for description in Next.js streaming serialization
+                                    matches = re.findall(r'\\"description\\": \\"(.*?)\\"', detail_response.text)
+                                    if not matches:
+                                        matches = re.findall(r'"description":\s*"(.*?)"', detail_response.text)
+                                    if not matches:
+                                        matches = re.findall(r'\\\"description\\\":\s*\\\"(.*?)\\\"', detail_response.text)
+                                        
+                                    if matches:
+                                        clean_matches = [
+                                            m for m in matches 
+                                            if "nehnuteľnosti.sk je inovatívny" not in m.lower() 
+                                            and "konečný pôsobí ako ceo" not in m.lower()
+                                            and "reality a nehnuteľnosti v realitnej" not in m.lower()
+                                        ]
+                                        if clean_matches:
+                                            best_match = max(clean_matches, key=len)
+                                            try:
+                                                escaped_match = best_match.replace('"', '\\"')
+                                                detailed_desc = json.loads(f'"{escaped_match}"')
+                                            except Exception:
+                                                detailed_desc = best_match.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+                                            break
+                            break
+                        except Exception as detail_err:
+                            if detail_attempt == 0:
+                                await asyncio.sleep(1.0)
+                                continue
+                            logger.warning(f"Could not parse detailed description for {link}: {detail_err}")
                         
                     if detailed_desc:
                         description = detailed_desc
