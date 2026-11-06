@@ -200,4 +200,4 @@ python -m bot.main
 
 ## 📄 Author
 
-Developed and maintained by **Dan** ([@Dan-Marshal](https://github.com/Dan-Marshal)).
+Developed and maintained by **Danylo Hannotskyi** ([@Dan-Marshal](https://github.com/Dan-Marshal)).
