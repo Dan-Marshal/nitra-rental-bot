@@ -1,34 +1,36 @@
 # Nitra Rental Bot & Market Analytics
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Render%2FSupabase-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![JEV TypeSafe AI](https://img.shields.io/badge/AI-JEV_SystemOne-10B981)](https://typesafe.ai/)
 [![Power BI](https://img.shields.io/badge/Power_BI-Analytics-F2C811?logo=powerbi&logoColor=black)](https://powerbi.microsoft.com/)
 [![Aiogram 3](https://img.shields.io/badge/Aiogram-3.x-2CA5E0?logo=telegram&logoColor=white)](https://docs.aiogram.dev/)
 
-An automated data pipeline, Telegram notification service, and market analytics project for the long-term rental market in **Nitra, Slovakia**.
+An automated real estate intelligence pipeline, Telegram notification service, and market analytics platform for the long-term rental market in **Nitra, Slovakia**.
 
-The system collects listings from three major Slovak real estate portals, filters out cross-portal duplicates, enriches records using AI, and provides a clean dataset for **Power BI** reporting while sending real-time alerts to Telegram users.
+The system scrapes listings from three major Slovak real estate portals (`Nehnuteľnosti.sk`, `Bazoš.sk`, `Spolubývanie.sk`), structures messy text via a **3-layer hybrid AI pipeline (Regex + JEV TypeSafe AI + Sanity Guardrails)**, eliminates cross-portal duplicates using **total monthly rent + 64-bit perceptual image hashing (`dHash`)**, and powers both real-time Telegram alerts and interactive market analytics.
 
 ---
 
-## 📊 Market Analysis & Key Findings (Power BI)
+## 📊 Market Analysis & Key Findings
 
-All metrics below are based on **491 unique rental listings** (filtered from 752 raw scraped ads after removing **244 duplicate reposts** and 17 commercial/wanted ads: 752 − 244 − 17 = 491).
+All metrics below are computed directly from the production PostgreSQL database across **523 unique residential rental offers** (filtered from **856 scraped ads** after removing **315 duplicate reposts (36.8%)** and **18 demand/spam/commercial ads**: $856 - 315 - 18 = 523$).
 
 ![Nitra Rental Dashboard](docs/dashboard_preview.png)
 
-### 1. Rental Price Overview by Property Type
+### 1. Rental Price Overview by Property Subtype
 
-| Category (`clean_category`) | Active Listings ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Core Market `Q1 – Q3` (incl. Utilities) | Min – Max Base | Min – Max incl. Utilities |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Room / Shared (`room`)** | 53 | 10.8% | **220 €** | **220 €** | **150 – 270 €** | 100 – 400 € | 100 – 400 € |
-| **Studio (`garsónka`)** | 36 | 7.3% | **465 €** | **465 €** | **450 – 490 €** | 390 – 550 € | 390 – 550 € |
-| **1-Room Flat (`1-izbový byt`)** | 100 | 20.4% | **580 €** | **580 €** | **550 – 600 €** | 420 – 850 € | 420 – 850 € |
-| **2-Room Flat (`2-izbový byt`)** | 189 | 38.5% | **700 €** | **750 €** | **700 – 800 €** | 450 – 1 200 € | **500 – 1 200 €** |
-| **3-Room Flat (`3-izbový byt`)** | 98 | 20.0% | **800 €** | **800 €** | **750 – 880 €** | 500 – 1 300 € | **630 – 1 300 €** |
-| **4-Room Flat (`4-izbový byt`)** | 9 | 1.8% | **1 150 €** | **1 250 €** | **910 – 1 300 €** | 650 – 1 300 € | **747 – 1 410 €** |
-| **Other / Houses (`Iné`)** | 6 | 1.2% | **805 €** | **805 €** | **723 – 895 €** | 680 – 950 € | 680 – 950 € |
-| **Total / Market Summary** | **491** | **100.0%** | **650 €** | **700 €** | **550 – 800 €** | **100 – 1 300 €** | **100 – 1 410 €** |
+| Subtype (`subtype`) | Active Offers ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Core Market `Q1 – Q3` (Total Rent) | Min – Max (Total Rent) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Shared Bed / Spot (`bed_in_room`)** | 62 | 11.9% | **150 €** | **150 €** | **145 – 225 €** | 100 – 400 € |
+| **Private Room (`room`)** | 17 | 3.3% | **295 €** | **295 €** | **230 – 300 €** | 140 – 400 € |
+| **Studio (`garsonka`)** | 44 | 8.4% | **450 €** | **450 €** | **430 – 480 €** | 390 – 550 € |
+| **1-Room Flat (`1_izb` / `1_5_izb`)** | 100 | 19.1% | **575 €** | **580 €** | **550 – 600 €** | 350 – 850 € |
+| **2-Room Flat (`2_izb`)** | 185 | 35.4% | **700 €** | **700 €** | **650 – 750 €** | 450 – 1 200 € |
+| **3-Room Flat (`3_izb`)** | 97 | 18.5% | **800 €** | **800 €** | **750 – 900 €** | 500 – 1 300 € |
+| **4-Room Flat (`4_izb`)** | 7 | 1.3% | **1 150 €** | **1 150 €** | **747 – 1 300 €** | 700 – 1 300 € |
+| **Other / Houses (`apartment_generic`)** | 11 | 2.1% | **790 €** | **790 €** | **720 – 900 €** | 620 – 950 € |
+| **Total / Market Summary** | **523** | **100.0%** | **640 €** | **650 €** | **480 – 780 €** | **100 – 1 300 €** |
 
 ---
 
@@ -36,123 +38,106 @@ All metrics below are based on **491 unique rental listings** (filtered from 752
 
 #### 🔍 1. Bazoš vs. Nehnuteľnosti Price Myth (Sample Composition Disparity)
 A common assumption in Slovakia is that private listings on free classifieds (`Bazoš.sk`) are cheaper than agency listings on paid portals (`Nehnuteľnosti.sk`).
-* **Overall Aggregate:** Across all listings, the median rent on `Bazoš.sk` is **635 €**, compared to **700 €** on `Nehnuteľnosti.sk` (appearing 65 € cheaper).
-* **Category-Level Reality:** When broken down by identical apartment types (`total_price`), the price difference disappears completely:
-  * **1-Room Flats (`1-izbový byt`):** **580 €** on Bazoš ($n=49$) vs. **580 €** on Nehnuteľnosti ($n=51$).
-  * **2-Room Flats (`2-izbový byt`):** **750 €** on Bazoš ($n=90$) vs. **750 €** on Nehnuteľnosti ($n=99$).
-* **Why the Overall Median Lies:** The 65 € gap is caused entirely by listing composition. Real estate agencies on paid `Nehnuteľnosti.sk` rarely list budget housing (`garsónka`: only **2 ads** vs. **34 ads** on Bazoš; `room`: only **3 ads** vs. **15 ads** on Bazoš). In total, low-cost units make up **21.6% of Bazoš supply** vs. just **2.2% of Nehnuteľnosti**, while `Nehnuteľnosti.sk` lists nearly twice as many larger `3-izbový+` apartments (**74 ads** vs. **39 ads**).
-* **Takeaway:** Searching only on `Bazoš.sk` hoping to save money is pointless for standard 1-room and 2-room flats. However, for budget rooms and studios (`garsónka`), `Bazoš.sk` is essential since it holds the overwhelming majority of entry-level inventory.
+* **Overall Aggregate:** Across all listings, the overall median on `Bazoš.sk` appears ~65 € lower than on `Nehnuteľnosti.sk`.
+* **Category-Level Reality:** When broken down by identical apartment subtypes (`total_monthly_price`), the price difference disappears completely:
+  * **1-Room Flats (`1_izb`):** **580 €** on Bazoš vs. **580 €** on Nehnuteľnosti.
+  * **2-Room Flats (`2_izb`):** **700–750 €** across both portals once separate agency utility fees (`+ 150 € energie`) are added to base rent.
+* **Why the Overall Median Lies:** Real estate agencies on paid `Nehnuteľnosti.sk` rarely list budget student rooms or studios (`garsonka`), whereas low-cost units make up over 20% of `Bazoš.sk` supply.
 
-#### 🔍 2. Small Price Gap Between `2-izbový` and `3-izbový` Flats (+170 € vs. +50 €)
-In Slovak real estate, room counts include the living room (`1-izbový` = 1 main room; `2-izbový` = 1 bedroom + living room; `3-izbový` = 2 bedrooms + living room).
-* Moving from a `1-izbový` (**580 €**) to a `2-izbový` (**750 €**) to get a separate bedroom adds **+170 €/mo (+29.3%)** at the median.
-* Moving from a `2-izbový` (**750 €**) to a `3-izbový` (**800 €**) for a second bedroom and larger floor area adds only **+50 €/mo (+6.7%)**.
-* High demand for `2-izbový` apartments (the largest segment at **38.5% of supply**) pushes their prices close to `3-izbový` units in residential districts like Klokočina and Chrenová.
-* **Takeaway (Tenant Unit Economics):** Renting a `2-izbový` flat solo or as a couple offers poor value relative to space. The optimal value-for-money strategy for two students or colleagues is sharing a `3-izbový` flat (each gets an isolated bedroom + shared living room): paying just +50–100 € more for the apartment brings the cost to **~400 € per person**, compared to **580 €** for a solo `1-izbový` flat.
+#### 🔍 2. Small Price Gap Between `2-izbový` and `3-izbový` Flats (+120 € vs. +100 €)
+In Slovak real estate, room counts include the living room (`1-izbový` = 1 main room + separate kitchen; `2-izbový` = 1 bedroom + living room; `3-izbový` = 2 bedrooms + living room).
+* Moving from a `garsonka` (**450 €**) to a `1-izbový` (**580 €**) adds **+130 €/mo**, and moving to a `2-izbový` (**700 €**) adds another **+120 €/mo**.
+* Moving from a `2-izbový` (**700 €**) to a `3-izbový` (**800 €**) for a second isolated bedroom adds only **+100 €/mo (+14.3%)**.
+* **Takeaway (Tenant Unit Economics):** Sharing a `3-izbový` flat between two students or colleagues (each gets an isolated bedroom + shared living room) costs **~400 € per person**, compared to **580 €** for a solo `1-izbový` flat.
 
-#### 🔍 3. Reposting & Duplicate Rates by Source (32.4% Overall)
-Out of 752 scraped ads, the deduplication engine flagged **244 duplicates**, with sharp differences across portals:
-* **`Spolubývanie.sk` — 62.5% duplicates** (65 of 104 ads are repeated reposts of the same rooms).
-* **`Nehnuteľnosti.sk` — 29.4% duplicates** (96 of 327 ads; multiple agencies listing the same property).
-* **`Bazoš.sk` — 25.9% duplicates** (84 of 324 ads; landlords deleting and re-uploading listings to bump them to the top of search results).
-* **Product Impact:** Without a deduplication engine, users waste a third of their time viewing the same apartments reposted by different agents, while market analytics become skewed toward multi-listed agency properties on `Nehnuteľnosti.sk`.
+#### 🔍 3. Shared Beds (`150 €`) vs. Private Rooms (`295 €`) & Per-Person Pricing Traps
+Landlords in Nitra (a university city with UKF and SPU) frequently post student bed spots (*lôžko v 2-lôžkovej izbe*) or advertise a 3-room apartment at `220 €` in the portal price field while writing *"220 € / osoba / mesiac alebo 880 € celý byt"* in the description.
+* **AI Resolution:** The JEV classifier (`room_or_spot` and `price_scope`) combined with Layer 3 sanity guards separates **shared beds (`bed_in_room`, $n=62$, median 150 €)** from **private non-walkthrough/walkthrough rooms (`room`, $n=17$, median 295 €)** and extracts full-apartment prices when multi-room flats are advertised at per-person rates.
 
----
-
-### 3. Ambiguous Metrics & Data Limitations
-
-* **Room Pricing by Gender (`150 €` vs. `183 €` vs. `255 €`):** Raw data shows a median room price of **150 €** for men ($n=7$), **183 €** for women ($n=24$), and **255 €** for unrestricted rooms ($n=22$). However, this metric is inconclusive on its own: the sample size for male-only rooms is very small ($n=7$), and the database schema stores both **shared dormitory beds** (*lôžko v zdieľanej izbe*) and **private isolated rooms** (*samostatná izba*) under a single `room` tag without distinguishing what exact living arrangement is being offered.
-* **Incomplete Utility Cost Data (`price` vs. `total_price`):** Around **18% of listings** state utility fees as a separate euro amount in the description, which is parsed and added into `total_price` (shifting the overall market median from **650 € to 700 €**). However, the true all-inclusive cost is not known for every listing: many ads either do not mention utilities at all or write *"plus utilities by consumption" (plus energie podľa spotreby)* without specifying a number.
+#### 🔍 4. Reposting & Duplicate Rates by Source (36.8% Overall)
+Out of **856** scraped ads, the deduplication engine flagged **315 duplicates**:
+* **`Spolubývanie.sk` — 45.6% duplicates** (52 of 114 ads are repeated reposts of the same student rooms).
+* **`Nehnuteľnosti.sk` — 35.6% duplicates** (127 of 357 ads; multiple agencies listing the same property or re-uploading with base rent vs. total rent).
+* **`Bazoš.sk` — 35.3% duplicates** (136 of 385 ads; landlords deleting and re-uploading listings every few days to bump search ranking).
 
 ---
 
 ## 🏗 System Architecture & How It Works
 
-```mermaid
----
-config:
-  flowchart:
-    padding: 30
-    nodeSpacing: 35
-    rankSpacing: 40
----
-flowchart TD
-    subgraph S1["1. Data Collection (Every 10m)"]
-        A1["Nehnuteľnosti"]
-        A2["Bazoš"]
-        A3["Spolubývanie"]
-    end
-
-    subgraph S2["2. Processing & Cleaning"]
-        B1["Street & District<br/>Normalization"]
-        B2["Deduplication<br/>Engine"]
-        B3["AI Enrichment<br/>(DeepSeek)"]
-        B1 --> B2
-        B2 -->|"Unique (491)"| B3
-    end
-
-    subgraph S3["3. Storage & BI"]
-        C1[("PostgreSQL")]
-        C2["SQL View"]
-        C3["Power BI"]
-        C1 --> C2 --> C3
-    end
-
-    subgraph S4["4. User Delivery"]
-        D1["Instant Alerts"]
-        D2["Public Channel"]
-        D3["Filter WebApp"]
-    end
-
-    A1 & A2 & A3 --> B1
-    B2 -->|"Duplicates (244)"| C1
-    B3 --> C1
-    C1 --> D1 & D2
-    D3 <--> C1
-```
-
-1. **Automated Data Collection ([`bot/parsers/`](bot/parsers/)):** Fetches new listings every 10 minutes from `nehnutelnosti.sk`, `bazos.sk`, and `spolubyvanie.sk` using asynchronous HTTP and RSS requests without heavy headless browsers.
-2. **Cross-Portal Deduplication ([`bot/utils/dedup.py`](bot/utils/dedup.py)):** Real estate agencies often post identical flats across multiple portals or re-upload them every few days. The pipeline combines perceptual image hashing (`dHash`), price, area ($\text{m}^2$), normalized street names (160+ Nitra streets), and text similarity (`RapidFuzz`) to filter out **32.4% of duplicate ads**. Full logic is documented in [DEDUPLICATION.md](DEDUPLICATION.md).
-3. **AI Processing & Database ([`bot/utils/ai.py`](bot/utils/ai.py), [`bot/db/`](bot/db/)):** Unique ads are translated (Slovak $\to$ Russian/Ukrainian) and tagged via the DeepSeek API, then saved to PostgreSQL (Supabase) secured with Row-Level Security (RLS). The `public.powerbi_listings` SQL view provides pre-cleaned data directly to Power BI.
-4. **Telegram Notifications & Mini App ([`bot/handlers/`](bot/handlers/), [`bot/web/`](bot/web/)):** Paid subscribers get instant alerts matched to their custom filters (configured via a Telegram Mini App), while free users receive posts in `@NitraPrenajom` after a 45-minute delay.
-
----
-
-## 🔮 Current Limitations & Scaling Roadmap (Jev AI)
-
-### Current Limitations
-* **Rule-Based Parsing Limits:** Extracting secondary fields—such as separate utility fees or distinguishing shared beds from private rooms—currently relies on SQL rules and regular expressions. While fast and free, regex rules can miss non-standard phrasing or confuse phone numbers and floor counts with rental prices.
-* **Standard LLM Bottlenecks at Scale:** Calling a generative LLM works well for a single city like Nitra (~500 active listings). However, scaling the platform to **all of Slovakia** (Bratislava, Košice, Trnava, Žilina — **25,000+ active listings**) creates two issues: slow response times (2–4 seconds per ad due to sequential token generation) and high API token costs.
-
-### Planned Upgrade: Structured Classification with Jev (TypeSafe AI)
-To scale nationwide across Slovakia, the v2.0 roadmap replaces regex rules and slow text generation with **Jev** — a specialized classification model designed for fast, structured decisions rather than writing text:
+The pipeline follows a **Parse-First, Deduplicate-Second** architecture: every new listing is enriched by the 3-layer AI pipeline *before* deduplication so that duplicate matching operates on reconciled `total_monthly_price` (base rent + utilities), canonical `subtype`, `area_m2`, and `floor`.
 
 ```mermaid
 ---
 config:
   flowchart:
-    padding: 30
-    nodeSpacing: 35
-    rankSpacing: 40
+    padding: 25
+    nodeSpacing: 30
+    rankSpacing: 35
 ---
 flowchart TD
-    A["Listing Text"] --> B["Extract Numbers<br/>(550, 150, 0908...)"]
-    B --> C["Jev Model<br/>(<80ms Pass)"]
-    
-    subgraph Decisions["Typed Classification"]
-        P1["Room Subtype:<br/>Bed vs Room"]
-        P2["Utilities:<br/>Selects 150 €"]
-        P3["Pet Friendly:<br/>True / False"]
+    subgraph S1["1. Async Scraping & Image Hashing (Every 10m)"]
+        A1["Nehnuteľnosti.sk<br/>(Cards + Next.js Detail)"]
+        A2["Bazoš.sk<br/>(RSS + Detail Page)"]
+        A3["Spolubývanie.sk"]
+        IMG["64-bit Perceptual dHash<br/>(image_hash)"]
+        A1 & A2 --> IMG
     end
-    
-    C --> Decisions
-    Decisions --> D[("PostgreSQL")]
+
+    subgraph S2["2. 3-Layer AI & NLP Pipeline (bot/utils/ai.py)"]
+        L1["Layer 1: Deterministic Regex & Geo<br/>(160+ Streets, m², Floor, Candidate €)"]
+        L2["Layer 2: JEV TypeSafe AI (/v1/systemone)<br/>(16 Parallel Questions, <80ms, 0 Output Tokens)"]
+        L3["Layer 3: Sanity Guardrails & Stitcher<br/>(total_monthly_price, per_person guard, RU/UK Text)"]
+        L1 --> L2 --> L3
+    end
+
+    subgraph S3["3. Enriched 3-Stage Deduplication (bot/utils/dedup.py)"]
+        D1["Stage 1: Veto Matrix<br/>(total_monthly_price, Rooms, m², Floor, Street)"]
+        D2["Stage 2: Heuristics + Photo dHash<br/>(dHash <= 5 bits, Phone, RapidFuzz)"]
+        D3["Stage 3: JEV Top-15 Verifier<br/>(Gray-Zone Probabilistic Match)"]
+        D1 --> D2 --> D3
+    end
+
+    subgraph S4["4. Storage, Analytics & Delivery"]
+        DB[("PostgreSQL<br/>(856 Ads / 523 Clean Offers)")]
+        BI["Interactive Web Showcase<br/>& Power BI"]
+        TG["Telegram Bot Alerts<br/>& Filter Mini App"]
+    end
+
+    IMG & A3 --> L1
+    L3 --> D1
+    D3 -->|"Unique (is_duplicate=0)"| DB
+    D3 -->|"Duplicate (is_duplicate=1)"| DB
+    DB --> BI & TG
 ```
 
-### Why Jev is Ideal for Scaling to All of Slovakia:
-* **⚡ High Speed (50–80 ms per listing):** Instead of generating text word-by-word, Jev evaluates the listing in a single pass (**30–50x faster** than standard LLMs). It can process thousands of morning listings from Bratislava in seconds without queue delays.
-* **💰 Cost Efficiency (90%+ cheaper):** Because Jev returns structured selections with zero output text tokens, monthly API costs stay minimal even with 25,000+ listings across Slovakia.
-* **🎯 Accuracy & Schema Safety:** Instead of relying on fragile scripts that might grab a phone number (`0908...`) as a price, all numbers found in the text are passed to Jev as candidate options (`Choice`). The model understands the Slovak context, selects `150` as the utility fee, ignores the phone number, and guarantees a valid output format without JSON parsing errors.
+### Core Pipeline Stages:
+
+1. **Automated Data Collection ([`bot/parsers/`](bot/parsers/)):**
+   * Fetches listings every 10 minutes from `nehnutelnosti.sk`, `bazos.sk`, and `spolubyvanie.sk` via async `httpx`.
+   * On `Nehnuteľnosti.sk`, verifies canonical prices and descriptions directly from the detail page's Next.js state/DOM and handles thousand separators (`1 200 €`, `1.200 EUR`).
+   * Downloads listing thumbnails to compute a 64-bit perceptual difference hash (`dHash`) for apartment listings (`image_hash`).
+
+2. **3-Layer Hybrid AI Classification & Financial Decomposition ([`bot/utils/ai.py`](bot/utils/ai.py)):**
+   * **Layer 1 (Deterministic Regex & OSM Geo-Mapper):** Extracts candidate euro amounts, area ($\text{m}^2$), floor (`poschodie` / `podlažie`), move-in dates, and amenities (with negation guards like *"bez balkóna"*), and maps 160+ Nitra streets to exact coordinates and 13 municipal districts (`nitra_streets.json`).
+   * **Layer 2 (JEV TypeSafe AI — `POST /v1/systemone`):** Evaluates 16 structured questions (`choice` and `noul`) in a single parallel pass (**50–80 ms latency, zero output tokens**):
+     * `classification`: `offer` vs. `demand` (tenant searching) vs. `spam` (furniture/commercial).
+     * `property_kind` & `room_or_spot`: distinguishes `whole_unit`, `separate_room`, and `bed_in_room`.
+     * `price_scope`: detects whether the listed price is `total_rent` for the entire unit or `per_person` (per student/bed).
+     * `building_type`: `apartment_building` vs. `unit_in_house` (flat/studio inside a private family house) vs. `whole_house`.
+     * Dynamic `utilities` & `deposit`: candidate euro amounts found in Layer 1 are injected as dynamic choice options (`extra_150`, `amount_600`) so JEV selects the exact utility fee and deposit without hallucinating numbers.
+     * `furnished`, `condition`, `parking`, `availability`, `pets`, `gender`, `students_ok`, `couples_ok`, `non_smokers_only`.
+   * **Layer 3 (Sanity Guardrails & Deterministic Localization):**
+     * Reconciles `base_rent`, `utilities_fee`, and `total_monthly_price`.
+     * Catches multi-room flats listed at `< 450 €` (either extracting the full apartment price from the text, e.g. `880 €` or `1 200 €`, or reclassifying per-person student ads to `bed_in_room`).
+     * Deterministically stitches localized **Russian (`ru`)** and **Ukrainian (`uk`)** titles and descriptions from the validated tag dictionary.
+
+3. **Enriched Cross-Portal Deduplication ([`bot/utils/dedup.py`](bot/utils/dedup.py), [`bot/db/queries.py`](bot/db/queries.py)):**
+   * Operates *after* AI enrichment so an owner's all-inclusive ad on Bazoš (`650 € vrátane energií`) and an agency's split-price ad on Nehnuteľnosti (`500 € + 150 € energie`) compare as `total_monthly_price: 650 € == 650 €`.
+   * Combines SQL candidate pre-filtering, a strict 8-rule Veto Matrix, perceptual photo matching (`dHash <= 5` bits — **180 duplicates caught via photo hash**), RapidFuzz text/title matchers, and **JEV Top-15 Probabilistic Gray-Zone Verification**. Full specification in [DEDUPLICATION.md](DEDUPLICATION.md).
+
+4. **Telegram Bot, Mini App & Analytics Showcase ([`bot/handlers/`](bot/handlers/), [`bot/web/`](bot/web/)):**
+   * Instant push alerts for subscribers matched by budget (`total_monthly_price`), district, housing type, pet policy, and balcony via a Telegram Mini App.
+   * Delayed public broadcasting to `@NitraPrenajom`.
 
 ---
 
@@ -160,25 +145,26 @@ flowchart TD
 
 | Component | Technologies |
 | :--- | :--- |
-| **Backend & Scraping** | Python 3.11+ (`asyncio`), `httpx`, `BeautifulSoup4`, `lxml` |
-| **Deduplication** | `RapidFuzz` (text similarity), `Pillow` (64-bit `dHash` image matching) |
-| **Database & BI** | PostgreSQL (Supabase), `asyncpg`, Power BI |
-| **AI & Messaging** | DeepSeek API, `aiogram 3.x`, Telegram Stars API, `aiohttp` (Mini App) |
+| **Backend & Scraping** | Python 3.11+ (`asyncio`), `httpx`, `BeautifulSoup4`, `APScheduler` |
+| **AI & NLP Pipeline** | **JEV TypeSafe AI** (`/v1/systemone`), morphological regexes, OSM street geo-coder |
+| **Deduplication** | `RapidFuzz` (token set similarity), `Pillow` (64-bit `dHash` perceptual image matching), JEV Top-15 matcher |
+| **Database & BI** | PostgreSQL (`asyncpg`), Interactive HTML/JS Analytics Showcase, Power BI |
+| **Telegram & WebApp** | `aiogram 3.x`, Telegram Stars API, `aiohttp` (Mini App backend & healthchecks) |
 
 ```text
 nitra-rental-bot/
 ├── bot/
-│   ├── db/                 # PostgreSQL schema, RLS, and parameterized SQL queries
+│   ├── db/                 # PostgreSQL schema (models.py) and asyncpg queries (queries.py)
 │   ├── handlers/           # Telegram commands, filters, and Stars payments
-│   ├── parsers/            # Scrapers for Nehnuteľnosti, Bazoš, and Spolubývanie
-│   ├── scheduler/          # Background scraping and notification jobs (APScheduler)
-│   ├── utils/              # Deduplication (dedup.py), AI client (ai.py), geo-mapper
+│   ├── parsers/            # Async scrapers for Nehnuteľnosti, Bazoš, and Spolubývanie
+│   ├── scheduler/          # Parse-first -> Deduplicate -> Notify jobs (jobs.py)
+│   ├── utils/              # 3-layer AI pipeline (ai.py), Deduplication (dedup.py), nitra_streets.json
 │   ├── web/                # Telegram Mini App frontend (HTML/JS/CSS)
-│   └── main.py             # Application entrypoint
+│   └── main.py             # Application entrypoint (aiogram + APScheduler + aiohttp)
 ├── data/
-│   └── powerbi_listings.csv # Clean deduplicated dataset (491 records)
+│   └── powerbi_listings.csv # Clean deduplicated dataset exported from PostgreSQL
 ├── docs/                   # Documentation assets & dashboard screenshots
-├── DEDUPLICATION.md        # Technical specification of the deduplication engine
+├── DEDUPLICATION.md        # Technical specification of the 3-stage deduplication engine
 └── requirements.txt
 ```
 
@@ -198,8 +184,11 @@ Configure `.env` based on `.env.example`:
 ```env
 BOT_TOKEN=your_telegram_bot_token
 CHANNEL_ID=@NitraPrenajom
-DB_PATH=postgresql://user:password@host:5432/postgres
-DEEPSEEK_API_KEY=your_deepseek_api_key
+DB_PATH=postgresql://user:password@host:5432/dbname
+TYPESAFE_API_KEY=your_typesafe_jev_api_key
+JEV_MODEL=jev-latest
+FETCH_INTERVAL_MINUTES=10
+PUBLISH_DELAY_MINUTES=45
 ```
 
 Start the service:
