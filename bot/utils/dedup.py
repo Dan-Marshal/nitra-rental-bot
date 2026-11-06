@@ -434,7 +434,11 @@ def calculate_similarity(text1: str, text2: str) -> float:
 
 def build_features(
     source: str, title: str, description: str, price: int, location: str,
-    image_url: str = "", image_hash: str | None = None
+    image_url: str = "", image_hash: str | None = None,
+    total_monthly_price: int | None = None,
+    subtype: str | None = None,
+    area_m2: float | None = None,
+    floor: int | None = None,
 ) -> dict:
     title = (title or "").strip()
     description = (description or "").strip()
@@ -444,11 +448,18 @@ def build_features(
     districts, streets = get_listing_streets_and_districts(title, description, location)
     is_spolu = src == "spolubyvanie"
     clean_img = image_url.split("?")[0].strip() if image_url else ""
+    effective_price = total_monthly_price if (total_monthly_price and total_monthly_price > 0) else (price or 0)
+    resolved_rooms = None if is_spolu else extract_room_count(title, description)
+    resolved_area = area_m2 if area_m2 is not None else (None if is_spolu else extract_area(title, description))
+    resolved_floor = floor if floor is not None else (None if is_spolu else extract_floor(title, description))
     return {
         "source": src,
         "is_spolu": is_spolu,
         "title": title,
-        "price": price or 0,
+        "price": effective_price,
+        "raw_price": price or 0,
+        "total_monthly_price": total_monthly_price,
+        "subtype": subtype,
         "clean": clean_listing_text(src, title, description),
         "districts": districts,
         "streets": streets,
@@ -457,9 +468,9 @@ def build_features(
         "image_url": image_url,
         "clean_img": clean_img,
         "image_hash": image_hash,
-        "rooms": None if is_spolu else extract_room_count(title, description),
-        "area": None if is_spolu else extract_area(title, description),
-        "floor": None if is_spolu else extract_floor(title, description),
+        "rooms": resolved_rooms,
+        "area": resolved_area,
+        "floor": resolved_floor,
         "room_type": extract_spolu_room_type(title, description) if is_spolu else None,
         "gender": extract_gender(description) if is_spolu else None,
     }
@@ -481,7 +492,16 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
     """
     p_pct = price_diff_pct(a["price"], b["price"])
     both_spolu = a["is_spolu"] and b["is_spolu"]
-    max_price_pct = 5.0 if both_spolu else 10.0
+
+    # When perceptual photo hash matches (difference <= 5 bits), allow up to 25% price difference
+    # (handles cases where one portal listed without utilities and another with utilities)
+    has_same_img = False
+    if not a["is_spolu"] and not b["is_spolu"]:
+        img_dist = image_hash_distance(a.get("image_hash"), b.get("image_hash"))
+        if img_dist is not None and img_dist <= 5:
+            has_same_img = True
+
+    max_price_pct = 5.0 if both_spolu else (25.0 if has_same_img else 10.0)
     if p_pct > max_price_pct:
         return False, 0.0, "veto:price"
 
@@ -528,9 +548,9 @@ def compare_listings(a: dict, b: dict) -> tuple[bool, float, str]:
         # 1. Identical / clean image URL match (within 10% price window)
         if a["clean_img"] and b["clean_img"] and a["clean_img"] == b["clean_img"] and p_pct <= 10.0:
             return True, 100.0, "same_image_url"
-        # 2. Perceptual dHash match (difference <= 5 bits out of 64, within 10% price window)
+        # 2. Perceptual dHash match (difference <= 5 bits out of 64, within 25% price window)
         img_dist = image_hash_distance(a.get("image_hash"), b.get("image_hash"))
-        if img_dist is not None and img_dist <= 5 and p_pct <= 10.0:
+        if img_dist is not None and img_dist <= 5 and p_pct <= 25.0:
             return True, 100.0, "same_image_hash"
 
     # ── Spolubyvanie rules (strict: rooms all have similar prices, so require c_sim >= 75% for auto-merge) ──

@@ -130,18 +130,43 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                     logger.debug(f"Could not compute image_hash for {l.get('url')}: {img_err}")
             l["image_hash"] = image_hash
 
-            # 2. Check for duplicate/repost using clean text & rapidfuzz token_set_ratio + Jev Top-15
+            # 2. Run TypeSafe AI (Jev) + Regex stitcher to parse full features early
+            ai_data = None
+            try:
+                ai_data = await analyze_listing_with_ai(
+                    title=l.get("title", ""),
+                    description=l.get("description", ""),
+                    price=l.get("price", 0),
+                    location=l.get("location", ""),
+                    source=l.get("source", ""),
+                )
+                if ai_data:
+                    l.update(ai_data)
+                    if ai_data.get("base_rent"):
+                        l["price"] = ai_data["base_rent"]
+                    l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
+                    if "housing_type" in ai_data:
+                        l["housing_type"] = ai_data["housing_type"]
+            except Exception as ai_err:
+                logger.error(f"Failed to process listing {l.get('url')} with Jev AI: {ai_err}")
+
+            effective_price = l.get("total_monthly_price") or l.get("price", 0)
+
+            # 3. Check for duplicate/repost with fully resolved features (total_monthly_price, subtype, area, floor)
             is_dup, orig_id, sim_score = await queries.find_duplicate_candidate(
                 db_path=db_path,
                 source=l.get("source", ""),
                 title=l.get("title", ""),
                 description=l.get("description", ""),
-                price=l.get("price", 0),
+                price=effective_price,
                 location=l.get("location", ""),
                 image_url=l.get("image_url", ""),
                 image_hash=image_hash,
+                total_monthly_price=effective_price,
+                subtype=l.get("subtype"),
+                area_m2=l.get("area_m2"),
+                floor=l.get("floor"),
             )
-
 
             if is_dup:
                 logger.info(
@@ -150,39 +175,23 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                 )
                 l["is_duplicate"] = 1
                 l["duplicate_of"] = orig_id
-                # Save duplicate to DB for history/analytics
-                await queries.add_listing(db_path, l)
+                # Save duplicate to DB with all parsed fields for rich history/analytics
+                inserted = await queries.add_listing(db_path, l)
+                if inserted and ai_data:
+                    await queries.update_listing_ai_data(db_path, l["url"], ai_data)
                 # Update original listing stats (last_seen, repost_count, price)
-                await queries.update_original_repost_stats(db_path, orig_id, l.get("price", 0))
+                await queries.update_original_repost_stats(db_path, orig_id, effective_price)
                 # Do NOT increment new_count -> no user notifications sent
                 continue
 
-            # 3. Unique listing: insert with is_duplicate = 0
+            # 4. Unique listing: insert with is_duplicate = 0
             l["is_duplicate"] = 0
             l["duplicate_of"] = None
             inserted = await queries.add_listing(db_path, l)
             if inserted:
                 new_count += 1
-                # Run TypeSafe AI (Jev) + Regex stitcher to analyze listing
-                try:
-                    ai_data = await analyze_listing_with_ai(
-                        l["title"],
-                        l["description"],
-                        price=l.get("price", 0),
-                        location=l.get("location", ""),
-                        source=l.get("source", ""),
-                    )
-                    if ai_data:
-                        await queries.update_listing_ai_data(db_path, l["url"], ai_data)
-                        # Update local item dict so notifications sent right after this use translated fields
-                        l.update(ai_data)
-                        if ai_data.get("base_rent"):
-                            l["price"] = ai_data["base_rent"]
-                        l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
-                        if "housing_type" in ai_data:
-                            l["housing_type"] = ai_data["housing_type"]
-                except Exception as ai_err:
-                    logger.error(f"Failed to process listing {l.get('url')} with Jev AI: {ai_err}")
+                if ai_data:
+                    await queries.update_listing_ai_data(db_path, l["url"], ai_data)
                 
         logger.info(f"Scraper job finished. Added {new_count} new listings to database.")
         

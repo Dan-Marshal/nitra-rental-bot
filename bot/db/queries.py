@@ -178,40 +178,72 @@ async def find_duplicate_candidate(
     db_path: str, source: str, title: str, description: str, price: int, location: str,
     days: int = 45, before_id: int | None = None,
     image_url: str = "", image_hash: str | None = None,
+    total_monthly_price: int | None = None,
+    subtype: str | None = None,
+    area_m2: float | None = None,
+    floor: int | None = None,
 ) -> tuple[bool, int | None, float]:
     """
     Checks if a listing is a duplicate of any existing listing.
-    1. Candidates: relative price window (<= 10% for flats, <= 5% for rooms), active within last `days`
-       by COALESCE(last_seen, first_seen).
+    1. Candidates: relative price window (<= 10% for flats, <= 5% for rooms) on COALESCE(total_monthly_price, price),
+       or exact image_hash match, active within last `days` by COALESCE(last_seen, first_seen).
     2. Compares with each candidate (newest first) via `bot.utils.dedup.compare_listings` + Jev Top-15.
     3. The match is resolved to the root original of its cluster.
     Returns (is_duplicate: bool, original_id: int | None, score: float).
     """
     from bot.utils.dedup import build_features, compare_listings, calculate_similarity, verify_top_candidates_with_jev
 
-    new_f = build_features(source, title, description, price, location, image_url, image_hash)
+    effective_price = total_monthly_price if (total_monthly_price and total_monthly_price > 0) else (price or 0)
+    new_f = build_features(
+        source=source,
+        title=title,
+        description=description,
+        price=price,
+        location=location,
+        image_url=image_url,
+        image_hash=image_hash,
+        total_monthly_price=effective_price,
+        subtype=subtype,
+        area_m2=area_m2,
+        floor=floor,
+    )
 
-    target_price = price or 0
+    target_price = effective_price
     max_pct = 0.05 if new_f["is_spolu"] else 0.10
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     sql = """
-        SELECT id, source, title, description, price, location, image_url, image_hash
+        SELECT id, source, title, description, price, location, image_url, image_hash,
+               COALESCE(total_monthly_price, price) as total_price,
+               subtype, area_m2, floor
         FROM listings
-        WHERE ABS(price - $1) <= GREATEST(price, $1) * $4
+        WHERE (
+            -- Either price matches within relative percentage based on total_monthly_price
+            ABS(COALESCE(total_monthly_price, price) - $1) <= GREATEST(COALESCE(total_monthly_price, price), $1) * $4
+            -- OR identical image_hash (for apartments: Bazos / Nehnutelnosti)
+            OR ($5::text IS NOT NULL AND image_hash = $5::text)
+        )
           AND COALESCE(last_seen, first_seen::timestamptz) >= $2
           AND ($3::int IS NULL OR id < $3)
         ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        candidates = await conn.fetch(sql, target_price, cutoff, before_id, max_pct)
+        candidates = await conn.fetch(sql, target_price, cutoff, before_id, max_pct, image_hash)
         gray_zone_candidates: list[tuple[int, dict, float]] = []
 
         for cand in candidates:
             cand_f = build_features(
-                cand["source"], cand["title"], cand["description"],
-                cand["price"], cand["location"],
-                cand.get("image_url") or "", cand.get("image_hash")
+                source=cand["source"],
+                title=cand["title"],
+                description=cand["description"],
+                price=cand["price"],
+                location=cand["location"],
+                image_url=cand.get("image_url") or "",
+                image_hash=cand.get("image_hash"),
+                total_monthly_price=cand["total_price"],
+                subtype=cand.get("subtype"),
+                area_m2=cand.get("area_m2"),
+                floor=cand.get("floor"),
             )
             is_dup, score, reason = compare_listings(new_f, cand_f)
             if is_dup:
