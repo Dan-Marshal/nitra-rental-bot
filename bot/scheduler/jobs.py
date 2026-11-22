@@ -15,8 +15,8 @@ from bot.parsers.base import is_spam_listing
 
 def passes_filters(l: dict, f: dict) -> bool:
     """Checks if a listing matches a user's active filters."""
-    # 0. Skip demand and spam listings immediately (AI & local filtering)
-    if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam"]:
+    # 0. Skip demand, spam, and short-term/daily listings immediately (AI & local filtering)
+    if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"]:
         return False
         
     if is_spam_listing(l.get("title", ""), l.get("description", "")):
@@ -144,7 +144,7 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                     l.update(ai_data)
                     if ai_data.get("base_rent"):
                         l["price"] = ai_data["base_rent"]
-                    l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam"] else 0
+                    l["is_demanded"] = 1 if ai_data.get("classification") in ["demand", "spam", "short_term"] else 0
                     if "housing_type" in ai_data:
                         l["housing_type"] = ai_data["housing_type"]
             except Exception as ai_err:
@@ -216,10 +216,10 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
     logger.info(f"Found {len(unpublished)} listings to publish to channel.")
     
     for l in unpublished:
-        # 0. Skip demand and spam listings
-        if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam"] or is_spam_listing(l.get("title", ""), l.get("description", "")):
+        # 0. Skip demand, spam, and short-term/daily listings
+        if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"] or is_spam_listing(l.get("title", ""), l.get("description", "")):
             await queries.mark_published(db_path, l["id"])
-            logger.info(f"Listing ID {l['id']} classified as demand/spam. Marked published and skipped.")
+            logger.info(f"Listing ID {l['id']} classified as demand/spam/short_term. Marked published and skipped.")
             continue
 
         # Skip commercial and garage listings
@@ -300,7 +300,7 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
             sent_to_this_user = 0
             for l in unsent:
                 # 3. Check filters & AI classification
-                if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam"] or is_spam_listing(l.get("title", ""), l.get("description", "")):
+                if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"] or is_spam_listing(l.get("title", ""), l.get("description", "")):
                     # Mark as sent anyway so we don't evaluate it again
                     await queries.mark_sent_to_user(db_path, user_id, l["id"])
                     continue

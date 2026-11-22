@@ -130,7 +130,7 @@ async def update_listing_ai_data(db_path: str, url: str, ai_data: dict) -> None:
             ai_data.get("description_uk", ""),
             is_pets,
             is_balc,
-            1 if ai_data.get("classification") in ("demand", "spam") else 0,
+            1 if ai_data.get("classification") in ("demand", "spam", "short_term") else 0,
             ai_data.get("housing_type", "unknown"),
             1 if ai_data.get("gender_requirement") == "female" else 0,
             ai_data.get("gender_requirement", "any"),

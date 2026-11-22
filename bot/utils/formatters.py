@@ -65,7 +65,7 @@ STREET_TO_NEIGHBORHOOD = {
     "na hôrke": "Klokočina",
     "petzwalova": "Klokočina",
     "murániho": "Klokočina",
-    "tokajská": "Zobor",
+    "tokajská": "Diely",
     "ružová": "Zobor",
     "dolnohorská": "Zobor",
     "bellova": "Párovce",

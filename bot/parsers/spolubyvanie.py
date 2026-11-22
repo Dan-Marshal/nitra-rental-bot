@@ -119,7 +119,7 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                 if any(k in combined_text_low for k in ['cely byt', 'prenajom bytu', 'celého bytu', 'celý byt']):
                     price_limit = 3000
 
-                if price <= 10 or price > price_limit:
+                if price < 80 or price > price_limit:
                     continue
 
                 # 5. Location

@@ -416,9 +416,11 @@ def extract_deterministic_features(
                 street_label = f"ул. {street_canonical}"
 
     # 4. Unambiguous amenities (with negation guards)
+    # On Spolubyvanie, 'balkon/terasa' is a single site checkbox meaning 'balcony or terrace' — don't emit both
+    norm_for_amenities = re.sub(r"\bbalkon\s*/\s*terasa\b", "balkon", norm_all)
     amenities = []
     for key, rx in _AMENITY_PATTERNS.items():
-        if _has_positive_amenity(rx, norm_all):
+        if _has_positive_amenity(rx, norm_for_amenities):
             amenities.append(key)
     balcony_negated = _has_negated_balcony(norm_all) and not any(
         k in amenities for k in ("balcony", "loggia", "terrace")
@@ -536,18 +538,28 @@ def extract_deterministic_features(
         gender_fallback = "male"
 
     # Parking fallback
+    # Strip generic Spolubyvanie checkbox 'parkovanie/garaz' when detecting real private garage / dedicated spot
+    spolu_author_text = (
+        re.split(r"(?:ponuka pre\s*:|poziadavka\s*:|popis bytu\s*:)", norm_desc, maxsplit=1)[0]
+        if source == "spolubyvanie"
+        else norm_all
+    )
+    has_spolu_parking_checkbox = source == "spolubyvanie" and bool(
+        re.search(r"\bparkovanie\s*/\s*garaz\b", norm_desc)
+    )
+    parking_text = spolu_author_text if source == "spolubyvanie" else norm_all
     parking_fallback = "unknown"
-    if re.search(r"\b(?:garaz\w*)\b", norm_all) and not re.search(r"^prenajom\s+garaz", norm_title):
+    if re.search(r"\b(?:garaz\w*)\b", parking_text) and not re.search(r"^prenajom\s+garaz", norm_title):
         parking_fallback = "garage"
     elif re.search(
         r"\b(?:parkovacie\s+miesto\s+v\s+cene|vlastne\s+parkovacie\s+miesto|vyhradene\s+parkov\w*)\b",
-        norm_all,
+        parking_text,
     ):
         parking_fallback = "dedicated_included"
     elif re.search(
         r"\b(?:bezplatne\s+parkovanie|verejne\s+parkovanie|parkovanie\s+pred\s+domom)\b",
-        norm_all,
-    ):
+        parking_text,
+    ) or has_spolu_parking_checkbox:
         parking_fallback = "public_free"
 
     # Building type fallback (apartment_building vs unit_in_house vs whole_house)
@@ -604,6 +616,25 @@ def extract_deterministic_features(
         if 10 <= ra <= 38:
             room_area_m2 = ra
 
+    # Short-term / daily / weekend-only rental detector (must NOT trigger on normal monthly listings
+    # that merely mention an optional daily rate for external students alongside a monthly rent)
+    has_monthly_signal = bool(
+        re.search(r"\b(?:mesiac\w*|mesacn\w*|/\s*mes\b|denneho\s+studia)\b", norm_all)
+    )
+    has_daily_or_weekend_signal = bool(
+        re.search(
+            r"(?:\bna\s+den\b|/\s*den\b|\bza\s+den\b|\bna\s+noc\b|/\s*noc\b|\bza\s+noc\b|\bvikendov\w*\s+vyucov|\btyzdennych\s+blokov|\biba\s+kratkodob|\blen\s+kratkodob)",
+            norm_all,
+        )
+    )
+    is_short_term_fb = (
+        (has_daily_or_weekend_signal and not has_monthly_signal)
+        or (
+            0 < (price or 0) < 80
+            and bool(re.search(r"\b(?:externe\w*|dialkov\w*|kratkodob\w*|vikend\w*|na\s+den|na\s+noc)\b", norm_all))
+        )
+    )
+
     return {
         "is_1_5": is_1_5,
         "room_count": room_cnt,
@@ -621,6 +652,10 @@ def extract_deterministic_features(
         "immediate_kw": immediate_kw,
         "candidate_amounts": candidate_amounts,
         "norm_all": norm_all,
+        "spolu_parking_checkbox_only": (
+            has_spolu_parking_checkbox
+            and not bool(re.search(r"\b(?:parkov\w*|garaz\w*)\b", spolu_author_text))
+        ),
         "fallbacks": {
             "classification": (
                 "spam"
@@ -640,6 +675,8 @@ def extract_deterministic_features(
                         r"\bhladam(?:e)?\s+(?:miesto|ubytovanie|byvanie|izbu|podnajom)\b", norm_all
                     )
                 )
+                else "short_term"
+                if is_short_term_fb
                 else "offer"
             ),
             "building_type": building_type_fb,
@@ -754,11 +791,16 @@ async def call_jev_classifier(
                     "Classify the true intent of this Slovak ad. Always check the description text: "
                     "on spolubyvanie.sk, students looking for a room often leave the default title 'Ponúkam 1 miesto' "
                     "while writing 'Hľadám podnájom / hľadám miesto na bývanie' in the description ('demand'). "
+                    "Ads offering ONLY daily, nightly, or weekend accommodation (e.g. '20 eur na deň', 'počas víkendových vyučovaní', "
+                    "'len pre študentov externého štúdia', hotel/penzión) with NO regular monthly rental option are 'short_term' — "
+                    "however, if an ad offers regular monthly rent (e.g. '145 eur/mesiac pre denné štúdium') and merely mentions "
+                    "an extra daily option for part-time students, it is a regular 'offer'. "
                     "Ads selling furniture or goods ('Predám detskú izbu / nábytok / posteľ / skriňu / dvere') are 'spam', "
                     "whereas a 3-room apartment for rent that mentions 'detská izba' as one of its rooms is an 'offer'."
                 ),
                 "criteria": {
-                    "offer": "Offering a real residential apartment, house, room, or bed-spot for rent (prenájom, ponúkam bývanie).",
+                    "offer": "Offering a real residential apartment, house, room, or bed-spot for regular monthly long-term rent (prenájom, ponúkam bývanie).",
+                    "short_term": "Offering ONLY short-term, daily, nightly, or weekend-only stays (na deň, na noc, víkendové vyučovanie, týždenné bloky, hotel/penzión) with no standard monthly rent.",
                     "demand": "A tenant/student looking or searching for a place/room to rent (hľadám podnájom/byt/izbu/miesto na bývanie).",
                     "spam": "Selling furniture (detská izba, posteľ, skrine, predám), property for sale, commercial ad, or gibberish.",
                 },
@@ -867,7 +909,11 @@ async def call_jev_classifier(
             },
             "parking": {
                 "type": "choice",
-                "instructions": "What parking arrangement is mentioned for this residential property?",
+                "instructions": (
+                    "What parking arrangement is mentioned for this residential property? "
+                    "Note: on spolubyvanie.sk, the generic site checkbox 'Popis bytu: ... | parkovanie/garáž' "
+                    "only means general/street parking near the building ('public_free'), NOT a dedicated private parking spot included in rent."
+                ),
                 "criteria": {
                     "dedicated_included": "Dedicated private parking spot or garage is included in the rent (vlastné/vyhradené parkovacie miesto v cene).",
                     "dedicated_paid": "Dedicated parking spot or garage available for an extra fee.",
@@ -974,6 +1020,8 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
     jev = jev or {}
 
     classification = jev.get("classification") or fb["classification"] or "offer"
+    if fb["classification"] == "short_term" and classification == "offer":
+        classification = "short_term"
 
     property_kind = jev.get("property_kind")
     jev_ros = jev.get("room_or_spot")
@@ -1212,6 +1260,8 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
     # Amenities list (merge regex amenities + parking)
     amenities = list(det["amenities"])
     parking = jev.get("parking") if jev.get("parking") not in (None, "unknown") else fb["parking"]
+    if det.get("spolu_parking_checkbox_only") and parking in ("dedicated_included", "garage"):
+        parking = "public_free"
     if parking == "garage" and "garage" not in amenities:
         amenities.append("garage")
     elif parking == "dedicated_included" and "parking_included" not in amenities:
