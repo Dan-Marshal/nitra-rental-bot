@@ -15,8 +15,8 @@ from bot.parsers.base import is_spam_listing
 
 def passes_filters(l: dict, f: dict) -> bool:
     """Checks if a listing matches a user's active filters."""
-    # 0. Skip demand, spam, and short-term/daily listings immediately (AI & local filtering)
-    if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"]:
+    # 0. Skip duplicates, demand, spam, and short-term/daily listings immediately (AI & local filtering)
+    if l.get("is_duplicate") == 1 or l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"]:
         return False
         
     if is_spam_listing(l.get("title", ""), l.get("description", "")):

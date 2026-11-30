@@ -538,8 +538,13 @@ async def update_user_language(db_path: str, user_id: int, language: str) -> Non
 
 
 async def get_latest_listings(db_path: str, limit: int = 100) -> list[dict]:
-    """Get the latest listings sorted by first_seen desc."""
-    sql = "SELECT * FROM listings ORDER BY first_seen DESC LIMIT $1"
+    """Get the latest unique, non-demand/non-spam listings sorted by first_seen desc."""
+    sql = """
+        SELECT * FROM listings
+        WHERE is_duplicate = 0 AND COALESCE(is_demanded, 0) = 0
+        ORDER BY first_seen DESC
+        LIMIT $1
+    """
     async with db_connection(db_path) as conn:
         rows = await conn.fetch(sql, limit)
         return to_dict_list(rows)
