@@ -11,7 +11,7 @@ An automated real estate intelligence pipeline, Telegram notification service, a
 The system scrapes listings from three major Slovak real estate portals (`Nehnuteľnosti.sk`, `Bazoš.sk`, `Spolubývanie.sk`), structures messy text via a **3-layer hybrid AI pipeline (Regex + JEV TypeSafe AI + Sanity Guardrails)**, eliminates cross-portal duplicates using **total monthly rent + 64-bit perceptual image hashing (`dHash`)**, and powers both real-time Telegram alerts and interactive market analytics.
 
 > 🌐 **Live Interactive Dashboard:** **[Nitra Rental Market Analytics](https://nitra-rental-analytics.mr-danij.workers.dev)** (EN / SK / UA)  
-> 📢 **Live Telegram Channel:** [@NitraPrenajom](https://t.me/NitraPrenajom)
+> 📢 **Live Telegram Channel (Web Preview):** [@NitraPrenajom](https://t.me/s/NitraPrenajom) *(no Telegram account required)*
 
 [![Nitra Rental Market Analytics Dashboard](docs/dashboard_preview.png)](https://nitra-rental-analytics.mr-danij.workers.dev)
 
