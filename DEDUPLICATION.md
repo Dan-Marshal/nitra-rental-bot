@@ -1,6 +1,6 @@
 # Real Estate Listing Deduplication Architecture 🧠🔍
 
-This document details the multi-portal duplicate detection engine powering **Nitra Rental Bot**: from the **Parse-First, Deduplicate-Second** pipeline and financial normalization (`total_monthly_price`) to 64-bit perceptual image hashing (`dHash`), the 8-rule guardrail veto matrix, positive heuristic matchers, and **JEV Top-15 Probabilistic Gray-Zone Verification**.
+This document details the multi-portal duplicate detection engine powering **Nitra Rental Bot**: from the **Parse-First, Deduplicate-Second** pipeline and financial normalization (`total_monthly_price`) to 64-bit perceptual image hashing (`dHash`), the 9-rule guardrail veto matrix, positive heuristic matchers, and **JEV Top-15 Probabilistic Gray-Zone Verification**.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart TD
 
 Core architectural principle: **Never mark a distinct property as a duplicate (*Zero False Merges*)**.
 
-Before evaluating positive text or photo rules, `compare_listings()` in [`bot/utils/dedup.py`](bot/utils/dedup.py) checks 8 physical and financial attributes. Any explicit contradiction immediately halts comparison with a `veto:*` verdict:
+Before evaluating positive text or photo rules, `compare_listings()` in [`bot/utils/dedup.py`](bot/utils/dedup.py) checks 9 physical and financial attributes. Any explicit contradiction immediately halts comparison with a `veto:*` verdict:
 
 | Veto Rule | Trigger Condition in Code | Special Handling / Exceptions | Prevented Error Example |
 |---|---|---|---|
@@ -103,7 +103,7 @@ flowchart LR
    * Applied to apartment portals (`Bazoš.sk` and `Nehnuteľnosti.sk`).
    * Computes a 64-bit difference hash (`compute_image_dhash`) on an $9 \times 8$ grayscale thumbnail grid.
    * If Hamming distance `image_hash_distance(h1, h2) <= 5` bits within a $\le 25\%$ price window, returns `True, 100.0, "same_image_hash"`.
-   * *Impact:* Catches cross-portal agency reposts even when the title and description are completely rewritten (**180 duplicates in the database matched with `image_hash`**).
+   * *Impact:* Catches cross-portal agency reposts even when the title and description are completely rewritten (**270 duplicates in the database matched with `image_hash`**).
 3. **Spolubývanie Room Match (`spolu:same_street_text`):**
    * Both listings on Spolubývanie + shared street or location tokens + identical `room_type` (`1L`/`2L`/`3L`) + price diff $\le 3.5\%$ + sanitized text similarity $\ge 75\%$.
 4. **Confirmed Street + Text (`same_street`):**
@@ -142,24 +142,24 @@ Effective feature extraction and fuzzy comparison rely on domain-specific normal
 2. **Slovak Street Declension Handling (`_street_pattern`):**
    * Feminine street adjectives ending in *-a/-á* dynamically compile into case endings `(?:á|a|ej|ou|u|ú)`, matching *Potravinárska* $\rightarrow$ *Potravinárskej*, *Štúrova* $\rightarrow$ *Štúrovej*.
 3. **Residential Project Aliases (`_STREET_ALIASES`):**
-   * Maps development names to canonical streets: *Dúhové bývanie* $\rightarrow$ *Potravinárska*, *ORBIS* $\rightarrow$ *Piaristická*, *Rezidencia Tabáň* $\rightarrow$ *Palánok*, *Zelené dvory* $\rightarrow$ *Hornostavská*, *Nová Nitra* $\rightarrow$ *Bratislavská*.
+   * Maps development names to canonical streets: *Dúhové bývanie* $\rightarrow$ *Potravinárska*, *ORBIS* $\rightarrow$ *Piaristická*, *Rezidencia Tabáň* $\rightarrow$ *Palánok*, *Zelené dvory* $\rightarrow$ *Hornostavská*, *Slnečná pláň* $\rightarrow$ *Na slnečnej pláni*.
 4. **Nitra District & OSM Geo-Mapping (`NEIGHBORHOOD_PATTERNS` & `nitra_streets.json`):**
-   * Matches all 13 official Nitra districts in locative/genitive cases (*na Chrenovej*, *v Čermáni*, *na Zobore*) and resolves 160+ streets to exact coordinates (`lat`, `lon`) and districts.
+   * Matches Nitra districts in locative/genitive cases (*na Chrenovej*, *v Čermáni*, *na Zobore*) and resolves **713 streets** from OpenStreetMap to exact coordinates (`lat`, `lon`) and districts.
 
 ---
 
 ## 📊 7. Production Database Verification & Metrics
 
-Current production PostgreSQL statistics across **856 total scraped listings**:
+Current production PostgreSQL statistics (snapshot: **December 2026**) across **1,055 total scraped listings**:
 
 | Metric | Production Value | Notes |
 |---|:---:|---|
-| **Total Scraped Listings** | **856** | Across `Bazoš.sk` (385), `Nehnuteľnosti.sk` (357), `Spolubývanie.sk` (114) |
-| **Detected Duplicates (`is_duplicate = 1`)** | **315 (36.8%)** | Squeezed via `dHash`, `total_monthly_price`, RapidFuzz & JEV Top-15 |
-| **Duplicates Matched with `image_hash`** | **180** | Cross-portal & reposted flats caught via 64-bit perceptual `dHash` |
-| **Demanded / Spam / Commercial Filtered** | **18** | Filtered via JEV `classification` & `property_kind` |
-| **Clean Unique Residential Offers** | **523** | Active deduplicated residential dataset |
-| **False Merges (False Positives)** | **0** | Protected by the 8-rule Stage 1 Guardrail Veto Matrix |
+| **Total Scraped Listings** | **1,055** | Across `Bazoš.sk` (489), `Nehnuteľnosti.sk` (435), `Spolubývanie.sk` (131) |
+| **Detected Duplicates (`is_duplicate = 1`)** | **411 (39.0%)** | Caught via `dHash`, `total_monthly_price`, RapidFuzz & JEV Top-15 |
+| **Duplicates Matched with `image_hash`** | **270** | Cross-portal & reposted flats caught via 64-bit perceptual `dHash` |
+| **Demanded / Spam / Short-Term / Commercial Filtered** | **21** | Filtered via JEV `classification` (`demand`/`spam`/`short_term`) & `property_kind` |
+| **Clean Unique Residential Offers** | **623** | Active deduplicated residential dataset |
+| **False Merges (False Positives)** | **0** | Protected by the 9-rule Stage 1 Guardrail Veto Matrix |
 
 ---
 
