@@ -23,17 +23,17 @@ All metrics below are computed directly from the production PostgreSQL database 
 
 ### 1. Rental Price Overview by Property Subtype
 
-| Subtype (`subtype`) | Active Offers ($n$) | Share of Supply | Base Rent (Median) | Total Rent incl. Utilities (Median) | Core Market `Q1 – Q3` (Total Rent) | Min – Max (Total Rent) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Shared Bed / Spot (`bed_in_room`)** | 67 | 10.8% | **150 €** | **150 €** | **145 – 228 €** | 100 – 400 € |
-| **Private Room (`room`)** | 22 | 3.5% | **285 €** | **285 €** | **244 – 300 €** | 140 – 400 € |
-| **Studio (`garsonka`)** | 55 | 8.8% | **450 €** | **450 €** | **430 – 480 €** | 300 – 550 € |
-| **1-Room Flat (`1_izb` / `1_5_izb`)** | 122 | 19.6% | **580 €** | **580 €** | **550 – 600 €** | 350 – 850 € |
-| **2-Room Flat (`2_izb`)** | 216 | 34.7% | **700 €** | **700 €** | **650 – 750 €** | 450 – 1 200 € |
-| **3-Room Flat (`3_izb`)** | 115 | 18.5% | **800 €** | **800 €** | **750 – 900 €** | 500 – 1 300 € |
-| **4-Room Flat (`4_izb`)** | 11 | 1.8% | **1 100 €** | **1 100 €** | **825 – 1 275 €** | 700 – 1 450 € |
-| **Other / Houses (`apartment_generic`)** | 15 | 2.4% | **800 €** | **800 €** | **725 – 905 €** | 620 – 1 150 € |
-| **Total / Market Summary** | **623** | **100.0%** | **630 €** | **650 €** | **520 – 750 €** | **100 – 1 450 €** |
+| Subtype (`subtype`) | Active Offers ($n$) | Share of Supply | Total Rent incl. Utilities (Median) | Core Market `Q1 – Q3` (Total Rent) | Min – Max (Total Rent) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Shared Bed / Spot (`bed_in_room`)** | 67 | 10.8% | **150 €** | **145 – 228 €** | 100 – 400 € |
+| **Private Room (`room`)** | 22 | 3.5% | **285 €** | **244 – 300 €** | 140 – 400 € |
+| **Studio (`garsonka`)** | 55 | 8.8% | **450 €** | **430 – 480 €** | 300 – 550 € |
+| **1-Room Flat (`1_izb` / `1_5_izb`)** | 122 | 19.6% | **580 €** | **550 – 600 €** | 350 – 850 € |
+| **2-Room Flat (`2_izb`)** | 216 | 34.7% | **700 €** | **650 – 750 €** | 450 – 1 200 € |
+| **3-Room Flat (`3_izb`)** | 115 | 18.5% | **800 €** | **750 – 900 €** | 500 – 1 300 € |
+| **4-Room Flat (`4_izb`)** | 11 | 1.8% | **1 100 €** | **825 – 1 275 €** | 700 – 1 450 € |
+| **Other / Houses (`apartment_generic`)** | 15 | 2.4% | **800 €** | **725 – 905 €** | 620 – 1 150 € |
+| **Total / Market Summary** | **623** | **100.0%** | **650 €** | **520 – 750 €** | **100 – 1 450 €** |
 
 ---
 
