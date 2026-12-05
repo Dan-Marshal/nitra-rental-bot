@@ -202,4 +202,5 @@ python -m bot.main
 
 ## 📄 Author
 
-Developed and maintained by **Danylo Hannotskyi** ([@Dan-Marshal](https://github.com/Dan-Marshal)).
+Developed and maintained by **Danylo Hannotskyi** ([@Dan-Marshal](https://github.com/Dan-Marshal)).  
+Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE).
