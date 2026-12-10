@@ -1194,6 +1194,7 @@ def merge_tags(det: dict, jev: dict | None, price: int, source: str = "") -> dic
         # (e.g. listed_price = 670, text says '550 € + 120 € energie')
         is_already_total = (
             diff_base in det["candidate_amounts"]
+            and diff_base != utilities_fee
             and diff_base >= 80
         ) or bool(
             re.search(
