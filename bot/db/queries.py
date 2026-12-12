@@ -2,6 +2,7 @@
 Database query helpers using asyncpg for PostgreSQL.
 """
 
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 import asyncpg
@@ -50,11 +51,13 @@ async def add_listing(db_path: str, listing: dict) -> bool:
         INSERT INTO listings
             (url, source, title, description, price, location,
              image_url, housing_type, girls_only, first_seen,
-             is_duplicate, duplicate_of, neighborhood, image_hash)
+             is_duplicate, duplicate_of, neighborhood, image_hash, images_json)
         VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb)
         ON CONFLICT (url) DO NOTHING
     """
+    images_list = listing.get("images")
+    images_payload = json.dumps(images_list) if isinstance(images_list, list) and images_list else None
     async with db_connection(db_path) as conn:
         status = await conn.execute(
             sql,
@@ -71,7 +74,8 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing.get("is_duplicate", 0),
             listing.get("duplicate_of", None),
             listing.get("neighborhood", None),
-            listing.get("image_hash", None)
+            listing.get("image_hash", None),
+            images_payload,
         )
         inserted = status == "INSERT 0 1"
 

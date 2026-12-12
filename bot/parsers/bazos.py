@@ -162,7 +162,8 @@ async def fetch_bazos(db_path: str = DB_PATH) -> list[dict]:
                     img_tag.decompose()
                 description = soup.get_text().strip()
 
-                # Fetch full description & full title from detail page for new listings
+                # Fetch full description, full title & photo gallery from detail page for new listings
+                images: list[str] = []
                 try:
                     await asyncio.sleep(1.0)
                     detail_resp, active_idx = await fetch_rss_with_failover(link, proxies, active_idx)
@@ -178,6 +179,25 @@ async def fetch_bazos(db_path: str = DB_PATH) -> list[dict]:
                             full_title = title_h1.get_text(strip=True)
                             if len(full_title) > len(title):
                                 title = full_title
+                        # Extract all full-res static gallery photos for this specific ad ID
+                        m_ad = re.search(r"/inzerat/(\d+)/", link)
+                        if m_ad:
+                            ad_id = m_ad.group(1)
+                            raw_imgs = re.findall(
+                                rf"https://www\.bazos\.sk/img/(\d+)/\d+/{ad_id}\.(?:jpg|jpeg|webp)",
+                                detail_resp.text,
+                            )
+                            seen_nums = set()
+                            ordered = []
+                            for num_s in raw_imgs:
+                                if num_s not in seen_nums:
+                                    seen_nums.add(num_s)
+                                    ordered.append(int(num_s))
+                            ordered.sort()
+                            folder = ad_id[-3:]
+                            images = [f"https://www.bazos.sk/img/{n}/{folder}/{ad_id}.jpg" for n in ordered[:12]]
+                            if images and not image_url:
+                                image_url = images[0]
                 except Exception as detail_err:
                     logger.debug(f"Could not fetch Bazoš detail page for {link}: {detail_err}")
 
@@ -212,6 +232,7 @@ async def fetch_bazos(db_path: str = DB_PATH) -> list[dict]:
                     'price': price,
                     'location': location,
                     'image_url': image_url,
+                    'images': images,
                     'housing_type': housing_type,
                     'girls_only': girls_only,
                     'first_seen': datetime.now(timezone.utc).isoformat()

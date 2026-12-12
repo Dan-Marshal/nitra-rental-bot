@@ -1,4 +1,5 @@
 import re
+import html
 import json
 import httpx
 import logging
@@ -135,14 +136,31 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     filtered_imgs = [src for src in img_srcs if "unitedclassifieds.sk" in src or "nehnutelnosti.sk" in src]
                     image = filtered_imgs[0] if filtered_imgs else ""
                     
-                    # 5. Fetch full description and verify canonical price from detailed page
+                    # 5. Fetch full description, photo gallery, and verify canonical price from detailed page
                     description = ""
                     detailed_desc = ""
+                    images: list[str] = []
                     for detail_attempt in range(2):
                         try:
                             await asyncio.sleep(0.4)
                             detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
                             if detail_response.status_code == 200:
+                                # Extract static gallery photos (exclude "Podobné v blízkosti" recommended ads)
+                                main_html = detail_response.text.split("Podobné v blízkosti")[0].replace("\\u0026", "&")
+                                raw_gallery = re.findall(
+                                    r'https://img\.unitedclassifieds\.sk/foto/[^"\\\'\s<>]+?e=0',
+                                    main_html,
+                                )
+                                by_pid: dict[str, str] = {}
+                                for u in raw_gallery:
+                                    cu = html.unescape(u)
+                                    m_pid = re.search(r'/foto/([^/]+)/([^?]+)', cu)
+                                    if m_pid and m_pid.group(2) not in by_pid:
+                                        by_pid[m_pid.group(2)] = cu
+                                if by_pid:
+                                    images = list(by_pid.values())[:12]
+                                    if not image:
+                                        image = images[0]
                                 # A. Check if detailed page has canonical price (from Next.js state or meta tag)
                                 m_det_p = (
                                     re.search(r'\\"price\\":\s*\\"(\d{1,2}[. \t\xa0]\d{3}|\d{2,4})\s*€', detail_response.text)
@@ -250,6 +268,7 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                         'price': price,
                         'location': location,
                         'image_url': image,
+                        'images': images,
                         'housing_type': housing_type,
                         'girls_only': girls_only,
                         'first_seen': datetime.now(timezone.utc).isoformat()
