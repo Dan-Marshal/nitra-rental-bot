@@ -7,7 +7,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, BAZOS_PROXY, DB_PATH
-from bot.parsers.base import detect_housing_type, is_excluded, is_girls_only, is_demand_listing
+from bot.parsers.base import detect_housing_type, is_listing_excluded, is_girls_only, is_demand_listing
 from bot.db import queries as db_queries
 import html
 
@@ -185,9 +185,9 @@ async def fetch_bazos(db_path: str = DB_PATH) -> list[dict]:
 
                 location = "Nitra"
 
-                # 6. Exclusions check
+                # 6. Exclusions check (title+location only)
                 combined_text = f"{title} {description} {location}"
-                if is_excluded(combined_text, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
+                if is_listing_excluded(title, location, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
                     continue
 
                 # Exclusion: parking / garage in title

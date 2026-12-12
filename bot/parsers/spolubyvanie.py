@@ -5,7 +5,7 @@ import asyncio
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS
-from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents, is_older_than_days, is_demand_listing
+from bot.parsers.base import parse_price, detect_housing_type, is_listing_excluded, is_girls_only, strip_accents, is_older_than_days, is_demand_listing
 
 logger = logging.getLogger(__name__)
 
@@ -150,8 +150,8 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                 if is_demand_listing(title, description):
                     continue
                 
-                # Apply Exclusions
-                if is_excluded(combined_text, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
+                # Apply Exclusions (title+location only)
+                if is_listing_excluded(title, location, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
                     continue
 
                 # Exclude parking/garage in title

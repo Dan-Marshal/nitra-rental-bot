@@ -6,7 +6,7 @@ import asyncio
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from bot.config import HEADERS, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS, GIRLS_KEYWORDS, DB_PATH
-from bot.parsers.base import parse_price, detect_housing_type, is_excluded, is_girls_only, strip_accents
+from bot.parsers.base import parse_price, detect_housing_type, is_listing_excluded, is_girls_only, strip_accents
 from bot.db import queries
 
 logger = logging.getLogger(__name__)
@@ -218,9 +218,9 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     if len(description) > 3000:
                         description = description[:3000] + "..."
                         
-                    # Apply Exclusions
+                    # Apply Exclusions (title+location only, avoids false positives on nearby amenities in descriptions)
                     combined_text = f"{title} {description} {location}"
-                    if is_excluded(combined_text, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
+                    if is_listing_excluded(title, location, EXCLUDE_LOCATIONS, EXCLUDE_KEYWORDS):
                         continue
                     
                     # Exclude parking / rented / reserved from Title

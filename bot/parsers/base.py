@@ -94,6 +94,39 @@ def is_excluded(text: str, exclude_locations: list[str], exclude_keywords: list[
             
     return False
 
+
+_RESIDENTIAL_TITLE_TOKENS = (
+    "byt", "izb", "garson", "garzon", "mezonet", "apartm", "spolubyv", "lozko", "miesto"
+)
+
+
+def is_listing_excluded(
+    title: str,
+    location: str,
+    exclude_locations: list[str],
+    exclude_keywords: list[str],
+) -> bool:
+    """Checks excluded locations on title+location and commercial keywords on title only.
+
+    Avoids false positives where residential descriptions mention nearby amenities
+    ("reštaurácie", "kaviarne", "obchodné centrum") or "realitná kancelária".
+    """
+    norm_title = strip_accents(title or "").lower()
+    norm_header = strip_accents(f"{title or ''} {location or ''}").lower()
+
+    for loc in exclude_locations:
+        if strip_accents(loc).lower() in norm_header:
+            return True
+
+    # If the title explicitly names residential housing, do not reject on words like "budov"
+    # (e.g. "2-izbový byt v historickej budove"). Genuine commercial listings are still caught by AI.
+    if not any(tok in norm_title for tok in _RESIDENTIAL_TITLE_TOKENS):
+        for kw in exclude_keywords:
+            if strip_accents(kw).lower() in norm_title:
+                return True
+
+    return False
+
 def is_girls_only(text: str, girls_keywords: list[str]) -> tuple[bool, str]:
     """Checks if the listing specifies 'girls only'."""
     norm_text = strip_accents(text).lower()
