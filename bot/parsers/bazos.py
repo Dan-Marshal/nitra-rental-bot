@@ -2,6 +2,7 @@ import re
 import httpx
 import logging
 import asyncio
+import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
@@ -31,19 +32,23 @@ async def fetch_rss_with_failover(url: str, proxies: list[str], start_idx: int) 
 
     for attempt in range(max_attempts):
         proxy = candidates[idx % len(candidates)]
-        proxy_name = proxy.split("@")[-1] if proxy else "direct"
+        is_relay = bool(proxy and ("?url=" in proxy or "&url=" in proxy))
+        proxy_name = (proxy.split("//")[-1].split("/")[0] if is_relay else proxy.split("@")[-1]) if proxy else "direct"
         
         client_kwargs = {
             "timeout": 20.0,
             "follow_redirects": True,
             "headers": HEADERS,
         }
-        if proxy:
+        request_url = url
+        if is_relay:
+            request_url = f"{proxy}{urllib.parse.quote(url, safe='')}"
+        elif proxy:
             client_kwargs["proxy"] = proxy
 
         try:
             async with httpx.AsyncClient(**client_kwargs) as client:
-                resp = await client.get(url)
+                resp = await client.get(request_url)
 
                 if resp.status_code in (403, 429):
                     logger.warning(
