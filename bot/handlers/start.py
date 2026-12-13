@@ -3,7 +3,7 @@ import time
 import html
 from datetime import datetime, timezone
 from aiogram import Router, F
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandStart, CommandObject
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 from bot.config import DB_PATH
 from bot.db import queries
@@ -39,20 +39,103 @@ def get_main_keyboard(lang: str) -> ReplyKeyboardMarkup:
     return kb
 
 
+_DM_TYPE_MAP = {
+    "r": "room",
+    "h": "shared",
+    "s": "studio",
+    "a": "apartment",
+}
+
+
+def parse_dommap_payload(args: str) -> dict | None:
+    """Parse compact Dommap deep-link payload like `dm_p0-700_ta_gm_luk`."""
+    if not args or not args.startswith("dm_"):
+        return None
+
+    parsed: dict = {}
+    for token in args.split("_")[1:]:
+        if not token:
+            continue
+        if token.startswith("p") and "-" in token[1:]:
+            try:
+                lo_s, hi_s = token[1:].split("-", 1)
+                lo = max(0, min(5000, int(lo_s))) if lo_s else 0
+                hi = max(lo, min(5000, int(hi_s))) if hi_s else 3000
+                parsed["price_min"] = lo
+                parsed["price_max"] = hi
+            except ValueError:
+                pass
+        elif token == "tall":
+            parsed["housing_type"] = None
+        elif token.startswith("t") and len(token) > 1:
+            types = []
+            for ch in token[1:]:
+                mapped = _DM_TYPE_MAP.get(ch)
+                if mapped and mapped not in types:
+                    types.append(mapped)
+            parsed["housing_type"] = ",".join(types) if types else None
+        elif token == "gm":
+            parsed["gender_filter"] = "male"
+        elif token == "gf":
+            parsed["gender_filter"] = "female"
+        elif token == "ga":
+            parsed["gender_filter"] = "any"
+        elif token in ("luk", "lsk", "lru"):
+            parsed["language"] = token[1:]
+
+    return parsed if parsed else None
+
+
 @router.message(CommandStart())
-@router.message(Command("help"))
-async def cmd_start(message: Message):
+async def cmd_start(message: Message, command: CommandObject):
     user_id = message.from_user.id
     username = message.from_user.username
     first_name = message.from_user.first_name
-    
-    # Register user in DB (default language is 'ru')
+
+    # Register user in DB
     await queries.get_or_create_user(DB_PATH, user_id, username, first_name)
-    
+
+    dm = parse_dommap_payload((command.args or "").strip())
+    if dm:
+        if dm.get("language") in ("uk", "sk", "ru"):
+            await queries.update_user_language(DB_PATH, user_id, dm["language"])
+        if "price_min" in dm:
+            await queries.update_user_filter(DB_PATH, user_id, "price_min", dm["price_min"])
+        if "price_max" in dm:
+            await queries.update_user_filter(DB_PATH, user_id, "price_max", dm["price_max"])
+        if "housing_type" in dm:
+            await queries.update_user_filter(DB_PATH, user_id, "housing_type", dm["housing_type"])
+        if "gender_filter" in dm:
+            await queries.update_user_filter(DB_PATH, user_id, "gender_filter", dm["gender_filter"])
+
+        lang = await get_lang(user_id)
+        confirm_text = {
+            "uk": "✅ <b>Фільтри з Dommap застосовано!</b>\n\nТепер бот знає, яке житло ви шукаєте. Перевірте налаштування нижче — коли з’явиться відповідний варіант, ви отримаєте сповіщення першими.",
+            "sk": "✅ <b>Filtre z Dommap boli uložené!</b>\n\nBot teraz pozná vaše kritériá. Skontrolujte nastavenia nižšie — keď pribudne vhodná ponuka, dostanete okamžité upozornenie.",
+            "ru": "✅ <b>Фильтры с Dommap применены!</b>\n\nТеперь бот знает, какое жильё вы ищете. Проверьте настройки ниже — как только появится подходящий вариант, вы получите уведомление первым.",
+        }.get(lang, "✅ <b>Фильтры с Dommap применены!</b>")
+
+        await message.answer(confirm_text, reply_markup=get_main_keyboard(lang), parse_mode="HTML")
+        from bot.handlers.filters import send_filters_menu
+        await send_filters_menu(message, user_id)
+        return
+
     lang = await get_lang(user_id)
     await message.answer(
-        LOCALES[lang]["welcome"], 
-        reply_markup=get_main_keyboard(lang), 
+        LOCALES[lang]["welcome"],
+        reply_markup=get_main_keyboard(lang),
+        parse_mode="HTML"
+    )
+
+
+@router.message(Command("help"))
+async def cmd_help(message: Message):
+    user_id = message.from_user.id
+    await queries.get_or_create_user(DB_PATH, user_id, message.from_user.username, message.from_user.first_name)
+    lang = await get_lang(user_id)
+    await message.answer(
+        LOCALES[lang]["welcome"],
+        reply_markup=get_main_keyboard(lang),
         parse_mode="HTML"
     )
 
