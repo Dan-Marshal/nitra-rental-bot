@@ -378,6 +378,18 @@ async def main():
         coalesce=True
     )
 
+    # Job 4: Push fresh public listings snapshot to Dommap Cloudflare KV every 20 minutes
+    from bot.utils.dommap_sync import sync_dommap_snapshot
+    scheduler.add_job(
+        sync_dommap_snapshot,
+        "interval",
+        minutes=20,
+        args=[config.DB_PATH],
+        id="sync_dommap_snapshot_job",
+        max_instances=1,
+        coalesce=True
+    )
+
     logger.info("Starting scheduler...")
     scheduler.start()
 

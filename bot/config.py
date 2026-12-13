@@ -21,6 +21,8 @@ DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
 TYPESAFE_API_KEY: str = os.getenv("TYPESAFE_API_KEY", "")
 JEV_MODEL: str = os.getenv("JEV_MODEL", "jev-latest")
 BAZOS_PROXY: str = os.getenv("BAZOS_PROXY", "")
+DOMMAP_SYNC_URL: str = os.getenv("DOMMAP_SYNC_URL", "")
+DOMMAP_SYNC_SECRET: str = os.getenv("DOMMAP_SYNC_SECRET", "")
 
 
 
