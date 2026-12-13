@@ -44,6 +44,9 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS neighborhood TEXT DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_hash TEXT DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS images_json JSONB DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS active_url TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS expired_at TIMESTAMPTZ DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS tags_json JSONB DEFAULT NULL")
         await conn.execute("""
             DO $$
