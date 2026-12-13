@@ -76,7 +76,46 @@ def _build_geo_lookup(streets_data: dict):
     return borough_norm, street_strict, street_exact, street_short
 
 
-def _geocode(street, neighborhood, location, borough_norm, street_strict, street_exact, street_short):
+SUBURB_COORDS: list[tuple[tuple[str, ...], str, float, float]] = [
+    (("luzianky", "luziankach"), "Lužianky", 48.3389, 18.0211),
+    (("ivanka pri nitre", "ivanke pri nitre"), "Ivanka pri Nitre", 48.2428, 18.1119),
+    (("velky lapas", "maly lapas", "lapas"), "Lapáš", 48.2889, 18.1806),
+    (("cabaj capor", "cabaj-capor", "cabaj"), "Cabaj-Čápor", 48.2489, 18.0278),
+    (("zbehy", "zbehoch"), "Zbehy", 48.3667, 18.0267),
+    (("stitare", "stitaroch"), "Štitáre", 48.3522, 18.1586),
+    (("nitrianske hrnciarovce", "hrnciarovce", "hrnciarovciach"), "Nitrianske Hrnčiarovce", 48.3303, 18.1464),
+    (("jelsovce", "jelsovciach"), "Jelšovce", 48.3964, 18.0558),
+    (("mojmirovce", "mojmirovciach"), "Mojmírovce", 48.2089, 18.0589),
+    (("pohranice", "pohraniciach"), "Pohranice", 48.3311, 18.1753),
+    (("cakajovce",), "Čakajovce", 48.3728, 18.0378),
+    (("lehota", "lehote"), "Lehota", 48.3089, 17.9917),
+    (("golianovo", "golianove"), "Golianovo", 48.2683, 18.1897),
+    (("velke zaluzie", "zaluzie"), "Veľké Zálužie", 48.2994, 17.9439),
+    (("branc", "branci"), "Branč", 48.2189, 18.1333),
+    (("jarok", "jarku"), "Jarok", 48.2739, 17.9689),
+    (("cechynce", "cechynciach"), "Čechynce", 48.2572, 18.1656),
+    (("vrable", "vrabloch"), "Vráble", 48.2439, 18.3086),
+    (("zlate moravce",), "Zlaté Moravce", 48.3856, 18.4006),
+    (("sala", "sali"), "Šaľa", 48.1514, 17.8758),
+]
+
+LANDMARK_TO_BOROUGH: list[tuple[tuple[str, ...], str]] = [
+    (("chrenova", "chrenovej", "chrenovu", "oc centro", "centro nitra", "n-centro", "n centro", "oc max", "max nitra", "agrokomplex", "vystavisk", "polnohospodarsk", "spu"), "chrenova"),
+    (("klokocina", "klokocine", "klokocinu", "poliklinika klokocina", "kaufland klokocina"), "klokocina"),
+    (("pod zoborom", "na zobore", "zoborska", "zobor"), "zobor"),
+    (("stare mesto", "starom meste", "v centre", "absolutnom centre", "centrum nitry", "priamym centrom", "oc mlyny", "pri mlynoch", "galerii mlyny", "mlyny", "pesia zona", "pesej zone", "taban", "parovce", "ukf"), "stare mesto"),
+    (("cerman", "cermani"), "cerman"),
+    (("na dieloch", "sidlisko diely", "diely"), "diely"),
+    (("mlynarce", "mlynarciach"), "mlynarce"),
+    (("parovske haje", "parovskych hajoch"), "parovske haje"),
+    (("na kynku", "kynek"), "kynek"),
+    (("dolne krskany", "horne krskany", "krskany", "krskanoch"), "krskany"),
+    (("drazovce", "drazovciach"), "drazovce"),
+    (("janikovce", "janikovciach"), "janikovce"),
+]
+
+
+def _geocode(street, neighborhood, location, borough_norm, street_strict, street_exact, street_short, title="", description=""):
     for cand in (street, location):
         sn = _normalize_strict(cand or "")
         if sn and sn in street_strict:
@@ -96,6 +135,12 @@ def _geocode(street, neighborhood, location, borough_norm, street_strict, street
             if len(sk) >= 5 and sk in n:
                 name, nb, lat, lon = rec
                 return lat, lon, "street", name, nb
+    # Suburb check in location / neighborhood / title
+    loc_text = _normalize_text(f"{location or ''} {neighborhood or ''} {title or ''}")
+    for keys, sname, slat, slon in SUBURB_COORDS:
+        for k in keys:
+            if re.search(rf"\b{re.escape(k)}\b", loc_text):
+                return slat, slon, "district", None, sname
     for cand in (neighborhood, location):
         n = _normalize_text(cand or "")
         if not n:
@@ -107,6 +152,20 @@ def _geocode(street, neighborhood, location, borough_norm, street_strict, street
             if len(bk) >= 4 and bk in n:
                 bname, lat, lon = rec
                 return float(lat), float(lon), "district", None, bname
+    # Landmark & district inference from title + description
+    full_text = _normalize_text(f"{title or ''} {(description or '')[:700]}")
+    if full_text:
+        for keys, sname, slat, slon in SUBURB_COORDS:
+            for k in keys:
+                if len(k) >= 5 and re.search(rf"\b{re.escape(k)}\b", full_text):
+                    return slat, slon, "district", None, sname
+        for keys, bkey in LANDMARK_TO_BOROUGH:
+            if bkey not in borough_norm:
+                continue
+            for k in keys:
+                if re.search(rf"\b{re.escape(k)}\b", full_text):
+                    bname, lat, lon = borough_norm[bkey]
+                    return float(lat), float(lon), "district", None, bname
     return NITRA_CENTER[0], NITRA_CENTER[1], "city", None, neighborhood or "Nitra"
 
 
@@ -239,7 +298,8 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
 
         lat, lon, precision, matched_street, matched_nb = _geocode(
             r["street"], r["neighborhood"], r["location"],
-            borough_norm, street_strict, street_exact, street_short
+            borough_norm, street_strict, street_exact, street_short,
+            title=r["title"] or "", description=r["description"] or "",
         )
 
         coord_key = (round(lat, 5), round(lon, 5))
@@ -253,7 +313,8 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
             lon = round(lon + (radius * 1.45) * math.sin(angle), 6)
 
         subtype = _infer_subtype(r)
-        neighborhood = r["neighborhood"] or matched_nb or "Nitra"
+        raw_nb = (r["neighborhood"] or "").strip()
+        neighborhood = matched_nb if (matched_nb and (not raw_nb or raw_nb.lower() == "nitra")) else (raw_nb or matched_nb or "Nitra")
         street_display = r["street"] or matched_street or ""
         area = int(r["area_m2"]) if r["area_m2"] and 6 <= int(r["area_m2"]) <= 400 else None
         price_per_m2 = round(total_price / area, 1) if area else None
