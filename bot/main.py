@@ -367,6 +367,17 @@ async def main():
         coalesce=True
     )
 
+    # Job 3: Daily cluster liveness check & Time-to-Rent (days_on_market) tracking
+    scheduler.add_job(
+        jobs.check_listings_liveness,
+        "interval",
+        hours=24,
+        args=[config.DB_PATH],
+        id="check_listings_liveness_job",
+        max_instances=1,
+        coalesce=True
+    )
+
     logger.info("Starting scheduler...")
     scheduler.start()
 

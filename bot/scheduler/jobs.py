@@ -338,3 +338,151 @@ async def forward_to_subscribers(bot: Bot, db_path: str):
         except Exception as u_err:
             logger.error(f"Error running dispatcher loop for user {user_id}: {u_err}")
             continue
+
+
+async def check_listings_liveness(db_path: str) -> None:
+    """Daily job: verifies whether active listing clusters (<=60d) are still live.
+
+    Checks newest repost URLs first so `active_url` always points to the freshest live listing.
+    Computes `days_on_market` ONLY when `last_alive_at` was previously recorded (<=24h precision),
+    keeping historical backfilled expirations uncontaminated for Time-to-Rent analysis.
+    """
+    import httpx
+    from bot.config import HEADERS
+    from bot.parsers.bazos import get_bazos_proxies, fetch_rss_with_failover
+
+    logger.info("Starting daily cluster liveness & Time-to-Rent check...")
+    proxies = get_bazos_proxies()
+
+    async with queries.db_connection(db_path) as conn:
+        roots = await conn.fetch(
+            """
+            SELECT l.id, l.source, l.url, l.last_alive_at
+            FROM listings l
+            WHERE COALESCE(l.is_duplicate, 0) = 0
+              AND COALESCE(l.is_demanded, 0) = 0
+              AND COALESCE(l.is_active, TRUE) = TRUE
+              AND GREATEST(
+                    l.first_seen::timestamptz,
+                    COALESCE(l.last_seen, l.first_seen::timestamptz),
+                    COALESCE((SELECT MAX(d.first_seen::timestamptz) FROM listings d WHERE d.duplicate_of = l.id), l.first_seen::timestamptz)
+                  ) >= NOW() - INTERVAL '60 days'
+            ORDER BY l.id DESC
+            """
+        )
+        dups = await conn.fetch(
+            """
+            SELECT duplicate_of, source, url
+            FROM listings
+            WHERE COALESCE(is_duplicate, 0) = 1
+              AND duplicate_of IS NOT NULL
+            ORDER BY first_seen::timestamptz DESC
+            """
+        )
+
+    dups_by_root: dict[int, list[tuple[str, str]]] = {}
+    for d in dups:
+        dups_by_root.setdefault(d["duplicate_of"], []).append((d["source"], d["url"]))
+
+    sem = asyncio.Semaphore(5)
+    alive_cnt = 0
+    expired_cnt = 0
+    err_cnt = 0
+
+    async def is_url_live(client: httpx.AsyncClient, src: str, url: str) -> bool | None:
+        try:
+            if src == "bazos":
+                resp, _ = await fetch_rss_with_failover(url, proxies, 0)
+                if resp is None:
+                    return None
+                if resp.status_code >= 400:
+                    return False
+                return "popisdetail" in resp.text.lower()
+            resp = await client.get(url)
+            if resp.status_code >= 400:
+                return False
+            low = resp.text.lower()
+            if src == "nehnutelnosti":
+                if "/vysledky/" in str(resp.url) or "/detail/" not in str(resp.url):
+                    return False
+                if any(k in low for k in (
+                    "inzerát už nie je aktuálny", "inzerat uz nie je aktualny",
+                    "tento inzerát bol vymazaný", "inzerát neexistuje", "ponuka už nie je aktuálna"
+                )):
+                    return False
+                return True
+            if src == "spolubyvanie":
+                return "detail_n_popis" in low
+            return False
+        except Exception:
+            return None
+
+    updates: list[tuple[int, bool, str | None]] = []
+
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True, headers=HEADERS) as client:
+        async def check_cluster(r):
+            nonlocal alive_cnt, expired_cnt, err_cnt
+            lid = r["id"]
+            cands = list(dups_by_root.get(lid, []))[:3] + [(r["source"], r["url"])]
+            seen = set()
+            unique_cands = []
+            for src, u in cands:
+                if u not in seen:
+                    seen.add(u)
+                    unique_cands.append((src, u))
+
+            async with sem:
+                any_err = False
+                for src, u in unique_cands:
+                    res = await is_url_live(client, src, u)
+                    if res is True:
+                        alive_cnt += 1
+                        updates.append((lid, True, u))
+                        return
+                    if res is None:
+                        any_err = True
+                if any_err:
+                    err_cnt += 1
+                    return
+                expired_cnt += 1
+                updates.append((lid, False, None))
+
+        await asyncio.gather(*(check_cluster(r) for r in roots))
+
+    async with queries.db_connection(db_path) as conn:
+        for lid, is_act, live_url in updates:
+            if is_act:
+                await conn.execute(
+                    """
+                    UPDATE listings
+                    SET is_active = TRUE,
+                        active_url = $1,
+                        last_alive_at = NOW(),
+                        checked_at = NOW(),
+                        expired_at = NULL
+                    WHERE id = $2
+                    """,
+                    live_url,
+                    lid,
+                )
+            else:
+                await conn.execute(
+                    """
+                    UPDATE listings
+                    SET is_active = FALSE,
+                        expired_at = COALESCE(expired_at, NOW()),
+                        checked_at = NOW(),
+                        days_on_market = CASE
+                            WHEN last_alive_at IS NOT NULL THEN
+                                GREATEST(0.5, ROUND((EXTRACT(EPOCH FROM (NOW() - first_seen::timestamptz)) / 86400.0)::numeric, 1))
+                            ELSE days_on_market
+                        END
+                    WHERE id = $1
+                    """,
+                    lid,
+                )
+
+    logger.info(
+        "Liveness check complete: %d alive, %d newly expired, %d network errors (checked %d clusters).",
+        alive_cnt, expired_cnt, err_cnt, len(roots)
+    )

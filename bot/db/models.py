@@ -46,7 +46,10 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS images_json JSONB DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS active_url TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS last_alive_at TIMESTAMPTZ DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS checked_at TIMESTAMPTZ DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS expired_at TIMESTAMPTZ DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS days_on_market NUMERIC(6,1) DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS tags_json JSONB DEFAULT NULL")
         await conn.execute("""
             DO $$
@@ -131,6 +134,7 @@ async def init_db(db_path: str):
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_tags_gin ON listings USING gin (tags_json)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_subtype ON listings(subtype)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_neighborhood ON listings(neighborhood)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_active ON listings(is_active, last_alive_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")
 

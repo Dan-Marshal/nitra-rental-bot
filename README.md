@@ -200,6 +200,16 @@ python -m bot.main
 
 ---
 
+## ⏱️ Time-to-Rent & Liveness Tracking (Data Lineage)
+
+Starting **2026-12-13**, the pipeline runs a daily cluster liveness job (`check_listings_liveness`, every 24h) across all active listings from the last 60 days:
+
+- **Active URL resolution (`active_url`):** Checks each listing cluster from newest repost to original so users are never routed to deleted older reposts.
+- **Clean Time-to-Rent (`days_on_market`):** Tracks `last_alive_at`, `checked_at`, and `expired_at`. `days_on_market` (`expired_at - first_seen`, in days) is computed **only** when a listing had a previously confirmed `last_alive_at` (≤ 24h removal precision).
+- **Historical cutoff note:** Listings marked inactive during the initial 2026-12-13 backfill intentionally leave `days_on_market = NULL` (right/interval-censored) so future survival / Time-to-Rent models are trained exclusively on clean post-**2026-12-13** observations.
+
+---
+
 ## 📄 Author
 
 Developed and maintained by **Danylo Hannotskyi** ([@Dan-Marshal](https://github.com/Dan-Marshal)).  
