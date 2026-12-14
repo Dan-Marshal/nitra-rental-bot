@@ -346,8 +346,11 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
         if min_dp and min_dp < total_price and 20 <= (total_price - int(min_dp)) <= total_price * 0.4:
             price_cut = total_price - int(min_dp)
             total_price = int(min_dp)
+            if base_price > total_price:
+                base_price = total_price
         elif max_dp and int(max_dp) > total_price and 20 <= (int(max_dp) - total_price) <= int(max_dp) * 0.4:
             price_cut = int(max_dp) - total_price
+        price_per_m2 = round(total_price / area, 1) if area else None
 
         full_desc_low = (r["description"] or "").lower()
         no_commission = any(k in full_desc_low for k in (
