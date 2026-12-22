@@ -22,6 +22,12 @@ def passes_filters(l: dict, f: dict) -> bool:
     if is_spam_listing(l.get("title", ""), l.get("description", "")):
         return False
 
+    # 0b. City filter (defaults to nitra)
+    listing_city = (l.get("city") or "nitra").strip().lower()
+    user_city = (f.get("city") or "nitra").strip().lower()
+    if user_city != "all" and listing_city != user_city:
+        return False
+
     price = l.get("price", 0)
     
     # 1. Price check
@@ -73,22 +79,23 @@ def passes_filters(l: dict, f: dict) -> bool:
 
 _scraper_lock = asyncio.Lock()
 
-async def fetch_all_sources(db_path: str, bot: Bot = None):
-    """Orchestrator job: fetches all listings, inserts new ones, then forwards to users."""
+async def fetch_all_sources(db_path: str, bot: Bot = None, city: str = "nitra"):
+    """Orchestrator job: fetches all listings for a city, inserts new ones, then forwards to users."""
+    city_slug = (city or "nitra").strip().lower()
     if _scraper_lock.locked():
-        logger.info("Scraper job is already running, skipping concurrent execution.")
+        logger.info(f"Scraper job is already running, skipping concurrent execution for [{city_slug}].")
         return
 
     async with _scraper_lock:
-        logger.info("Starting scraper job for all sources...")
+        logger.info(f"Starting scraper job for city=[{city_slug}]...")
         
         import gc
         all_listings = []
         
         parsers = [
-            ("Bazos", lambda: fetch_bazos(db_path)),
-            ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path)),
-            ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path))
+            ("Bazos", lambda: fetch_bazos(db_path, city=city_slug)),
+            ("Spolubyvanie", lambda: fetch_spolubyvanie(db_path, city=city_slug)),
+            ("Nehnutelnosti", lambda: fetch_nehnutelnosti(db_path, city=city_slug))
         ]
         
         for source_name, parser_fn in parsers:
@@ -109,11 +116,18 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
             if await queries.listing_exists(db_path, l.get("url", "")):
                 continue
 
+            # Ensure city tag is attached
+            l["city"] = city_slug
+
             # Detect neighborhood early for storage and analytics
-            l["neighborhood"] = detect_neighborhood(
-                l.get("title", ""),
-                l.get("description", ""),
-                l.get("location", "")
+            l["neighborhood"] = (
+                detect_neighborhood(
+                    l.get("title", ""),
+                    l.get("description", ""),
+                    l.get("location", ""),
+                )
+                if city_slug == "nitra"
+                else None
             )
 
             # Compute image_hash for flats (Bazos / Nehnutelnosti) if photo is present
@@ -166,6 +180,7 @@ async def fetch_all_sources(db_path: str, bot: Bot = None):
                 subtype=l.get("subtype"),
                 area_m2=l.get("area_m2"),
                 floor=l.get("floor"),
+                city=city_slug,
             )
 
             if is_dup:
@@ -216,7 +231,12 @@ async def publish_to_channel(bot: Bot, db_path: str, channel_id: str, delay_minu
     logger.info(f"Found {len(unpublished)} listings to publish to channel.")
     
     for l in unpublished:
-        # 0. Skip demand, spam, and short-term/daily listings
+        # 0. Keep Nitra channel focused on Nitra listings only
+        if (l.get("city") or "nitra").strip().lower() != "nitra":
+            await queries.mark_published(db_path, l["id"])
+            continue
+
+        # 0b. Skip demand, spam, and short-term/daily listings
         if l.get("is_demanded") == 1 or l.get("classification") in ["demand", "spam", "short_term"] or is_spam_listing(l.get("title", ""), l.get("description", "")):
             await queries.mark_published(db_path, l["id"])
             logger.info(f"Listing ID {l['id']} classified as demand/spam/short_term. Marked published and skipped.")

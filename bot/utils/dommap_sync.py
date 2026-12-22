@@ -19,6 +19,67 @@ logger = logging.getLogger(__name__)
 STREETS_JSON_PATH = Path(__file__).resolve().parent / "nitra_streets.json"
 NITRA_CENTER = (48.3095, 18.0865)
 
+CITY_GEO_CONFIG = {
+    "nitra": {
+        "streets_path": Path(__file__).resolve().parent / "nitra_streets.json",
+        "center": (48.3095, 18.0865),
+        "label": "Nitra",
+        "require_published": True,
+        "max_age_days": None,
+        "default_boroughs": {},
+    },
+    "bratislava": {
+        "streets_path": Path(__file__).resolve().parent / "bratislava_streets.json",
+        "center": (48.1486, 17.1077),
+        "label": "Bratislava",
+        "require_published": False,
+        "max_age_days": 60,
+        "default_boroughs": {
+            "Staré Mesto": {"lat": 48.1486, "lon": 17.1077},
+            "Ružinov": {"lat": 48.1518, "lon": 17.1636},
+            "Nové Mesto": {"lat": 48.1744, "lon": 17.1292},
+            "Petržalka": {"lat": 48.1167, "lon": 17.1067},
+            "Karlova Ves": {"lat": 48.1583, "lon": 17.0558},
+            "Dúbravka": {"lat": 48.1872, "lon": 17.0372},
+            "Rača": {"lat": 48.2108, "lon": 17.1528},
+            "Vrakuňa": {"lat": 48.1422, "lon": 17.2094},
+            "Podunajské Biskupice": {"lat": 48.1292, "lon": 17.2117},
+            "Lamač": {"lat": 48.1917, "lon": 17.0550},
+            "Devínska Nová Ves": {"lat": 48.2097, "lon": 16.9789},
+            "Vajnory": {"lat": 48.2067, "lon": 17.2067},
+            "Záhorská Bystrica": {"lat": 48.2392, "lon": 17.0403},
+            "Devín": {"lat": 48.1736, "lon": 16.9822},
+            "Jarovce": {"lat": 48.0669, "lon": 17.1103},
+            "Rusovce": {"lat": 48.0536, "lon": 17.1478},
+            "Čunovo": {"lat": 48.0306, "lon": 17.1967},
+        },
+    },
+}
+
+BA_SUBURB_COORDS: list[tuple[tuple[str, ...], str, float, float]] = [
+    (("stupava", "stupave"), "Stupava", 48.2736, 17.0317),
+    (("pezinok", "pezinku"), "Pezinok", 48.2899, 17.2666),
+    (("senec", "senci"), "Senec", 48.2195, 17.3999),
+    (("rovinka", "rovinke"), "Rovinka", 48.0964, 17.2347),
+    (("dunajska luzna", "dunajskej luznej"), "Dunajská Lužná", 48.0819, 17.2614),
+    (("ivanka pri dunaji", "ivanke pri dunaji"), "Ivanka pri Dunaji", 48.1872, 17.2564),
+    (("bernolakovo", "bernolakove"), "Bernolákovo", 48.1989, 17.2981),
+    (("samorin", "samorine"), "Šamorín", 48.0278, 17.3094),
+    (("chorvatsky grob", "cierna voda"), "Chorvátsky Grob", 48.2219, 17.2894),
+    (("malinovo", "malinove"), "Malinovo", 48.1558, 17.2983),
+    (("svaty jur", "svatom jure"), "Svätý Jur", 48.2528, 17.2133),
+]
+
+BA_LANDMARK_TO_BOROUGH: list[tuple[tuple[str, ...], str]] = [
+    (("eurovea", "nivy", "sky park", "downtown", "obchodna", "hrad", "slavin", "main station", "hlavna stanica"), "stare mesto"),
+    (("avione", "avion", "strkovec", "trnavka", "ostredky", "prievoz", "posen", "mlados"), "ruzinov"),
+    (("kramare", "kramaroch", "koliba", "kolibe", "kuchajda", "vivu", "vivo", "polus", "pasienky", "aht"), "nove mesto"),
+    (("slnecnice", "aupark", "einsteinova", "ovsicte", "lúky", "luky", "drazdiak", "digital park"), "petrzalka"),
+    (("mlynska dolina", "dlhe diely", "dlhych dieloch", "kemp", "cubicon"), "karlova ves"),
+    (("bory", "bory mall", "saratovska"), "dubravka"),
+    (("krasnany", "východné", "vychodne"), "raca"),
+]
+
 
 def _normalize_text(s: str) -> str:
     if not s:
@@ -115,7 +176,16 @@ LANDMARK_TO_BOROUGH: list[tuple[tuple[str, ...], str]] = [
 ]
 
 
-def _geocode(street, neighborhood, location, borough_norm, street_strict, street_exact, street_short, title="", description=""):
+def _geocode(
+    street, neighborhood, location,
+    borough_norm, street_strict, street_exact, street_short,
+    title="", description="", city="nitra",
+):
+    cfg = CITY_GEO_CONFIG.get(city, CITY_GEO_CONFIG["nitra"])
+    suburbs = BA_SUBURB_COORDS if city == "bratislava" else SUBURB_COORDS
+    landmarks = BA_LANDMARK_TO_BOROUGH if city == "bratislava" else LANDMARK_TO_BOROUGH
+    center = cfg["center"]
+
     for cand in (street, location):
         sn = _normalize_strict(cand or "")
         if sn and sn in street_strict:
@@ -137,7 +207,7 @@ def _geocode(street, neighborhood, location, borough_norm, street_strict, street
                 return lat, lon, "street", name, nb
     # Suburb check in location / neighborhood / title
     loc_text = _normalize_text(f"{location or ''} {neighborhood or ''} {title or ''}")
-    for keys, sname, slat, slon in SUBURB_COORDS:
+    for keys, sname, slat, slon in suburbs:
         for k in keys:
             if re.search(rf"\b{re.escape(k)}\b", loc_text):
                 return slat, slon, "district", None, sname
@@ -155,18 +225,18 @@ def _geocode(street, neighborhood, location, borough_norm, street_strict, street
     # Landmark & district inference from title + description
     full_text = _normalize_text(f"{title or ''} {(description or '')[:700]}")
     if full_text:
-        for keys, sname, slat, slon in SUBURB_COORDS:
+        for keys, sname, slat, slon in suburbs:
             for k in keys:
                 if len(k) >= 5 and re.search(rf"\b{re.escape(k)}\b", full_text):
                     return slat, slon, "district", None, sname
-        for keys, bkey in LANDMARK_TO_BOROUGH:
+        for keys, bkey in landmarks:
             if bkey not in borough_norm:
                 continue
             for k in keys:
                 if re.search(rf"\b{re.escape(k)}\b", full_text):
                     bname, lat, lon = borough_norm[bkey]
                     return float(lat), float(lon), "district", None, bname
-    return NITRA_CENTER[0], NITRA_CENTER[1], "city", None, neighborhood or "Nitra"
+    return center[0], center[1], "city", None, neighborhood or cfg["label"]
 
 
 def _infer_subtype(row) -> str:
@@ -207,20 +277,35 @@ def _extract_url_key(url: str) -> str | None:
     return None
 
 
-async def sync_dommap_snapshot(db_path: str) -> bool:
-    """Exports verified public listings and pushes them to Dommap's Cloudflare KV sync endpoint."""
+async def sync_dommap_snapshot(db_path: str, city: str = "nitra") -> bool:
+    """Exports verified public listings for a city and pushes them to Dommap's Cloudflare KV endpoint."""
     sync_url = (config.DOMMAP_SYNC_URL or "").strip()
     sync_secret = (config.DOMMAP_SYNC_SECRET or "").strip()
     if not sync_url or not sync_secret:
         logger.debug("DOMMAP_SYNC_URL or DOMMAP_SYNC_SECRET not configured; skipping Dommap sync.")
         return False
 
-    streets_data = json.loads(STREETS_JSON_PATH.read_text(encoding="utf-8"))
+    city_slug = (city or "nitra").strip().lower()
+    cfg = CITY_GEO_CONFIG.get(city_slug, CITY_GEO_CONFIG["nitra"])
+    streets_path: Path = cfg["streets_path"]
+    if streets_path.exists():
+        streets_data = json.loads(streets_path.read_text(encoding="utf-8"))
+    else:
+        logger.warning("%s not found; falling back to default borough centroids for %s.", streets_path.name, city_slug)
+        streets_data = {"boroughs": cfg["default_boroughs"], "streets": {}}
+
     borough_norm, street_strict, street_exact, street_short = _build_geo_lookup(streets_data)
+
+    pub_clause = "AND COALESCE(l.published_channel, 0) = 1" if cfg["require_published"] else ""
+    age_clause = (
+        f"AND (COALESCE(l.is_active, TRUE) = TRUE OR l.first_seen::timestamptz >= NOW() - INTERVAL '{int(cfg['max_age_days'])} days')"
+        if cfg["max_age_days"]
+        else ""
+    )
 
     async with queries.db_connection(db_path) as conn:
         rows = await conn.fetch(
-            """
+            f"""
             SELECT
                 l.id, l.url, l.source, l.title, l.description,
                 l.title_uk, l.description_uk,
@@ -254,20 +339,29 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
                 ) AS max_dup_price,
                 l.tags_json
             FROM listings l
-            WHERE COALESCE(l.is_duplicate, 0) = 0
+            WHERE COALESCE(l.city, 'nitra') = $1
+              AND COALESCE(l.is_duplicate, 0) = 0
               AND COALESCE(l.is_demanded, 0) = 0
-              AND COALESCE(l.published_channel, 0) = 1
+              {pub_clause}
+              {age_clause}
             ORDER BY activity_at DESC, l.id DESC
-            """
+            """,
+            city_slug,
         )
         dup_rows = await conn.fetch(
             """
             SELECT url, duplicate_of
             FROM listings
-            WHERE COALESCE(is_duplicate, 0) = 1
+            WHERE COALESCE(city, 'nitra') = $1
+              AND COALESCE(is_duplicate, 0) = 1
               AND duplicate_of IS NOT NULL
-            """
+            """,
+            city_slug,
         )
+
+    if not rows:
+        logger.info("Dommap sync [%s]: 0 rows to export; skipping KV push.", city_slug)
+        return False
 
     coord_counts: Counter = Counter()
     stats: Counter = Counter()
@@ -300,6 +394,7 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
             r["street"], r["neighborhood"], r["location"],
             borough_norm, street_strict, street_exact, street_short,
             title=r["title"] or "", description=r["description"] or "",
+            city=city_slug,
         )
 
         coord_key = (round(lat, 5), round(lon, 5))
@@ -314,7 +409,8 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
 
         subtype = _infer_subtype(r)
         raw_nb = (r["neighborhood"] or "").strip()
-        neighborhood = matched_nb if (matched_nb and (not raw_nb or raw_nb.lower() == "nitra")) else (raw_nb or matched_nb or "Nitra")
+        city_label_low = cfg["label"].lower()
+        neighborhood = matched_nb if (matched_nb and (not raw_nb or raw_nb.lower() == city_label_low or raw_nb.lower() == "nitra")) else (raw_nb or matched_nb or cfg["label"])
         street_display = r["street"] or matched_street or ""
         area = int(r["area_m2"]) if r["area_m2"] and 6 <= int(r["area_m2"]) <= 400 else None
         price_per_m2 = round(total_price / area, 1) if area else None
@@ -428,6 +524,7 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
 
     payload = {
         "meta": {
+            "city": city_slug,
             "exported_at": datetime.now(timezone.utc).isoformat(),
             "total": len(listings),
             "indexed_urls": len(url_index),
@@ -445,12 +542,14 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
         "listings": listings,
     }
 
+    sep = "&" if "?" in sync_url else "?"
+    target_url = f"{sync_url}{sep}city={city_slug}"
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                sync_url,
+                target_url,
                 content=body,
                 headers={
                     "Authorization": f"Bearer {sync_secret}",
@@ -458,10 +557,17 @@ async def sync_dommap_snapshot(db_path: str) -> bool:
                 },
             )
         if resp.status_code == 200:
-            logger.info("Dommap sync OK: %d listings (%d KB) -> %s", len(listings), len(body) // 1024, resp.text[:120])
+            logger.info("Dommap sync [%s] OK: %d listings (%d KB) -> %s", city_slug, len(listings), len(body) // 1024, resp.text[:120])
             return True
-        logger.warning("Dommap sync failed: HTTP %s %s", resp.status_code, resp.text[:200])
+        logger.warning("Dommap sync [%s] failed: HTTP %s %s", city_slug, resp.status_code, resp.text[:200])
         return False
     except Exception as e:
-        logger.warning("Dommap sync error: %s", e)
+        logger.warning("Dommap sync [%s] error: %s", city_slug, e)
         return False
+
+
+async def sync_all_cities_snapshots(db_path: str) -> None:
+    """Pushes snapshots for all enabled cities to Dommap Cloudflare KV."""
+    await sync_dommap_snapshot(db_path, city="nitra")
+    if config.ENABLE_BRATISLAVA:
+        await sync_dommap_snapshot(db_path, city="bratislava")

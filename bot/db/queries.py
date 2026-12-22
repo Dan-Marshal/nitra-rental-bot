@@ -51,13 +51,14 @@ async def add_listing(db_path: str, listing: dict) -> bool:
         INSERT INTO listings
             (url, source, title, description, price, location,
              image_url, housing_type, girls_only, first_seen,
-             is_duplicate, duplicate_of, neighborhood, image_hash, images_json)
+             is_duplicate, duplicate_of, neighborhood, image_hash, images_json, city)
         VALUES
-            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb)
+            ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15::jsonb, $16)
         ON CONFLICT (url) DO NOTHING
     """
     images_list = listing.get("images")
     images_payload = json.dumps(images_list) if isinstance(images_list, list) and images_list else None
+    city = (listing.get("city") or "nitra").strip().lower()
     async with db_connection(db_path) as conn:
         status = await conn.execute(
             sql,
@@ -66,7 +67,7 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing["title"],
             listing["description"] or "",
             listing["price"] or 0,
-            listing["location"] or "Nitra",
+            listing["location"] or ("Bratislava" if city == "bratislava" else "Nitra"),
             listing["image_url"] or "",
             listing["housing_type"] or "unknown",
             listing["girls_only"] or 0,
@@ -76,6 +77,7 @@ async def add_listing(db_path: str, listing: dict) -> bool:
             listing.get("neighborhood", None),
             listing.get("image_hash", None),
             images_payload,
+            city,
         )
         inserted = status == "INSERT 0 1"
 
@@ -186,6 +188,7 @@ async def find_duplicate_candidate(
     subtype: str | None = None,
     area_m2: float | None = None,
     floor: int | None = None,
+    city: str = "nitra",
 ) -> tuple[bool, int | None, float]:
     """
     Checks if a listing is a duplicate of any existing listing.
@@ -216,12 +219,14 @@ async def find_duplicate_candidate(
     max_pct = 0.05 if new_f["is_spolu"] else 0.10
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
+    city_slug = (city or "nitra").strip().lower()
     sql = """
         SELECT id, source, title, description, price, location, image_url, image_hash,
                COALESCE(total_monthly_price, price) as total_price,
                subtype, area_m2, floor
         FROM listings
-        WHERE (
+        WHERE COALESCE(city, 'nitra') = $6
+          AND (
             -- Either price matches within relative percentage based on total_monthly_price
             ABS(COALESCE(total_monthly_price, price) - $1) <= GREATEST(COALESCE(total_monthly_price, price), $1) * $4
             -- OR identical image_hash (for apartments: Bazos / Nehnutelnosti)
@@ -232,7 +237,7 @@ async def find_duplicate_candidate(
         ORDER BY id DESC
     """
     async with db_connection(db_path) as conn:
-        candidates = await conn.fetch(sql, target_price, cutoff, before_id, max_pct, image_hash)
+        candidates = await conn.fetch(sql, target_price, cutoff, before_id, max_pct, image_hash, city_slug)
         gray_zone_candidates: list[tuple[int, dict, float]] = []
 
         for cand in candidates:
@@ -440,6 +445,7 @@ async def get_user_filters(db_path: str, user_id: int) -> dict:
             res["price_min"] = 0 if res.get("price_min") is None else res["price_min"]
             res["price_max"] = 600 if res.get("price_max") is None else res["price_max"]
             res["gender_filter"] = "any" if not res.get("gender_filter") else res["gender_filter"]
+            res["city"] = (res.get("city") or "nitra").strip().lower()
             return res
         
     return {
@@ -449,11 +455,12 @@ async def get_user_filters(db_path: str, user_id: int) -> dict:
         "housing_type": None,
         "minus_words": [],
         "gender_filter": "any",
+        "city": "nitra",
     }
 
 
 _ALLOWED_FILTER_FIELDS = {
-    "price_min", "price_max", "housing_type", "minus_words", "gender_filter"
+    "price_min", "price_max", "housing_type", "minus_words", "gender_filter", "city"
 }
 
 

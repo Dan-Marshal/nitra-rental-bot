@@ -1,4 +1,6 @@
 import re
+import time
+import random
 import html
 import json
 import httpx
@@ -12,26 +14,51 @@ from bot.db import queries
 
 logger = logging.getLogger(__name__)
 
-async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
-    """Fetches Nitra rental listings from nehnutelnosti.sk asynchronously."""
+_NEHN_COOLDOWN_UNTIL: dict[str, float] = {}
+_NEHN_COOLDOWN_SECS = 1800  # 30 min backoff on 403/429
+
+_BA_BOROUGH_MARKERS = (
+    "bratislava", "stare mesto", "ruzinov", "nove mesto", "petrzalka", "karlova ves",
+    "dubravka", "raca", "vrakuna", "podunajske biskupice", "lamac", "devinska nova ves",
+    "vajnory", "zahorska bystrica", "devin", "jarovce", "rusovce", "cunovo",
+)
+
+async def fetch_nehnutelnosti(db_path: str = DB_PATH, city: str = "nitra") -> list[dict]:
+    """Fetches rental listings from nehnutelnosti.sk asynchronously with anti-ban guards."""
+    city_slug = (city or "nitra").strip().lower()
+    now_ts = time.time()
+    if _NEHN_COOLDOWN_UNTIL.get(city_slug, 0) > now_ts:
+        remaining = int((_NEHN_COOLDOWN_UNTIL[city_slug] - now_ts) / 60) + 1
+        logger.warning(f"Nehnutelnosti [{city_slug}] in anti-ban cooldown for ~{remaining}m; skipping.")
+        return []
+
+    url_city = "bratislava" if city_slug == "bratislava" else "nitra"
+    default_title = "Prenájom v Bratislave" if city_slug == "bratislava" else "Prenájom v Nitre"
+    max_new_details = 15 if city_slug == "bratislava" else 20
+    details_fetched = 0
+
     # Direct search URLs to bypass 301 redirects and preserve filters
     urls = [
-        "https://www.nehnutelnosti.sk/vysledky/garzonky/nitra/prenajom?cena_do=3000",
-        "https://www.nehnutelnosti.sk/vysledky/1-izbove-byty/nitra/prenajom?cena_do=3000",
-        "https://www.nehnutelnosti.sk/vysledky/2-izbove-byty/nitra/prenajom?cena_do=3000",
-        "https://www.nehnutelnosti.sk/vysledky/3-izbove-byty/nitra/prenajom?cena_do=3000",
-        "https://www.nehnutelnosti.sk/vysledky/4-izbove-byty/nitra/prenajom?cena_do=3000"
+        f"https://www.nehnutelnosti.sk/vysledky/garzonky/{url_city}/prenajom?cena_do=3000",
+        f"https://www.nehnutelnosti.sk/vysledky/1-izbove-byty/{url_city}/prenajom?cena_do=3000",
+        f"https://www.nehnutelnosti.sk/vysledky/2-izbove-byty/{url_city}/prenajom?cena_do=3000",
+        f"https://www.nehnutelnosti.sk/vysledky/3-izbove-byty/{url_city}/prenajom?cena_do=3000",
+        f"https://www.nehnutelnosti.sk/vysledky/4-izbove-byty/{url_city}/prenajom?cena_do=3000",
     ]
     listings_dict = {}
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         for url in urls:
-            logger.info(f"Fetching Nehnutelnosti listings from: {url}")
+            logger.info(f"Fetching Nehnutelnosti [{city_slug}] listings from: {url}")
             try:
                 response = await client.get(url, headers=HEADERS, follow_redirects=True)
+                if response.status_code in (403, 429):
+                    logger.warning(f"Nehnutelnosti [{city_slug}] returned HTTP {response.status_code}; entering 30m cooldown.")
+                    _NEHN_COOLDOWN_UNTIL[city_slug] = time.time() + _NEHN_COOLDOWN_SECS
+                    break
                 response.raise_for_status()
-                # Respectful delay between queries
-                await asyncio.sleep(1.5)
+                # Respectful jittered delay between category queries
+                await asyncio.sleep(random.uniform(1.8, 3.2))
             except Exception as e:
                 logger.error(f"Error fetching Nehnutelnosti url '{url}': {e}")
                 continue
@@ -87,7 +114,7 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     # 1. Title
                     h2s = common.find_all("h2")
                     titles = [h.text.strip() for h in h2s if h.text.strip()]
-                    title = max(titles, key=len) if titles else "Prenájom v Nitre"
+                    title = max(titles, key=len) if titles else default_title
                     
                     # 2. Price (extract from card with separator to avoid digit concatenation)
                     text_content = common.get_text(separator=" ")
@@ -116,11 +143,17 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     locations = []
                     for p in common.find_all(["p", "span", "div"]):
                         txt = p.text.strip()
-                        if "nitra" in txt.lower() and len(txt) < 80 and txt not in titles and "€" not in txt:
+                        txt_norm = strip_accents(txt.lower())
+                        city_match = (
+                            any(bm in txt_norm for bm in _BA_BOROUGH_MARKERS)
+                            if city_slug == "bratislava"
+                            else ("nitra" in txt_norm)
+                        )
+                        if city_match and len(txt) < 80 and txt not in titles and "€" not in txt:
                             locations.append(txt)
                     
                     if not locations:
-                        logger.info(f"Skipping non-Nitra/sponsored Nehnutelnosti listing: {title} ({link})")
+                        logger.info(f"Skipping non-{city_slug}/sponsored Nehnutelnosti listing: {title} ({link})")
                         continue
                         
                     location = locations[0]
@@ -141,9 +174,16 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     detailed_desc = ""
                     images: list[str] = []
                     for detail_attempt in range(2):
+                        if details_fetched >= max_new_details:
+                            break
                         try:
-                            await asyncio.sleep(0.4)
+                            await asyncio.sleep(random.uniform(0.8, 1.6))
                             detail_response = await client.get(link, headers=HEADERS, follow_redirects=True)
+                            details_fetched += 1
+                            if detail_response.status_code in (403, 429):
+                                logger.warning(f"Nehnutelnosti detail returned HTTP {detail_response.status_code}; entering 30m cooldown.")
+                                _NEHN_COOLDOWN_UNTIL[city_slug] = time.time() + _NEHN_COOLDOWN_SECS
+                                break
                             if detail_response.status_code == 200:
                                 # Extract static gallery photos (exclude "Podobné v blízkosti" recommended ads)
                                 main_html = detail_response.text.split("Podobné v blízkosti")[0].replace("\\u0026", "&")
@@ -263,6 +303,7 @@ async def fetch_nehnutelnosti(db_path: str = DB_PATH) -> list[dict]:
                     listings_dict[link] = {
                         'url': link,
                         'source': 'nehnutelnosti',
+                        'city': city_slug,
                         'title': title,
                         'description': description,
                         'price': price,

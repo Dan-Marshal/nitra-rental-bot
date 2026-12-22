@@ -342,19 +342,31 @@ async def main():
     # Setup startup events
     dp.startup.register(on_startup)
 
-    # Setup APScheduler
+    # Setup APScheduler with staggered city schedules to avoid request bursts
+    from apscheduler.triggers.cron import CronTrigger
     scheduler = AsyncIOScheduler()
     
-    # Job 1: Run scrapers every FETCH_INTERVAL minutes
+    # Job 1a: Nitra scrapers at :00, :20, :40
     scheduler.add_job(
         jobs.fetch_all_sources,
-        "interval",
-        minutes=config.FETCH_INTERVAL,
-        args=[config.DB_PATH, bot],
+        CronTrigger(minute="0,20,40"),
+        args=[config.DB_PATH, bot, "nitra"],
         id="fetch_all_sources_job",
         max_instances=1,
         coalesce=True
     )
+
+    # Job 1b: Bratislava scrapers staggered at :10, :30, :50 (enabled via ENABLE_BRATISLAVA=1)
+    if config.ENABLE_BRATISLAVA:
+        scheduler.add_job(
+            jobs.fetch_all_sources,
+            CronTrigger(minute="10,30,50"),
+            args=[config.DB_PATH, bot, "bratislava"],
+            id="fetch_bratislava_sources_job",
+            max_instances=1,
+            coalesce=True
+        )
+        logger.info("Bratislava staggered scraper enabled (Cron minute=10,30,50).")
     
     # Job 2: Check for channel publications every 5 minutes
     scheduler.add_job(
@@ -378,10 +390,10 @@ async def main():
         coalesce=True
     )
 
-    # Job 4: Push fresh public listings snapshot to Dommap Cloudflare KV every 20 minutes
-    from bot.utils.dommap_sync import sync_dommap_snapshot
+    # Job 4: Push fresh public listings snapshots to Dommap Cloudflare KV every 20 minutes
+    from bot.utils.dommap_sync import sync_all_cities_snapshots
     scheduler.add_job(
-        sync_dommap_snapshot,
+        sync_all_cities_snapshots,
         "interval",
         minutes=20,
         args=[config.DB_PATH],

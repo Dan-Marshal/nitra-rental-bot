@@ -42,6 +42,7 @@ async def init_db(db_path: str):
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS repost_count INTEGER DEFAULT 0")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS neighborhood TEXT DEFAULT NULL")
+        await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT 'nitra'")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS image_hash TEXT DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS images_json JSONB DEFAULT NULL")
         await conn.execute("ALTER TABLE listings ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
@@ -114,9 +115,11 @@ async def init_db(db_path: str):
                 price_max INTEGER DEFAULT 600,
                 housing_type TEXT DEFAULT NULL,
                 minus_words TEXT DEFAULT '',
-                gender_filter TEXT DEFAULT 'any'
+                gender_filter TEXT DEFAULT 'any',
+                city TEXT NOT NULL DEFAULT 'nitra'
             )
         """)
+        await conn.execute("ALTER TABLE user_filters ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT 'nitra'")
 
         # 5. Table: sent_to_user
         await conn.execute("""
@@ -134,6 +137,7 @@ async def init_db(db_path: str):
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_tags_gin ON listings USING gin (tags_json)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_subtype ON listings(subtype)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_neighborhood ON listings(neighborhood)")
+        await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_city_active ON listings(city, is_duplicate, is_active, first_seen)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_listings_active ON listings(is_active, last_alive_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_subscriptions_active ON subscriptions(user_id, is_active, expires_at)")
         await conn.execute("CREATE INDEX IF NOT EXISTS idx_sent_to_user_user ON sent_to_user(user_id)")

@@ -82,6 +82,10 @@ def parse_dommap_payload(args: str) -> dict | None:
             parsed["gender_filter"] = "any"
         elif token in ("luk", "lsk", "lru"):
             parsed["language"] = token[1:]
+        elif token == "cba":
+            parsed["city"] = "bratislava"
+        elif token == "cni":
+            parsed["city"] = "nitra"
 
     return parsed if parsed else None
 
@@ -107,6 +111,8 @@ async def cmd_start(message: Message, command: CommandObject):
             await queries.update_user_filter(DB_PATH, user_id, "housing_type", dm["housing_type"])
         if "gender_filter" in dm:
             await queries.update_user_filter(DB_PATH, user_id, "gender_filter", dm["gender_filter"])
+        if "city" in dm:
+            await queries.update_user_filter(DB_PATH, user_id, "city", dm["city"])
 
         lang = await get_lang(user_id)
         confirm_text = {

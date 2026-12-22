@@ -1,4 +1,6 @@
 import re
+import time
+import random
 import httpx
 import logging
 import asyncio
@@ -9,17 +11,35 @@ from bot.parsers.base import parse_price, detect_housing_type, is_listing_exclud
 
 logger = logging.getLogger(__name__)
 
-async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
-    """Fetches rental listings from spolubyvanie.sk for Nitra."""
-    url = 'https://www.spolubyvanie.sk/byty-prenajom-nitra'
-    logger.info(f"Fetching Spolubývanie listings from: {url}")
+_SPOLU_COOLDOWN_UNTIL: dict[str, float] = {}
+_SPOLU_COOLDOWN_SECS = 1800
+
+async def fetch_spolubyvanie(db_path: str = None, city: str = "nitra") -> list[dict]:
+    """Fetches rental listings from spolubyvanie.sk for the given city."""
+    city_slug = (city or "nitra").strip().lower()
+    now_ts = time.time()
+    if _SPOLU_COOLDOWN_UNTIL.get(city_slug, 0) > now_ts:
+        remaining = int((_SPOLU_COOLDOWN_UNTIL[city_slug] - now_ts) / 60) + 1
+        logger.warning(f"Spolubývanie [{city_slug}] in anti-ban cooldown for ~{remaining}m; skipping.")
+        return []
+
+    url_city = "bratislava" if city_slug == "bratislava" else "nitra"
+    default_loc = "Bratislava" if city_slug == "bratislava" else "Nitra"
+    url = f"https://www.spolubyvanie.sk/byty-prenajom-{url_city}"
+    logger.info(f"Fetching Spolubývanie [{city_slug}] listings from: {url}")
     
     listings = []
     seen_fingerprints = set()
+    details_fetched = 0
+    max_new_details = 8
 
     async with httpx.AsyncClient(timeout=15.0) as client:
         try:
             response = await client.get(url, headers=HEADERS)
+            if response.status_code in (403, 429):
+                logger.warning(f"Spolubývanie [{city_slug}] returned HTTP {response.status_code}; entering 30m cooldown.")
+                _SPOLU_COOLDOWN_UNTIL[city_slug] = time.time() + _SPOLU_COOLDOWN_SECS
+                return []
             response.raise_for_status()
         except Exception as e:
             logger.error(f"Error fetching Spolubývanie: {e}")
@@ -81,9 +101,10 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                     if await queries.listing_exists(db_path, link):
                         should_fetch_detail = False
 
-                if should_fetch_detail:
-                    # Respect Spolubyvanie robots.txt Crawl-delay: 5
-                    await asyncio.sleep(5.0)
+                if should_fetch_detail and details_fetched < max_new_details:
+                    # Respect Spolubyvanie robots.txt Crawl-delay: 5 (+ jitter)
+                    await asyncio.sleep(random.uniform(5.0, 6.5))
+                    details_fetched += 1
                     try:
                         detail_res = await client.get(link, headers=HEADERS, timeout=8.0)
                         if detail_res.status_code == 200:
@@ -130,7 +151,7 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                         if 'color:#966F00' in style.replace(' ', ''):
                             loc_div = d
                             break
-                location = loc_div.text.strip() if loc_div else "Nitra"
+                location = loc_div.text.strip() if loc_div else default_loc
 
                 # 6. Date
                 misto_td = row.find('td', class_='misto')
@@ -177,6 +198,7 @@ async def fetch_spolubyvanie(db_path: str = None) -> list[dict]:
                 listings.append({
                     'url': link,
                     'source': 'spolubyvanie',
+                    'city': city_slug,
                     'title': title,
                     'description': description,
                     'price': price,
